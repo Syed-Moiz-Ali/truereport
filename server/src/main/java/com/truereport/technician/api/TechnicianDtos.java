@@ -218,7 +218,19 @@ public final class TechnicianDtos {
     public record EvidenceInitRequest(
             String type, String mime, Long bytes, String sha256, String capturedAt,
             String captureSource, String deviceId, Integer width, Integer height, Long durationMs,
-            String captionEn, String captionAr, String posterBase64) {
+            String captionEn, String captionAr, String posterBase64,
+            // M1-12: the pinned snapshot hash the evidence was captured against
+            // (optional - older clients omit it and keep the previous behaviour).
+            String snapshotHash) {
+
+        /** Pre-M1-12 arity: callers that do not carry a snapshot hash. */
+        public EvidenceInitRequest(String type, String mime, Long bytes, String sha256,
+                                   String capturedAt, String captureSource, String deviceId,
+                                   Integer width, Integer height, Long durationMs,
+                                   String captionEn, String captionAr, String posterBase64) {
+            this(type, mime, bytes, sha256, capturedAt, captureSource, deviceId, width, height,
+                    durationMs, captionEn, captionAr, posterBase64, null);
+        }
     }
 
     public record EvidenceCompleteRequest(
@@ -228,7 +240,20 @@ public final class TechnicianDtos {
     public record SyncMutation(
             String idempotencyKey, String itemCode, Integer baseVersion, Long clientRevision,
             String resultCode, Integer score, String severityCode, String notesEn, String notesAr,
-            String reasonCode, List<IssueValueDto> issueValues, List<MeasurementDto> measurements) {
+            String reasonCode, List<IssueValueDto> issueValues, List<MeasurementDto> measurements,
+            // M1-12: the pinned snapshot hash the op was produced against
+            // (optional - older clients omit it and keep the previous behaviour).
+            String snapshotHash) {
+
+        /** Pre-M1-12 arity: callers that do not carry a snapshot hash. */
+        public SyncMutation(String idempotencyKey, String itemCode, Integer baseVersion,
+                            Long clientRevision, String resultCode, Integer score,
+                            String severityCode, String notesEn, String notesAr,
+                            String reasonCode, List<IssueValueDto> issueValues,
+                            List<MeasurementDto> measurements) {
+            this(idempotencyKey, itemCode, baseVersion, clientRevision, resultCode, score,
+                    severityCode, notesEn, notesAr, reasonCode, issueValues, measurements, null);
+        }
     }
 
     public record SyncRequest(Long clientRevision, List<SyncMutation> mutations) {

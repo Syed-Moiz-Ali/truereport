@@ -130,6 +130,10 @@ class EvidenceRuleMinimumsTest {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b));
     }
 
+    private String sha256Hex(String value) throws Exception {
+        return sha(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     private void addEvidence(String tok, String code, byte[] blob, String mime,
                              String type, int width, int height, Integer durationMs) throws Exception {
         Map<String, Object> init = new LinkedHashMap<>();
@@ -264,8 +268,11 @@ class EvidenceRuleMinimumsTest {
                 }
             }
         }
-        jdbc.update("UPDATE platform_job_checklists SET snapshot_json = ? WHERE job_id = ?",
-                objectMapper.writeValueAsString(tree), jobId);
+        String rewritten = objectMapper.writeValueAsString(tree);
+        // M1-12: the pin is hash-checked, so a deliberate rewrite keeps the
+        // stored hash consistent with its content.
+        jdbc.update("UPDATE platform_job_checklists SET snapshot_json = ?, snapshot_hash = ? WHERE job_id = ?",
+                rewritten, sha256Hex(rewritten), jobId);
     }
 
     @Test

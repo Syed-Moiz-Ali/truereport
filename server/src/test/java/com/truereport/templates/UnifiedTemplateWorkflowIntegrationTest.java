@@ -287,7 +287,7 @@ class UnifiedTemplateWorkflowIntegrationTest {
                 "SELECT snapshot_json FROM platform_job_checklists WHERE job_id = ?",
                 String.class, createdJob.id());
         assertNotNull(snapJson);
-        assertTrue(snapJson.contains("\"schemaVersion\":2"));
+        assertTrue(snapJson.contains("\"schemaVersion\":3"));
 
         // Mutate item sort order in live template table; opening checklist again keeps pinned snapshot!
         jdbc.update("UPDATE platform_template_items SET sort_order = 99 WHERE template_version_id = ?", v2Id.toString());

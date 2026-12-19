@@ -264,7 +264,7 @@ Technicians are bound to ONE active organisation+workshop assignment set exclusi
 | ID | Question | Blocks | Who answers |
 |---|---|---|---|
 | Q139 | Template publication governance: OWNER direct publish, others need approval (brief §12 proposal) | TPL1-02 | **Founder** |
-| Q140 | Offline-created jobs on retired templates: accept retained config vs block with recovery | TPL5-01 | **Founder** |
+| Q140 | Offline-created jobs on retired templates: accept retained config vs block with recovery | TPL5-01 | **Founder** - M1-12 applied the documented default: an offline replay of an already-created job pins from the captured immutable version (accept retained config); new online jobs on a retired template stay blocked. Block-with-recovery remains the founder's alternative |
 | Q141 | Optional stages in pilot offering or post-pilot (default: post-pilot unless a pilot service needs them) | TPL4-01 | **Founder** |
 | Q142 | AREA_MANAGER template edit rights (default read-only) | TPL2-01 | **Founder** |
 | Q143 | job.scope/service_type mapping semantics (audit item - fix vs keep after TPL0-01 evidence) | TPL3-02 | Architect (evidence first) |

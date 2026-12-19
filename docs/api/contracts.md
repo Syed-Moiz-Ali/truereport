@@ -95,3 +95,21 @@ Evidence `capturedAt` timestamps keep the device-wall-clock convention
   (`{eligible} eligible, {skipped} safety-critical skipped`); the client
   falls back to the legacy `bulkApproveCount[Ui]` copy when the bundle
   predates the keys.
+
+## Batch 4 additive changes (M1-12 snapshot pin guarantees, backwards compatible)
+
+- The job checklist snapshot is pinned in the same transaction as job
+  creation (admin, technician and the offline-replay create). The existing
+  `PinnedDto.snapshotHash` is the pin identity a client sends back.
+- `SyncMutation.snapshotHash` (optional): the pin hash the op was produced
+  against. When present and different from the job's pin, the op is not
+  applied - it is returned in `SyncResult.conflicts[]` and recorded as an
+  open sync conflict. Older clients omit it and keep the previous behaviour.
+- `EvidenceInitRequest.snapshotHash` (optional): same check for offline
+  evidence replay; a mismatch is `409 SNAPSHOT_PIN_CONFLICT` and the op stays
+  queued locally.
+- New error code `SNAPSHOT_PIN_CONFLICT` (409, message key
+  `error.technician.snapshotPinConflict`): the stored pin does not verify
+  (content hash, template version or readability). Live configuration is
+  never served in its place; an administrator must resolve it. Legacy jobs
+  without a pin are repaired on first read instead.

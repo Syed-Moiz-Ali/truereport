@@ -19,6 +19,7 @@ import com.truereport.shared.ratelimit.RateLimitStore;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.uuid.UuidV7;
+import com.truereport.technician.JobSnapshotPinService;
 import com.truereport.webhook.WebhookEventType;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
@@ -83,6 +84,7 @@ public class JobCreationService {
     private final PushSender push;
     private final RateLimitStore rateLimitStore;
     private final MeterRegistry meterRegistry;
+    private final JobSnapshotPinService pin;
 
     public JobCreationService(
             PlatformJobStore store,
@@ -99,7 +101,8 @@ public class JobCreationService {
             OutboxWriter outbox,
             PushSender push,
             RateLimitStore rateLimitStore,
-            MeterRegistry meterRegistry) {
+            MeterRegistry meterRegistry,
+            JobSnapshotPinService pin) {
         this.store = store;
         this.memberships = memberships;
         this.workshops = workshops;
@@ -114,6 +117,7 @@ public class JobCreationService {
         this.push = push;
         this.rateLimitStore = rateLimitStore;
         this.meterRegistry = meterRegistry;
+        this.pin = pin;
     }
 
     /** JC-02 seam: technician self-created job (no HTTP endpoint in JC-01). */
@@ -166,8 +170,12 @@ public class JobCreationService {
             throw ApiException.validation("JOB_VALIDATION_FAILED", "Job validation failed", issues);
         }
         TemplateVersionRow template = requirePublishedTemplate(workshopId,
-                request.templateVersionId());
-        if (actorKind == ActorKind.TECHNICIAN && !store.isSelfServiceEnabled(template.versionId())) {
+                request.templateVersionId(),
+                actorKind == ActorKind.TECHNICIAN
+                        && Boolean.TRUE.equals(request.offlineReplay()));
+        if (actorKind == ActorKind.TECHNICIAN
+                && !Boolean.TRUE.equals(request.offlineReplay())
+                && !store.isSelfServiceEnabled(template.versionId())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NOT_SELF_SERVICE",
                     "error.job.templateNotSelfService",
                     "This template is not enabled for technician self-service");
@@ -253,6 +261,11 @@ public class JobCreationService {
                                 null,
                                 source));
         store.copyTemplateContext(jobId, template.versionId());
+        // M1-12: the snapshot is pinned in the same transaction as the job row,
+        // from the validated published version captured at creation. The
+        // offline replay path is this same create (frozen templateVersionId),
+        // so replay pins server-side from the captured version.
+        pin.pinAtCreation(jobId, template.versionId());
         if (actorKind == ActorKind.TECHNICIAN) {
             store.initializeAcceptedAssignmentStatus(jobId);
             store.insertAssignment(jobId, technicianId, actorId, "Self-created job", "ACCEPTED");
@@ -346,13 +359,24 @@ public class JobCreationService {
         }
     }
 
-    TemplateVersionRow requirePublishedTemplate(String workshopId, String versionId) {
+    TemplateVersionRow requirePublishedTemplate(String workshopId, String versionId,
+                                                boolean offlineReplay) {
         if (isBlank(versionId)) {
             throw ApiException.validation("TEMPLATE_REQUIRED", "Template is required",
                     List.of(field("templateVersionId", "REQUIRED")));
         }
+        UUID organisationId = organisationId(workshopId);
+        if (offlineReplay) {
+            // Q140 documented default (founder-open): an offline-created job
+            // replays its retained configuration even when the template was
+            // retired in the meantime - versions are immutable, so the pin is
+            // still safe. New online jobs on a retired template stay blocked.
+            return store.templateVersionForReplay(versionId, workshopId, organisationId)
+                    .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
+                            "Template not found"));
+        }
         TemplateVersionRow template = store.templateVersion(versionId, workshopId,
-                        organisationId(workshopId))
+                        organisationId)
                 .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
                         "Template not found"));
         if (!"PUBLISHED".equals(template.status()) || !"ACTIVE".equals(template.templateStatus())) {

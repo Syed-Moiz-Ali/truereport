@@ -145,6 +145,8 @@ class JobConcurrencyIntegrationTest {
                 jdbc.update("DELETE FROM platform_audit_events WHERE entity_id=?", id);
                 jdbc.update("DELETE FROM platform_job_status_history WHERE job_id=?", id);
                 jdbc.update("DELETE FROM platform_job_assignments WHERE job_id=?", id);
+                // M1-12: the snapshot pin is written at creation now.
+                jdbc.update("DELETE FROM platform_job_checklists WHERE job_id=?", id);
                 jdbc.update("DELETE FROM platform_jobs WHERE id=?", id);
             }
             jdbc.update(

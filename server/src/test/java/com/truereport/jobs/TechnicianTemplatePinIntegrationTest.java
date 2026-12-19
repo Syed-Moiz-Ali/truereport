@@ -69,10 +69,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * </ul>
  *
  * <p>M1-12 (pin at job creation, hash-checked sync mutations, translations in
- * the pin) is referenced as a dependency but is not defined as a card in
- * PROGRESS.md; this pack verifies what exists today (lazy pin on first
- * checklist read) and does not invent its scope. Every mutation runs inside
- * the rolled-back test transaction.</p>
+ * the pin) is implemented by {@code JobSnapshotPinService}; this pack verifies
+ * the template-field freeze and the availability rule, and the M1-12-specific
+ * guarantees live in {@code SnapshotPinGuaranteesIntegrationTest}. Every
+ * mutation runs inside the rolled-back test transaction.</p>
  */
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -333,7 +333,7 @@ class TechnicianTemplatePinIntegrationTest {
         String hash = first.pinned().snapshotHash();
         assertEquals(sha256Hex(snapshotJson), hash,
                 "the served hash is the content hash of the pinned bytes");
-        assertTrue(snapshotJson.contains("\"schemaVersion\":2"));
+        assertTrue(snapshotJson.contains("\"schemaVersion\":3"));
         assertTrue(snapshotJson.contains(seeded.versionId()));
 
         ChecklistItemDto itemBefore = item(first, seeded.item1VersionId());
@@ -576,11 +576,10 @@ class TechnicianTemplatePinIntegrationTest {
     void checklistServesExactlyTheIncludedCategoriesAndItems() {
         Seeded seeded = seedPublishedTemplate(false);
         Branch branch = branch();
-        String jobId = createAcceptedJob(branch, seeded.versionId());
 
-        // The pin is lazy (first checklist read). Excluding one category before
-        // that read must remove exactly its item: execution content is the
-        // included set, the same single inclusion model publish validates.
+        // Execution content is the included set, the same single inclusion
+        // model publish validates. M1-12 pins the snapshot at job creation,
+        // so the exclusion has to exist before the job is created.
         jdbc.update("""
                 UPDATE platform_template_categories SET included = FALSE
                 WHERE template_version_id = ?
@@ -588,6 +587,7 @@ class TechnicianTemplatePinIntegrationTest {
                                      JOIN platform_items i ON i.id = v.item_id
                                      WHERE v.id = ?)
                 """, seeded.versionId(), seeded.item2VersionId());
+        String jobId = createAcceptedJob(branch, seeded.versionId());
 
         ChecklistDto checklist = technicianInspection.checklist(technician(branch), jobId);
         assertTrue(checklist.items().stream()

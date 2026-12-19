@@ -855,6 +855,20 @@ public class TechnicianStore {
                 jobId).stream().findFirst();
     }
 
+    /**
+     * M1-12: locking read used after a lost pin-insert race - a plain read
+     * under REPEATABLE READ can miss the winner committed after the caller's
+     * read view started.
+     */
+    public Optional<ChecklistRow> lockChecklist(String jobId) {
+        return jdbc.query("SELECT * FROM platform_job_checklists WHERE job_id = ? FOR UPDATE",
+                (rs, i) -> new ChecklistRow(
+                        rs.getString("id"), rs.getString("job_id"),
+                        rs.getString("template_version_id"), rs.getString("snapshot_json"),
+                        rs.getString("snapshot_hash"), dateTime(rs, "created_at")),
+                jobId).stream().findFirst();
+    }
+
     public void insertChecklist(String jobId, String templateVersionId, String snapshotJson,
                                 String snapshotHash) {
         jdbc.update("""

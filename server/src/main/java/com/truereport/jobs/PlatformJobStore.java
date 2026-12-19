@@ -1422,6 +1422,28 @@ public class PlatformJobStore {
                 TemplateAvailability.workshopArg(workshopId)).stream().findFirst();
     }
 
+    /**
+     * M1-12 offline replay: the captured version of an offline-created job is
+     * pinned even when its template/version was retired meanwhile (versions
+     * are immutable). Ownership still applies; only the published-version
+     * gate is relaxed, and only for the technician replay path (Q140 default:
+     * accept the retained configuration, block new online jobs).
+     */
+    public Optional<TemplateVersionRow> templateVersionForReplay(String versionId,
+                                                                 String workshopId,
+                                                                 UUID organisationId) {
+        return jdbc.query("""
+                SELECT v.id AS version_id, v.template_id, t.code, t.scope,
+                       t.name, v.version_no, v.status, t.status AS template_status
+                FROM platform_template_versions v
+                JOIN platform_templates t ON t.id = v.template_id
+                WHERE v.id = ?
+                  AND %s
+                """.formatted(TemplateAvailability.OWNER_SQL), TEMPLATE_VERSION_MAPPER, versionId,
+                TemplateAvailability.orgArg(organisationId),
+                TemplateAvailability.workshopArg(workshopId)).stream().findFirst();
+    }
+
     public int templateItemCount(String versionId) {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*)

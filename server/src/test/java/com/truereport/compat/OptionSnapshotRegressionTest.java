@@ -126,23 +126,28 @@ class OptionSnapshotRegressionTest {
 
         String assessmentId = insertAssessment(fx, "KEEP");
 
-        // (a) Translation-only edit (English source unchanged): the localized
-        // label re-reads the current content; codes and the pin never move.
+        // (a) Translation-only edit (English source unchanged): the pinned
+        // translation is served - M1-12 freezes it at pin time - while codes
+        // and the pin never move.
         contentTranslations.write("OPTION_VALUE", fx.keepId(), "label", "ar",
                 "احتفظ الجديد", ACTOR);
         ChecklistDto arAfterTranslation = checklistIn("ar", technician, fx.jobId());
         OptionDto arOption = option(arAfterTranslation, fx, "KEEP");
-        assertEquals("احتفظ الجديد", arOption.label(),
-                "current translation is served for the localized label");
+        assertEquals("احتفظ", arOption.label(),
+                "the pinned translation is served, not the current one");
         assertEquals("احتفظ", arOption.labelAr(), "the frozen ar field stays the pin");
         assertEquals("KEEP", arOption.code());
         assertEquals(snapshotBefore, pinnedSnapshot(fx.jobId()));
         assertEquals(hashBefore, arAfterTranslation.pinned().snapshotHash());
+        // Non-tautology: live resolution does see the new translation.
+        assertEquals("احتفظ الجديد",
+                contentTranslations.resolve("OPTION_VALUE", fx.keepId(), "label", "ar",
+                        "Keep original"),
+                "the live translation DID change - the pin just ignores it");
 
-        // (b) The English source label is renamed. The pin wins for en. The ar
-        // translation was authored against the old source, so the source-hash
-        // rule refuses it and falls back to the pinned English label instead
-        // of mixing a new translation with an old source.
+        // (b) The English source label is renamed. The pin wins for en and the
+        // frozen ar translation stays exactly as pinned (it is not re-checked
+        // against the renamed source: the pin is the executed configuration).
         renameOption(fx, "Keep renamed");
         ChecklistDto afterRename = inspections.checklist(technician, fx.jobId());
         OptionDto renamed = option(afterRename, fx, "KEEP");
@@ -167,10 +172,11 @@ class OptionSnapshotRegressionTest {
         assertEquals("Keep renamed", option(futurePin, fx, "KEEP").labelEn());
 
         ChecklistDto arAfterRename = checklistIn("ar", technician, fx.jobId());
-        assertEquals("Keep original", option(arAfterRename, fx, "KEEP").label(),
-                "stale translation falls back to the pinned source");
-        assertEquals("O4 field " + RUN + ": Keep original.",
-                item(arAfterRename, fx.itemCode()).assessment().reportLine());
+        assertEquals("احتفظ", option(arAfterRename, fx, "KEEP").label(),
+                "the frozen translation is served as pinned");
+        assertEquals("O4 field " + RUN + ": احتفظ.",
+                item(arAfterRename, fx.itemCode()).assessment().reportLine(),
+                "the report line composes the pinned ar label, not the live source");
 
         // (c) Set-level translation change: the pin carries no set name, so the
         // admin read shows the new translation while the pin stays identical.
