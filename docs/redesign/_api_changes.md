@@ -23,6 +23,16 @@ OpenAPI change. No migration or rollback note is required.
 `technicianConflictsProvider`, `submitSignature` and `completeJob` calls
 unchanged. No new field, endpoint or shape.
 
+## Templates · master items (TPL1-01, server only)
+
+Additive only: `PublishedItemDto` (served by `GET /api/v1/workshop/master/items`
+and the published-item read) gains `organisationId` (UUID string, `null` for
+platform-global content, otherwise the owning organisation). It lets the
+template inclusion rule tell global from tenant-owned item versions; no
+existing field changed meaning, no request or endpoint changed. The workshop
+app's `PublishedItem.fromJson` reads known keys only, so no client change is
+required. Rollback: drop the field (readers ignore it).
+
 ## Jobs · Sync · Profile · Shell · Sign-in
 
 **None.** These surfaces read the existing `technicianJobPageProvider`,

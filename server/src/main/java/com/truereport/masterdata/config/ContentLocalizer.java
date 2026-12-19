@@ -195,7 +195,8 @@ public class ContentLocalizer {
                     values.getOrDefault("instruction", safe(dto.instruction())),
                     dto.labelEn(), dto.labelAr(), dto.sampleData(),
                     dto.version() == null ? null
-                            : versions(List.of(dto.version()), lang).get(0)));
+                            : versions(List.of(dto.version()), lang).get(0),
+                    dto.organisationId()));
         }
         return result;
     }

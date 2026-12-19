@@ -948,7 +948,8 @@ public class PlatformContentStore {
                 item.stableCode(), UUID.fromString(item.categoryId()),
                 item.categoryName(), categoryLabelAr,
                 safe(version.label()), safe(version.instruction()),
-                safe(version.label()), labelAr, item.sampleData(), versionDto);
+                safe(version.label()), labelAr, item.sampleData(), versionDto,
+                item.organisationId());
     }
 
     private static String safe(String value) {

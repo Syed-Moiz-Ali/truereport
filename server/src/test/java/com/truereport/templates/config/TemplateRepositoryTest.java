@@ -127,7 +127,8 @@ class TemplateRepositoryTest {
             } else if (sql.contains("published_by")) {
                 rows = versionRows;
             } else if (sql.contains("SELECT i.category_id")) {
-                rows = "iv-known".equals(firstArg) ? List.of(Map.of("col1", "cat-1")) : List.of();
+                rows = List.of("iv-known", "iv-other").contains(firstArg)
+                        ? List.of(Map.of("col1", "cat-1")) : List.of();
             } else if (sql.contains("FROM users")) {
                 rows = List.of(userRow);
             } else if (sql.contains("SELECT category_id, sort_order, included")) {
@@ -365,19 +366,31 @@ class TemplateRepositoryTest {
     }
 
     @Test
-    void replaceItemsSkipsBlankRowsAndInsertsWithIndexOrder() {
+    void replaceItemsRejectsBlankRowsInsteadOfSilentlyDroppingThem() {
+        ApiException blank = assertThrows(ApiException.class, () -> repository.replaceItems("v1",
+                List.of(new TemplateItemRequest("cat-1", " ", true, null))));
+
+        assertEquals("TEMPLATE_ITEMS_INVALID", blank.code());
+        assertEquals("TEMPLATE_ITEM_VERSION_REQUIRED", blank.issues().get(0).code());
+        assertEquals("itemVersionId", blank.issues().get(0).field());
+        Mockito.verify(jdbc, Mockito.never())
+                .update(Mockito.contains("DELETE FROM platform_template_items"),
+                        Mockito.any(Object[].class));
+    }
+
+    @Test
+    void replaceItemsKeepsRequestOrderAsDefaultSortOrder() {
         Mockito.when(jdbc.queryForObject(Mockito.contains("SELECT COUNT(*) FROM platform_template_categories"),
                 eq(Integer.class), eq("v1"), eq("cat-1"))).thenReturn(1);
 
         repository.replaceItems("v1", List.of(
-                new TemplateItemRequest("cat-1", " ", true, null),
-                new TemplateItemRequest("cat-1", "iv-known", null, null)));
+                new TemplateItemRequest("cat-1", "iv-known", null, null),
+                new TemplateItemRequest("cat-1", "iv-other", true, null)));
 
-        Mockito.verify(jdbc).update(eq("DELETE FROM platform_template_items WHERE template_version_id = ?"),
-                eq("v1"));
-        // The blank row consumes index 0 in both loops; the real row lands at index 1.
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_template_items"),
-                anyString(), eq("v1"), eq("iv-known"), eq("cat-1"), eq(1), eq(true));
+                anyString(), eq("v1"), eq("iv-known"), eq("cat-1"), eq(0), eq(true));
+        Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_template_items"),
+                anyString(), eq("v1"), eq("iv-other"), eq("cat-1"), eq(1), eq(true));
     }
 
     @Test

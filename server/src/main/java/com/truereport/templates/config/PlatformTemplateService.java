@@ -6,12 +6,17 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
+import com.truereport.masterdata.MasterContentService;
+import com.truereport.masterdata.api.PublishedItemDto;
+import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import com.truereport.shared.taxonomy.TemplateStatuses;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
+import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequest;
+import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateSummaryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateVersionDto;
@@ -21,9 +26,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class PlatformTemplateService {
@@ -36,6 +43,7 @@ public class PlatformTemplateService {
     private final ObjectMapper objectMapper;
     private final com.truereport.shared.i18n.ContentAuthoring authoring;
     private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
+    private final MasterContentService masterContent;
 
     public PlatformTemplateService(
             TemplateRepository templates,
@@ -44,7 +52,8 @@ public class PlatformTemplateService {
             TranslationGate translationGate,
             DynamicContentTranslations translations,
             com.truereport.shared.i18n.ContentAuthoring authoring,
-            com.truereport.shared.i18n.TranslationReviewGate reviewGate) {
+            com.truereport.shared.i18n.TranslationReviewGate reviewGate,
+            MasterContentService masterContent) {
         this.templates = templates;
         this.audit = audit;
 
@@ -53,6 +62,7 @@ public class PlatformTemplateService {
         this.translations = translations;
         this.authoring = authoring;
         this.reviewGate = reviewGate;
+        this.masterContent = masterContent;
     }
 
     @Transactional(readOnly = true)
@@ -199,6 +209,7 @@ public class PlatformTemplateService {
                     "Only draft versions can be edited");
         }
         List<TemplateItemRequest> requests = items == null ? List.of() : items;
+        requireEligibleRequestItems(actor, requests);
         templates.replaceItems(versionId, requests);
         audit.record(actor, "TEMPLATE_ITEMS_REPLACED", "TEMPLATE_VERSION", versionId, null,
                 Map.of("itemCount", requests.size()), null, null);
@@ -216,11 +227,14 @@ public class PlatformTemplateService {
                     "error.template.versionImmutable",
                     "Only draft versions can be published");
         }
-        if (templates.countCategories(versionId) <= 0 || templates.countItems(versionId) <= 0) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_ITEMS_REQUIRED",
-                    "error.template.itemsRequired",
-                    "A template must contain at least one category with one included item before it can be published");
+        if (templates.countCategories(versionId) <= 0) {
+            throw itemsRequired();
         }
+        List<TemplateItemDto> executableItems = executableItems(versionId);
+        if (executableItems.isEmpty()) {
+            throw itemsRequired();
+        }
+        requireEligibleStoredItems(actor, executableItems);
         if (isBlank(template.name())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NAME_REQUIRED",
                     "error.template.nameRequired",
@@ -259,6 +273,7 @@ public class PlatformTemplateService {
                     "error.makerChecker.selfApproval",
                     "The proposer of a change cannot approve it");
         }
+        requireEligibleStoredItems(actor, executableItems(versionId));
         requireTemplateAndItemTranslations(templateId, versionId);
         templates.updateVersionStatus(versionId, "PUBLISHED", actorId);
         templates.retirePriorPublishedVersions(templateId, versionId);
@@ -315,6 +330,82 @@ public class PlatformTemplateService {
                 .toList()));
         if (!issues.isEmpty()) {
             throw new com.truereport.shared.i18n.TranslationReviewRequiredException(issues);
+        }
+    }
+
+    /**
+     * TPL1-01 (§13/§14): the executable content of a version is exactly the
+     * included items inside included categories - the same set the
+     * technician execution filter reads. Publish/approve validate that set,
+     * never the raw row count.
+     */
+    private List<TemplateItemDto> executableItems(String versionId) {
+        return templates.categories(versionId).stream()
+                .filter(TemplateCategoryDto::included)
+                .flatMap(category -> category.items().stream())
+                .filter(TemplateItemDto::included)
+                .toList();
+    }
+
+    private void requireEligibleRequestItems(CurrentUser actor, List<TemplateItemRequest> requests) {
+        List<FieldIssue> issues = new ArrayList<>();
+        for (int index = 0; index < requests.size(); index++) {
+            issues.addAll(eligibilityIssues(actor, "items[" + index + "].itemVersionId",
+                    requests.get(index).itemVersionId()));
+        }
+        requireNoIssues(issues);
+    }
+
+    private void requireEligibleStoredItems(CurrentUser actor, List<TemplateItemDto> items) {
+        List<FieldIssue> issues = new ArrayList<>();
+        for (int index = 0; index < items.size(); index++) {
+            issues.addAll(eligibilityIssues(actor, "items[" + index + "].itemVersionId",
+                    items.get(index).itemVersionId()));
+        }
+        requireNoIssues(issues);
+    }
+
+    /**
+     * One rule for every scope: published-item eligibility comes from the
+     * same lookup the workshop path uses, ownership from
+     * {@link TemplateItemEligibility}. Platform templates are always
+     * PLATFORM scope here (the repository filters scope = 'PLATFORM').
+     */
+    private List<FieldIssue> eligibilityIssues(CurrentUser actor, String field,
+                                               String itemVersionId) {
+        if (isBlank(itemVersionId)) {
+            return List.of(FieldIssue.of(field, "TEMPLATE_ITEM_VERSION_REQUIRED",
+                    "error.template.itemVersionRequired"));
+        }
+        UUID versionId;
+        try {
+            versionId = UUID.fromString(itemVersionId);
+        } catch (IllegalArgumentException invalidId) {
+            return List.of(new FieldIssue(field, "TEMPLATE_ITEM_RETIRED",
+                    "error.template.itemRetired", null, itemVersionId));
+        }
+        PublishedItemDto published;
+        try {
+            published = masterContent.publishedItem(actor, versionId);
+        } catch (ApiException exception) {
+            if (exception.status() == HttpStatus.NOT_FOUND) {
+                return List.of(new FieldIssue(field, "TEMPLATE_ITEM_RETIRED",
+                        "error.template.itemRetired", null, itemVersionId));
+            }
+            throw exception;
+        }
+        if (!TemplateItemEligibility.permits(TemplateItemEligibility.PLATFORM, null,
+                published.organisationId())) {
+            return List.of(new FieldIssue(field, "TEMPLATE_ITEM_TENANT_SCOPED",
+                    "error.template.itemTenantScoped", null, itemVersionId));
+        }
+        return List.of();
+    }
+
+    private static void requireNoIssues(List<FieldIssue> issues) {
+        if (!issues.isEmpty()) {
+            throw ApiException.validation("TEMPLATE_ITEMS_INVALID",
+                    "One or more template items are not eligible for this template", issues);
         }
     }
 
@@ -377,6 +468,12 @@ public class PlatformTemplateService {
     private static ApiException notFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "TEMPLATE_NOT_FOUND",
                 "error.template.notFound", "Template not found");
+    }
+
+    private static ApiException itemsRequired() {
+        return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_ITEMS_REQUIRED",
+                "error.template.itemsRequired",
+                "A template must contain at least one category with one included item before it can be published");
     }
 }
 

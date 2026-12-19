@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
+import com.truereport.masterdata.MasterContentService;
+import com.truereport.masterdata.api.PublishedItemDto;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.i18n.ContentAuthoring;
@@ -12,6 +14,7 @@ import com.truereport.shared.i18n.TranslationReviewRequiredException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
+import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateSummaryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateVersionDto;
@@ -52,10 +55,12 @@ class PlatformTemplateServiceBranchesTest {
     private DynamicContentTranslations translations;
     private ContentAuthoring authoring;
     private TranslationReviewGate reviewGate;
+    private MasterContentService masterContent;
     private CurrentUser actor;
     private PlatformTemplateService service;
 
     private static final UUID ACTOR_ID = UUID.randomUUID();
+    private static final String ITEM_VERSION = UUID.randomUUID().toString();
 
     private static TemplateSummaryDto summary(String id, String name, String description, String status) {
         return new TemplateSummaryDto(id, "STD", name, description, status, null, 1, 1,
@@ -90,8 +95,14 @@ class PlatformTemplateServiceBranchesTest {
         Mockito.when(actor.userId()).thenReturn(ACTOR_ID);
         Mockito.when(translationGate.overlayIssues(anyString(), anyString(), any())).thenReturn(List.of());
         Mockito.when(reviewGate.canonicalIssues(anyString(), any())).thenReturn(List.of());
+        masterContent = Mockito.mock(MasterContentService.class);
+        Mockito.when(masterContent.publishedItem(Mockito.<CurrentUser>any(),
+                Mockito.<UUID>any())).thenAnswer(invocation ->
+                new PublishedItemDto(UUID.randomUUID(), invocation.getArgument(1), "BRK-01",
+                        UUID.randomUUID(), "Brakes", "Brakes AR", "Brake pads", "",
+                        "Brake pads", "", false, null, null));
         service = new PlatformTemplateService(templates, audit, new ObjectMapper(), translationGate,
-                translations, authoring, reviewGate);
+                translations, authoring, reviewGate, masterContent);
     }
 
     @Test
@@ -227,8 +238,9 @@ class PlatformTemplateServiceBranchesTest {
         Mockito.when(templates.findById("t1")).thenReturn(Optional.of(summary("t1", "Std", null, "DRAFT")));
         Mockito.when(templates.findVersionRow("v1")).thenReturn(Optional.of(versionRow("DRAFT")));
         Mockito.when(templates.countCategories("v1")).thenReturn(1);
-        Mockito.when(templates.countItems("v1")).thenReturn(1);
-        Mockito.when(templates.items("v1")).thenReturn(List.of(itemDto("iv1"), itemDto(null)));
+        Mockito.when(templates.items("v1")).thenReturn(List.of(itemDto(ITEM_VERSION), itemDto(null)));
+        Mockito.when(templates.categories("v1")).thenReturn(List.of(new TemplateCategoryDto(
+                "c1", "BRK", "Brakes", 0, 1, 1, true, List.of(itemDto(ITEM_VERSION)), Map.of())));
     }
 
     @Test
@@ -247,7 +259,7 @@ class PlatformTemplateServiceBranchesTest {
         assertEquals("TEMPLATE_ITEMS_REQUIRED", error.code());
 
         Mockito.when(templates.countCategories("v1")).thenReturn(1);
-        Mockito.when(templates.countItems("v1")).thenReturn(0);
+        Mockito.when(templates.categories("v1")).thenReturn(List.of());
         ApiException noItems = assertThrows(ApiException.class, () -> service.publish(actor, "t1", "v1"));
         assertEquals("TEMPLATE_ITEMS_REQUIRED", noItems.code());
     }
@@ -266,10 +278,11 @@ class PlatformTemplateServiceBranchesTest {
         var templateIssue = new TranslationReviewRequiredException.Issue(
                 "TEMPLATE", "t1", "name", "es", "MISSING");
         var itemIssue = new TranslationReviewRequiredException.Issue(
-                "ITEM", "iv1", "label", "es", "STALE");
+                "ITEM", ITEM_VERSION, "label", "es", "STALE");
         Mockito.when(translationGate.overlayIssues("TEMPLATE", "t1", List.of("name", "description")))
                 .thenReturn(List.of(templateIssue));
-        Mockito.when(reviewGate.canonicalIssues("ITEM", List.of("iv1"))).thenReturn(List.of(itemIssue));
+        Mockito.when(reviewGate.canonicalIssues("ITEM", List.of(ITEM_VERSION)))
+                .thenReturn(List.of(itemIssue));
 
         TranslationReviewRequiredException error = assertThrows(TranslationReviewRequiredException.class,
                 () -> service.publish(actor, "t1", "v1"));
@@ -316,7 +329,7 @@ class PlatformTemplateServiceBranchesTest {
         Mockito.when(broken.writeValueAsString(any())).thenThrow(new JsonProcessingException("boom") {
         });
         PlatformTemplateService failing = new PlatformTemplateService(templates, audit, broken,
-                translationGate, translations, authoring, reviewGate);
+                translationGate, translations, authoring, reviewGate, masterContent);
         stubPublishableDraft();
 
         IllegalStateException error = assertThrows(IllegalStateException.class,

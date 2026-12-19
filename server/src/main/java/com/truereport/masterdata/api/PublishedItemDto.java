@@ -14,6 +14,8 @@ public record PublishedItemDto(
         String labelEn,
         String labelAr,
         boolean sampleData,
-        ItemVersionDto version
+        ItemVersionDto version,
+        // C6-01 ownership: null = platform-global, otherwise the owning organisation.
+        UUID organisationId
 ) {
 }

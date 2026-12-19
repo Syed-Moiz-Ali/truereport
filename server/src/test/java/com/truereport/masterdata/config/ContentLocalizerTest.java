@@ -220,9 +220,10 @@ class ContentLocalizerTest {
 
     @Test
     void publishedItemsLocalizeWithNestedVersion() {
+        UUID owner = UUID.randomUUID();
         PublishedItemDto dto = new PublishedItemDto(itemId, versionId, "BRK-01", catId,
                 "Brakes EN", "Brakes AR", "Brake pads", "Inspect pads",
-                "Brake pads", "تيل", false, itemVersion());
+                "Brake pads", "تيل", false, itemVersion(), owner);
         List<PublishedItemDto> single = List.of(dto);
         assertSame(single, localizer.publishedItems(single, "en"));
 
@@ -231,9 +232,11 @@ class ContentLocalizerTest {
         assertEquals("es:Inspect pads", out.get(0).instruction());
         assertEquals("es:Brake pads", out.get(0).version().label());
 
+        assertEquals(owner, out.get(0).organisationId(),
+                "ownership survives localization");
         PublishedItemDto noVersion = new PublishedItemDto(itemId, versionId, "BRK-01", catId,
                 "Brakes EN", "Brakes AR", "Brake pads", "Inspect pads",
-                "Brake pads", "تيل", false, null);
+                "Brake pads", "تيل", false, null, null);
         assertNull(localizer.publishedItems(List.of(noVersion), "es").get(0).version());
         assertTrue(localizer.publishedItems(List.of(), "es").isEmpty());
     }

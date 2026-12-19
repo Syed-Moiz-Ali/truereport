@@ -2,6 +2,7 @@ package com.truereport.templates.config;
 
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.shared.error.ApiException;
+import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.jdbc.JdbcTime;
 import com.truereport.shared.uuid.UuidV7;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
@@ -468,7 +469,11 @@ public class TemplateRepository {
         for (TemplateItemRequest request : rows) {
             String itemVersionId = request.itemVersionId();
             if (itemVersionId == null || itemVersionId.isBlank()) {
-                continue;
+                // TPL1-01: never drop an include path silently.
+                throw ApiException.validation("TEMPLATE_ITEMS_INVALID",
+                        "Every template item row must reference a master item version",
+                        List.of(FieldIssue.of("itemVersionId", "TEMPLATE_ITEM_VERSION_REQUIRED",
+                                "error.template.itemVersionRequired")));
             }
             if (!seen.add(itemVersionId)) {
                 throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_TEMPLATE_ITEM",
@@ -504,10 +509,6 @@ public class TemplateRepository {
         int index = 0;
         for (TemplateItemRequest request : rows) {
             String itemVersionId = request.itemVersionId();
-            if (itemVersionId == null || itemVersionId.isBlank()) {
-                index++;
-                continue;
-            }
             boolean included = request.included() == null || request.included();
             int sortOrder = request.sortOrder() == null ? index : request.sortOrder();
             jdbc.update("""
