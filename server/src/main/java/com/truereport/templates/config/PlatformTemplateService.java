@@ -327,6 +327,7 @@ public class PlatformTemplateService {
         requireEligibleStoredItems(actor, executableItems(versionId));
         TemplateStageValidator.requireCompleteForPublish(stages.stages(versionId),
                 executableItems(versionId).stream().map(TemplateItemDto::itemVersionId).toList());
+        TemplateStageValidator.requireSatisfiablePrerequisites(stages.stages(versionId));
         requireTemplateAndItemTranslations(templateId, versionId);
         publishVersion(actor, templateId, versionId, "PENDING_APPROVAL");
         templates.approveChangeRequest(request.id(), actorId);
@@ -346,6 +347,7 @@ public class PlatformTemplateService {
         requireEligibleStoredItems(actor, executableItems);
         TemplateStageValidator.requireCompleteForPublish(stages.stages(versionId),
                 executableItems.stream().map(TemplateItemDto::itemVersionId).toList());
+        TemplateStageValidator.requireSatisfiablePrerequisites(stages.stages(versionId));
         if (isBlank(template.name())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NAME_REQUIRED",
                     "error.template.nameRequired",

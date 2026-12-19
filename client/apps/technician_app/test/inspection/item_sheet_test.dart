@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
+import 'package:technician_app/src/features/inspection/item_result_section.dart';
 import 'package:technician_app/src/features/inspection/item_sheet_frame.dart';
 import 'package:technician_app/src/features/inspection/item_sheet_page.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -77,6 +78,7 @@ const _bundle = <String, String>{
   'technicianSegmentDtcCount': 'DTC count',
   'technicianSegmentDtcCode': 'DTC code',
   'technicianResult': 'Result',
+  'blocked': 'Blocked',
   'notChecked': 'Not checked',
   'technicianIssueFieldRequired': 'Select a result and required fields.',
   'technicianSessionEvidenceRequired': 'Add required evidence.',
@@ -271,6 +273,7 @@ Checklist _buildChecklist({
   String status = 'IN_PROGRESS',
   List<ChecklistItem>? customItems,
   String? jobId,
+  List<ChecklistStage> stages = const [],
 }) {
   final base = fixtures.checklist(completed: 1);
   final j = base.job;
@@ -314,6 +317,7 @@ Checklist _buildChecklist({
       total: (customItems ?? base.items).length,
     ),
     serverRevision: base.serverRevision,
+    stages: stages,
   );
 }
 
@@ -336,6 +340,8 @@ ChecklistItem _richItem({
     'NOT_APPLICABLE',
   ],
   Assessment? assessment,
+  String? stageCode,
+  List<String> reasonCodes = const [],
 }) {
   return ChecklistItem(
     itemCode: code,
@@ -371,6 +377,8 @@ ChecklistItem _richItem({
     measurementBands: measurementBands,
     scoreBands: scoreBands,
     assessment: assessment,
+    stageCode: stageCode,
+    reasonCodes: reasonCodes,
   );
 }
 
@@ -2658,5 +2666,71 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Recovered after crash'), findsOneWidget);
+  });
+
+  testWidgets('blocked stage records a reason instead of a pass result', (
+    tester,
+  ) async {
+    sizePhone(tester);
+    final api = _FakeApi();
+    final preItem = _richItem(code: 'item-1', safetyCritical: false);
+    final roadItem = _richItem(
+      code: 'item-2',
+      sortOrder: 2,
+      stageCode: 'road',
+      reasonCodes: const ['VEHICLE_UNSAFE', 'ROAD_CLOSED'],
+    );
+    final checklist = _buildChecklist(
+      customItems: [preItem, roadItem],
+      stages: const [
+        ChecklistStage(
+          code: 'pre',
+          nameEn: 'Pre-drive',
+          nameAr: 'قبل القيادة',
+          sortOrder: 0,
+          itemCodes: ['item-1'],
+        ),
+        ChecklistStage(
+          code: 'road',
+          nameEn: 'Road test',
+          nameAr: 'اختبار الطريق',
+          sortOrder: 1,
+          itemCodes: ['item-2'],
+          prerequisiteStageCode: 'pre',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        initialLocation: '/jobs/job-1/items/item-2',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The stage is not executable: no result options, an explicit block instead.
+    expect(find.byKey(const Key('item-stage-blocked')), findsOneWidget);
+    expect(find.byType(ItemResultSection), findsNothing);
+    expect(find.textContaining('Pre-drive'), findsWidgets);
+
+    // Recording needs a reason: disabled until one is entered or picked.
+    TorqueButton record() => tester.widget<TorqueButton>(
+      find.byKey(const Key('item-stage-block-record')),
+    );
+    expect(record().onPressed, isNull);
+    await tester.tap(find.byKey(const Key('item-reason-VEHICLE_UNSAFE')));
+    await tester.pump();
+    expect(record().onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('item-stage-block-record')));
+    await tester.pumpAndSettle();
+
+    // The block is stored as the unable state with its reason - never a pass.
+    expect(api.saves, hasLength(1));
+    expect(api.saves.single.request.resultCode, 'COULD_NOT_VERIFY');
+    expect(api.saves.single.request.reasonCode, 'VEHICLE_UNSAFE');
   });
 }

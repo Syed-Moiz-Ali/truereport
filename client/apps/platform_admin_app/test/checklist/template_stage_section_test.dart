@@ -114,6 +114,28 @@ void main() {
     expect(saves, 1);
   });
 
+  testWidgets('prerequisite picker links one stage to another', (tester) async {
+    final editor = TemplateEditorController()
+      ..setStages([
+        _stage('Pre-drive', id: 'stage-1'),
+        _stage('Road', id: 'stage-2'),
+      ]);
+    await _pumpSection(tester, editor: editor);
+
+    await tester.tap(find.byKey(const Key('template-stage-prerequisite-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pre-drive').last);
+    await tester.pumpAndSettle();
+    expect(editor.stages[1].prerequisiteStageCode, 'stage-1');
+
+    // Clearing returns to no prerequisite.
+    await tester.tap(find.byKey(const Key('template-stage-prerequisite-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.clear_rounded).last);
+    await tester.pumpAndSettle();
+    expect(editor.stages[1].prerequisiteStageCode, isNull);
+  });
+
   testWidgets('read-only renders stages without edit controls', (tester) async {
     final editor = TemplateEditorController()
       ..setStages([

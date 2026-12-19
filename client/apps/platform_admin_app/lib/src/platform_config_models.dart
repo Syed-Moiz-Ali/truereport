@@ -1969,6 +1969,7 @@ class PlatformTemplateStage {
     this.nameAr,
     required this.sortOrder,
     required this.itemVersionIds,
+    this.prerequisiteStageCode,
   });
 
   final String id;
@@ -1977,6 +1978,9 @@ class PlatformTemplateStage {
   final String? nameAr;
   final int sortOrder;
   final List<String> itemVersionIds;
+
+  /// TPL4-02: code of the stage that must be complete first (null = none).
+  final String? prerequisiteStageCode;
 
   factory PlatformTemplateStage.fromJson(Map<String, dynamic> json) =>
       PlatformTemplateStage(
@@ -1988,6 +1992,7 @@ class PlatformTemplateStage {
         itemVersionIds: (json['itemVersionIds'] as List<dynamic>? ?? const [])
             .map((id) => id.toString())
             .toList(growable: false),
+        prerequisiteStageCode: _strOrNull(json['prerequisiteStageCode']),
       );
 }
 

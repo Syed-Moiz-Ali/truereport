@@ -353,7 +353,7 @@ public class TechnicianInspectionService {
     private static List<ChecklistStageDto> checklistStages(List<StageRow> stages) {
         return stages.stream().map(stage -> new ChecklistStageDto(
                 stage.code(), stage.nameEn(), stage.nameAr(), stage.sortOrder(),
-                stage.itemCodes())).toList();
+                stage.itemCodes(), stage.prerequisiteStageCode())).toList();
     }
 
     private static Map<String, StageAssignment> stageAssignments(List<StageRow> stages,
@@ -376,6 +376,125 @@ public class TechnicianInspectionService {
         return nameEn == null ? "" : nameEn;
     }
 
+    /** TPL4-02: the pinned stage an item belongs to (null when there are no stages). */
+    private static StageRow stageOf(List<StageRow> stages, String itemCode) {
+        for (StageRow stage : stages) {
+            if (stage.itemCodes().contains(itemCode)) {
+                return stage;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * TPL4-02: a stage is complete when every item assigned to it has a final
+     * assessment - a skipped or unverifiable item is not done (T-01). An empty
+     * stage is complete: there is nothing left to execute.
+     */
+    private static boolean stageComplete(StageRow stage, Map<String, AssessmentRow> assessments) {
+        for (String itemCode : stage.itemCodes()) {
+            AssessmentRow assessment = assessments.get(itemCode);
+            if (assessment == null
+                    || BLOCKING_NON_INSPECTION_RESULTS.contains(assessment.resultCode())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * TPL4-02 §G.10: true when the stage has a prerequisite stage that is not
+     * complete. An unknown prerequisite code can never be completed, so it
+     * blocks - it never silently passes.
+     */
+    private static boolean prerequisiteIncomplete(StageRow stage, List<StageRow> stages,
+                                                  Map<String, AssessmentRow> assessments) {
+        String prerequisite = stage == null ? null : stage.prerequisiteStageCode();
+        if (prerequisite == null || prerequisite.isBlank()) {
+            return false;
+        }
+        for (StageRow candidate : stages) {
+            if (candidate.code().equals(prerequisite)) {
+                return !stageComplete(candidate, assessments);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * TPL4-02 §H: audit the moment a stage entry becomes a recorded block
+     * (blocking non-inspection result with a stored reason). Re-saving the
+     * same state does not duplicate the event.
+     */
+    private void recordStageBlock(CurrentUser caller, String jobId, PinnedChecklist pinned,
+                                  AssessmentRow saved, String previousResultCode) {
+        StageRow stage = stageOf(pinned.stages(), saved.itemCode());
+        if (stage == null || isBlank(saved.reasonCode())
+                || !BLOCKING_NON_INSPECTION_RESULTS.contains(saved.resultCode())
+                || saved.resultCode().equals(previousResultCode)) {
+            return;
+        }
+        audit.record(caller, "STAGE_BLOCKED_RECORDED", "JOB", jobId, null,
+                Map.of("stageCode", stage.code(), "resultCode", saved.resultCode(),
+                        "reasonCode", saved.reasonCode()), null, null);
+    }
+
+    /**
+     * TPL4-02: shared state handling for the summary/review/complete loops.
+     * Returns true when the item was in a non-inspection state (the caller
+     * skips it exactly like T-01). A staged unable item with a recorded
+     * reason is an authorised block - reported as a warning when the caller
+     * has a warning list - while a missing reason stays an explicit blocker.
+     */
+    private boolean stageStateHandled(AssessmentRow assessment, List<StageRow> stages,
+                                      List<BlockerDto> blockers, List<BlockerDto> warnings) {
+        BlockerDto stateBlocker = nonInspectionBlocker(assessment);
+        if (stateBlocker == null) {
+            return false;
+        }
+        StageRow stage = stageOf(stages, assessment.itemCode());
+        if (stage != null && "COULD_NOT_VERIFY".equals(assessment.resultCode())) {
+            if (isBlank(assessment.reasonCode())) {
+                blockers.add(new BlockerDto("STAGE_BLOCK_REASON_REQUIRED",
+                        assessment.itemCode(),
+                        "The blocked stage entry has no recorded reason"));
+            } else if (warnings != null) {
+                warnings.add(new BlockerDto("STAGE_BLOCKED_RECORDED", assessment.itemCode(),
+                        "The stage entry is blocked with a recorded reason"));
+            }
+            return true;
+        }
+        blockers.add(stateBlocker);
+        return true;
+    }
+
+    /**
+     * TPL4-02 §G.10: a stage whose prerequisite is not complete can only be
+     * finished as a recorded block (every one of its items unable, with a
+     * stored reason). Anything else is refused at completion.
+     */
+    private static List<BlockerDto> stagePrerequisiteBlockers(
+            List<StageRow> stages, Map<String, AssessmentRow> assessments) {
+        List<BlockerDto> blockers = new ArrayList<>();
+        for (StageRow stage : stages) {
+            if (stage.itemCodes().isEmpty()
+                    || !prerequisiteIncomplete(stage, stages, assessments)) {
+                continue;
+            }
+            boolean recordedBlock = stage.itemCodes().stream().allMatch(code -> {
+                AssessmentRow row = assessments.get(code);
+                return row != null && "COULD_NOT_VERIFY".equals(row.resultCode())
+                        && !isBlank(row.reasonCode());
+            });
+            if (!recordedBlock) {
+                blockers.add(new BlockerDto("STAGE_PREREQUISITE_INCOMPLETE", null,
+                        "Stage '" + stage.code() + "' requires stage '"
+                                + stage.prerequisiteStageCode() + "' to be complete"));
+            }
+        }
+        return blockers;
+    }
+
     // ----------------------------------------------------------- assessments
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -392,7 +511,7 @@ public class TechnicianInspectionService {
         if (replay.isPresent()) {
             return replay.get();
         }
-        Validation validation = validate(job, item, config, request);
+        Validation validation = validate(job, item, config, request, pinned);
 
         AssessmentRow existing = store.assessment(jobId, itemCode).orElse(null);
         int expectedVersion = existing == null ? 0 : existing.version();
@@ -456,6 +575,8 @@ public class TechnicianInspectionService {
         }
         store.resolveConflicts(jobId, itemCode);
         AssessmentRow saved = store.assessment(jobId, itemCode).orElseThrow();
+        recordStageBlock(caller, jobId, pinned, saved,
+                existing == null ? null : existing.resultCode());
         AssessmentDto dto = assessmentDto(job, saved, config);
         idempotency.store(caller.userId().toString(), endpoint, idempotencyKey, 200, dto);
         return dto;
@@ -593,9 +714,7 @@ public class TechnicianInspectionService {
                         "The item has not been assessed"));
                 continue;
             }
-            BlockerDto stateBlocker = nonInspectionBlocker(assessment);
-            if (stateBlocker != null) {
-                blockers.add(stateBlocker);
+            if (stageStateHandled(assessment, pinned.stages(), blockers, warnings)) {
                 continue;
             }
             assessed++;
@@ -604,6 +723,7 @@ public class TechnicianInspectionService {
                         pinned.configs().get(item.itemCode()), assessment));
             }
         }
+        blockers.addAll(stagePrerequisiteBlockers(pinned.stages(), assessments));
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
                     "Technician signature is missing"));
@@ -641,9 +761,7 @@ public class TechnicianInspectionService {
             }
             ItemConfig config = pinned.configs().get(item.itemCode());
             findings.add(assessmentDto(job, assessment, config));
-            BlockerDto stateBlocker = nonInspectionBlocker(assessment);
-            if (stateBlocker != null) {
-                blockers.add(stateBlocker);
+            if (stageStateHandled(assessment, pinned.stages(), blockers, null)) {
                 continue;
             }
             if (!"NOT_APPLICABLE".equals(assessment.resultCode())) {
@@ -654,6 +772,7 @@ public class TechnicianInspectionService {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
                     "Technician signature is missing"));
         }
+        blockers.addAll(stagePrerequisiteBlockers(pinned.stages(), assessments));
         List<ConflictRow> conflictRows = store.conflicts(job.id(), true);
         for (ConflictRow conflict : conflictRows) {
             blockers.add(new BlockerDto("SYNC_CONFLICT", conflict.itemCode(),
@@ -822,9 +941,7 @@ public class TechnicianInspectionService {
                         "The item has not been assessed"));
                 continue;
             }
-            BlockerDto stateBlocker = nonInspectionBlocker(assessment);
-            if (stateBlocker != null) {
-                blockers.add(stateBlocker);
+            if (stageStateHandled(assessment, pinned.stages(), blockers, null)) {
                 continue;
             }
             if (!"NOT_APPLICABLE".equals(assessment.resultCode())) {
@@ -832,6 +949,7 @@ public class TechnicianInspectionService {
                         pinned.configs().get(item.itemCode()), assessment));
             }
         }
+        blockers.addAll(stagePrerequisiteBlockers(pinned.stages(), assessments));
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
                     "Technician signature is missing"));
@@ -1492,7 +1610,8 @@ public class TechnicianInspectionService {
                 localization.standardSpec(item.itemVersionId(), item.standardSpecEn()),
                 stage == null ? null : stage.code(),
                 stage == null ? null : stage.name(),
-                stage == null ? 0 : stage.order());
+                stage == null ? 0 : stage.order(),
+                item.reasonCodes());
     }
 
     private IssueFieldDto issueFieldDto(IssueFieldDef definition,
@@ -1688,7 +1807,7 @@ public class TechnicianInspectionService {
     }
 
     private Validation validate(JobRow job, ItemRow item, ItemConfig config,
-                                AssessmentRequest request) {
+                                AssessmentRequest request, PinnedChecklist pinned) {
         if (request == null) {
             throw ApiException.validation("ITEM_VALIDATION_FAILED", "Item validation failed",
                     List.of(issue("request", "REQUEST_REQUIRED", "error.technician.validation")));
@@ -1703,13 +1822,38 @@ public class TechnicianInspectionService {
             issues.add(issue("resultCode", "RESULT_NOT_ALLOWED",
                     "error.technician.resultNotAllowed"));
         }
-        if (nonInspection && item.safetyCritical() && !"NOT_APPLICABLE".equals(result)) {
-            issues.add(issue("resultCode", "SAFETY_ITEM_CANNOT_SKIP",
-                    "error.technician.safetyItemCannotSkip"));
-        }
-        if ("COULD_NOT_VERIFY".equals(result) && isBlank(request.reasonCode())) {
-            issues.add(issue("reasonCode", "SKIP_REASON_REQUIRED",
-                    "error.technician.skipReasonRequired"));
+        // TPL4-02: road-test safety. A staged item is a stage entry, so its
+        // non-inspection states are recorded blocks (reason always stored) and
+        // a stage whose prerequisite is not complete is not executable - only
+        // the recorded block is accepted as the authorised exception (§G.10).
+        StageRow stage = stageOf(pinned.stages(), item.itemCode());
+        boolean prerequisiteIncomplete = stage != null && prerequisiteIncomplete(stage,
+                pinned.stages(), assessmentsByItem(job.id()));
+        if (nonInspection) {
+            if (stage != null && isBlank(request.reasonCode())) {
+                issues.add(issue("reasonCode", "STAGE_BLOCK_REASON_REQUIRED",
+                        "error.technician.stageBlockReasonRequired"));
+            }
+            if (prerequisiteIncomplete
+                    && !BLOCKING_NON_INSPECTION_RESULTS.contains(result)) {
+                issues.add(issue("resultCode", "STAGE_PREREQUISITE_INCOMPLETE",
+                        "error.technician.stagePrerequisiteIncomplete"));
+            }
+            // T-01 config gate: safety-critical items cannot skip/unable -
+            // except a recorded block while the prerequisite stage is not
+            // complete, which is the documented exception path.
+            if (!prerequisiteIncomplete && item.safetyCritical()
+                    && !"NOT_APPLICABLE".equals(result)) {
+                issues.add(issue("resultCode", "SAFETY_ITEM_CANNOT_SKIP",
+                        "error.technician.safetyItemCannotSkip"));
+            }
+            if ("COULD_NOT_VERIFY".equals(result) && isBlank(request.reasonCode())) {
+                issues.add(issue("reasonCode", "SKIP_REASON_REQUIRED",
+                        "error.technician.skipReasonRequired"));
+            }
+        } else if (prerequisiteIncomplete) {
+            issues.add(issue("resultCode", "STAGE_PREREQUISITE_INCOMPLETE",
+                    "error.technician.stagePrerequisiteIncomplete"));
         }
 
         // T-01: a skip/N-A/unable state carries no readings, issue values or

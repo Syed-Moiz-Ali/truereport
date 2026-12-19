@@ -35,7 +35,7 @@ class TechnicianStoreResultOptionsTest {
     private static ItemRow itemRow(String versionId) {
         return new ItemRow(versionId, "item-1", "ITEM-1", "cat-1", "CAT", "Category", "الفئة",
                 1, 1, "Label", "العنوان", "Instruction", "", "", "", null, null,
-                false, false, false, "OPTIONAL", "[]", "tpl-v1");
+                false, false, false, "OPTIONAL", "[]", "tpl-v1", List.of());
     }
 
     private static ResultSet optionRs(String versionId, String code) throws SQLException {
@@ -61,6 +61,9 @@ class TechnicianStoreResultOptionsTest {
                             mapped.add(mapper.mapRow(optionRs(row[0], row[1]), 0));
                         }
                         return mapped;
+                    }
+                    if (sql.contains("platform_item_version_reason_codes")) {
+                        return List.of();
                     }
                     return items;
                 });

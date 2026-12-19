@@ -121,3 +121,36 @@ two stages (422 `TEMPLATE_STAGES_INVALID`).
 
 Rollback: stop sending/writing stages (empty = old behaviour) and drop V198
 (item mappings first). Old clients and old snapshots parse unchanged.
+
+## Templates - road-test safety (TPL4-02, server + technician app)
+
+Additive only under `/api/v1`; no new endpoint and no new result code. A
+version without stages keeps today's behaviour exactly.
+
+- Stage DTOs gain `prerequisiteStageCode` (string, null = none):
+  platform `TemplateVersionDto.stages[]`, workshop version view, technician
+  `checklist.stages[]`. The request shapes (`PUT .../stages`, workshop draft
+  `stages[]`) accept the same optional field. It references the stable stage
+  `code`; the server rejects an unknown code, a self reference and cycles
+  (422 `TEMPLATE_STAGES_INVALID`) on save and again at publish.
+- Technician `checklist.items[]` gains `reasonCodes:[...]` - the reason codes
+  configured on the item version (`platform_item_version_reason_codes`, the
+  `platform_reasons` taxonomy) for the blocked-reason picker. Advisory: the
+  stored reason stays free text so old offline payloads keep replaying.
+- Blocked road test: an item that belongs to a stage and is saved with a
+  non-inspection result always stores a reason (422
+  `STAGE_BLOCK_REASON_REQUIRED`). While the stage's prerequisite stage is not
+  complete, only a recorded block (`NOT_CHECKED`/`COULD_NOT_VERIFY` with a
+  reason) is accepted (422 `STAGE_PREREQUISITE_INCOMPLETE`) - a normal result
+  or N/A is refused, so a road test can never be marked passed or N/A'd around
+  an undone prerequisite.
+- Completion: a staged `COULD_NOT_VERIFY` with a recorded reason is an
+  authorised block (reported as the `STAGE_BLOCKED_RECORDED` warning, not an
+  `ITEM_UNABLE_TO_INSPECT` blocker); a blocked entry without a reason
+  (`STAGE_BLOCK_REASON_REQUIRED`) and a stage whose prerequisite is incomplete
+  without a recorded block (`STAGE_PREREQUISITE_INCOMPLETE`) still block
+  `complete`. The report projection keeps counting blocked entries as not
+  completed with their reason, never as passed.
+
+Rollback: stop sending/writing `prerequisiteStageCode` (null = old behaviour)
+and drop V199. Old clients and old pinned snapshots parse unchanged.

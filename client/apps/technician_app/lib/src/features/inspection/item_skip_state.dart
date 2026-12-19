@@ -26,6 +26,13 @@ const Set<String> nonInspectionResultCodes = {
   unableResultCode,
 };
 
+/// Non-inspection states that are not done: they block sign-off (the
+/// server mirrors this in its completion check).
+const Set<String> blockingNonInspectionResultCodes = {
+  skippedResultCode,
+  unableResultCode,
+};
+
 /// Maps a served result code to its persisted skip state.
 ItemSkipState skipStateForResult(String? code) => switch (code) {
   skippedResultCode => ItemSkipState.skippedTemp,

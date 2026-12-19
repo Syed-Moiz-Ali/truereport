@@ -10,6 +10,7 @@ enum ItemValidationKind {
   noteRequired,
   noteTooShort,
   reasonRequired,
+  stageBlocked,
   readOnlyBlocked,
 }
 

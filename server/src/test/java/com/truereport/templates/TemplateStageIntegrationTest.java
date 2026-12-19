@@ -220,19 +220,22 @@ class TemplateStageIntegrationTest {
                 () -> platformTemplates.publish(admin, created.id(), versionId));
         assertEquals("TEMPLATE_STAGES_INCOMPLETE", incomplete.code());
 
-        platformTemplates.replaceStages(admin, created.id(), versionId, List.of(
+        version = platformTemplates.replaceStages(admin, created.id(), versionId, List.of(
                 new TemplateStageRequest(pre.id(), "Before driving", null, null,
                         List.of(itemVer1)),
                 new TemplateStageRequest(road.id(), "Road", null, null,
-                        List.of(itemVer2))));
+                        List.of(itemVer2), "pre-drive")));
+        assertEquals("pre-drive", version.stages().get(1).prerequisiteStageCode(),
+                "TPL4-02 prerequisite round-trips through the save");
         platformTemplates.publish(admin, created.id(), versionId);
 
-        // 4. A new draft copies the stage configuration.
+        // 4. A new draft copies the stage configuration, prerequisite included.
         var withDraft = platformTemplates.createDraft(admin, created.id());
         String draftId = withDraft.versions().get(0).id();
         var draftVersion = platformTemplates.version(created.id(), draftId);
         assertEquals(2, draftVersion.stages().size());
         assertEquals("pre-drive", draftVersion.stages().get(0).code());
+        assertEquals("pre-drive", draftVersion.stages().get(1).prerequisiteStageCode());
 
         // 4b. Workshop clone copies stages; a draft save without stages keeps
         // them and an explicit list replaces them.
@@ -242,6 +245,8 @@ class TemplateStageIntegrationTest {
                 wsAdmin, UUID.fromString(created.id()));
         createdTemplateIds.add(clone.id().toString());
         assertEquals(2, clone.draft().stages().size());
+        assertEquals("pre-drive", clone.draft().stages().get(1).prerequisiteStageCode(),
+                "TPL4-02 prerequisite copies with the clone");
         List<com.truereport.templates.api.TemplateCategoryRequest> cloneCategories =
                 clone.draft().categories().stream()
                         .map(c -> new com.truereport.templates.api.TemplateCategoryRequest(

@@ -21,6 +21,7 @@ import 'item_report_line.dart';
 import 'item_result_section.dart';
 import 'item_skip_reason_section.dart';
 import 'item_skip_state.dart';
+import 'item_stage_block_section.dart';
 import 'measurement_rules.dart';
 
 /// Body composition for the item sheet (T4): instruction/spec, then
@@ -236,19 +237,29 @@ class ItemSheetBody extends ConsumerWidget {
           Text(spec, style: type.meta.copyWith(color: TorquePalette.ink2)),
           const SizedBox(height: TorqueTokens.s8),
         ],
-        ItemResultSection(
-          primary: [for (final code in primary) viewFor(code)],
-          rest: [for (final code in rest) viewFor(code)],
-          selected: c.selectedResultCode,
-          moreOptionsLabel: t(TechnicianKeys.technicianItemMoreOptions),
-          onSelect: onSelectResult,
-          trailingPillLabel: c.selectedResultCode == 'DEFECT_FOUND'
-              ? severityLabel
-              : null,
-          error: c.fieldErrors['resultCode']?.messageFor(language),
-        ),
-        if (c.skipState == ItemSkipState.notApplicable ||
-            c.skipState == ItemSkipState.unableToInspect) ...[
+        if (c.stageBlocked)
+          ItemStageBlockSection(
+            controller: c,
+            enabled: !c.busy,
+            onChanged: onChanged,
+          )
+        else
+          ItemResultSection(
+            primary: [for (final code in primary) viewFor(code)],
+            rest: [for (final code in rest) viewFor(code)],
+            selected: c.selectedResultCode,
+            moreOptionsLabel: t(TechnicianKeys.technicianItemMoreOptions),
+            onSelect: onSelectResult,
+            trailingPillLabel: c.selectedResultCode == 'DEFECT_FOUND'
+                ? severityLabel
+                : null,
+            error: c.fieldErrors['resultCode']?.messageFor(language),
+          ),
+        if (!c.stageBlocked &&
+            (c.skipState == ItemSkipState.notApplicable ||
+                c.skipState == ItemSkipState.unableToInspect ||
+                (c.skipState == ItemSkipState.skippedTemp &&
+                    item.stageCode != null))) ...[
           const SizedBox(height: TorqueTokens.s16),
           ItemSkipReasonSection(
             controller: c,

@@ -151,6 +151,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
           nameAr: stage.nameAr,
           sortOrder: stage.sortOrder,
           itemVersionIds: stage.itemVersionIds,
+          prerequisiteStageCode: stage.prerequisiteStageCode,
         ),
     ]);
   }
@@ -241,6 +242,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             'nameAr': _editor.stages[i].nameAr,
           'sortOrder': i,
           'itemVersionIds': _editor.stages[i].itemVersionIds,
+          if (_editor.stages[i].prerequisiteStageCode != null)
+            'prerequisiteStageCode': _editor.stages[i].prerequisiteStageCode,
         },
     ];
     await _runAction(strings, () async {

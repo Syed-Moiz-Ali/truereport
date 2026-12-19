@@ -843,6 +843,10 @@ class ChecklistItem {
     this.label,
     this.instruction,
     this.standardSpec,
+    this.stageCode,
+    this.stageName,
+    this.stageOrder = 0,
+    this.reasonCodes = const [],
   });
 
   final String itemCode;
@@ -871,6 +875,15 @@ class ChecklistItem {
   final String? label;
   final String? instruction;
   final String? standardSpec;
+
+  /// TPL4-01: pinned stage grouping; null when the template has no stages.
+  final String? stageCode;
+  final String? stageName;
+  final int stageOrder;
+
+  /// TPL4-02: item-configured reason codes for the blocked-reason picker
+  /// (empty = no taxonomy configured, the free-text reason stays).
+  final List<String> reasonCodes;
 
   factory ChecklistItem.fromJson(Map<String, dynamic> json) => ChecklistItem(
     itemCode: _string(json['itemCode']),
@@ -904,6 +917,10 @@ class ChecklistItem {
     label: _stringOrNull(json['label']),
     instruction: _stringOrNull(json['instruction']),
     standardSpec: _stringOrNull(json['standardSpec']),
+    stageCode: _stringOrNull(json['stageCode']),
+    stageName: _stringOrNull(json['stageName']),
+    stageOrder: _int(json['stageOrder']),
+    reasonCodes: _strings(json['reasonCodes']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -941,6 +958,10 @@ class ChecklistItem {
     if (label != null) 'label': label,
     if (instruction != null) 'instruction': instruction,
     if (standardSpec != null) 'standardSpec': standardSpec,
+    'stageCode': stageCode,
+    'stageName': stageName,
+    'stageOrder': stageOrder,
+    'reasonCodes': reasonCodes,
   };
 
   String labelFor(String languageCode) {
@@ -1043,6 +1064,48 @@ class ChecklistProgress {
   Map<String, dynamic> toJson() => {'completed': completed, 'total': total};
 }
 
+/// TPL4-01/02: one ordered stage of the pinned template. Optional data: an
+/// empty stage list means the template has no stages. [prerequisiteStageCode]
+/// names the stage that must be complete before this one is executable.
+class ChecklistStage {
+  const ChecklistStage({
+    required this.code,
+    required this.nameEn,
+    required this.nameAr,
+    required this.sortOrder,
+    required this.itemCodes,
+    this.prerequisiteStageCode,
+  });
+
+  final String code;
+  final String nameEn;
+  final String nameAr;
+  final int sortOrder;
+  final List<String> itemCodes;
+  final String? prerequisiteStageCode;
+
+  factory ChecklistStage.fromJson(Map<String, dynamic> json) => ChecklistStage(
+    code: _string(json['code']),
+    nameEn: _string(json['nameEn']),
+    nameAr: _string(json['nameAr']),
+    sortOrder: _int(json['sortOrder']),
+    itemCodes: _strings(json['itemCodes']),
+    prerequisiteStageCode: _stringOrNull(json['prerequisiteStageCode']),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'code': code,
+    'nameEn': nameEn,
+    'nameAr': nameAr,
+    'sortOrder': sortOrder,
+    'itemCodes': itemCodes,
+    'prerequisiteStageCode': prerequisiteStageCode,
+  };
+
+  String nameFor(String languageCode) =>
+      languageCode == 'ar' && nameAr.trim().isNotEmpty ? nameAr : nameEn;
+}
+
 class Checklist {
   const Checklist({
     required this.job,
@@ -1052,6 +1115,7 @@ class Checklist {
     required this.progress,
     required this.serverRevision,
     this.reviewComments = const [],
+    this.stages = const [],
   });
 
   final List<Map<String, dynamic>> reviewComments;
@@ -1061,6 +1125,9 @@ class Checklist {
   final List<ChecklistItem> items;
   final ChecklistProgress progress;
   final int serverRevision;
+
+  /// TPL4-01: ordered stage groups of the pinned template (empty = none).
+  final List<ChecklistStage> stages;
 
   factory Checklist.fromJson(Map<String, dynamic> json) => Checklist(
     job: JobSummary.fromJson(_map(json['job'])),
@@ -1078,6 +1145,7 @@ class Checklist {
             .whereType<Map>()
             .map((value) => Map<String, dynamic>.from(value))
             .toList(),
+    stages: _mapped(json['stages'], ChecklistStage.fromJson),
   );
 
   Map<String, dynamic> toJson() => {
@@ -1090,6 +1158,7 @@ class Checklist {
     'progress': progress.toJson(),
     'serverRevision': serverRevision,
     'reviewComments': reviewComments,
+    'stages': stages.map((stage) => stage.toJson()).toList(growable: false),
   };
 
   int get completed => progress.completed;

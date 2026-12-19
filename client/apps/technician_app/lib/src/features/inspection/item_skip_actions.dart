@@ -17,8 +17,17 @@ extension ItemSkipActions on ItemAssessmentController {
       skipState == ItemSkipState.skippedTemp ||
       skipState == ItemSkipState.unableToInspect;
 
-  /// Whether the reason is mandatory for the current state.
-  bool get reasonRequired => skipState == ItemSkipState.unableToInspect;
+  /// Whether the reason is mandatory for the current state. TPL4-02: a
+  /// staged entry always stores why it was not inspected.
+  bool get reasonRequired =>
+      skipState == ItemSkipState.unableToInspect ||
+      (skipState != ItemSkipState.none && item.stageCode != null);
+
+  /// TPL4-02: recording a block is allowed for a blocked stage even on a
+  /// safety-critical item - the recorded reason is the exception path, a
+  /// plain skip stays gated as before.
+  bool get canRecordBlock =>
+      !readOnly && (stageBlocked || !item.safetyCritical);
 
   bool get reasonMissing => reasonRequired && (skipReason?.isEmpty ?? true);
 
@@ -48,7 +57,7 @@ extension ItemSkipActions on ItemAssessmentController {
 
   /// Marks UNABLE_TO_INSPECT - the reason is mandatory before saving.
   bool markUnableToInspect(String reason) {
-    if (!canSkip) {
+    if (!canRecordBlock) {
       return false;
     }
     _enterSkipState(ItemSkipState.unableToInspect, unableResultCode);

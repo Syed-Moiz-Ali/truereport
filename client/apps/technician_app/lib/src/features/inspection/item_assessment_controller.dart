@@ -35,6 +35,8 @@ class ItemAssessmentController {
     required this.readOnly,
     this.saver,
     this.queuer,
+    this.stageBlocked = false,
+    this.prerequisiteStageName,
     int Function()? nowMillis,
     String Function()? idempotencyKeyFactory,
   }) : _nowMillis = nowMillis ?? (() => DateTime.now().millisecondsSinceEpoch),
@@ -43,6 +45,15 @@ class ItemAssessmentController {
 
   final ChecklistItem item;
   final bool readOnly;
+
+  /// TPL4-02: the item's stage has an incomplete prerequisite stage. The
+  /// server refuses ordinary results then - only a recorded block (skip or
+  /// unable with a reason) is accepted as the authorised exception. Set by
+  /// the sheet from the pinned stage data before the first build.
+  bool stageBlocked;
+
+  /// Name of the blocking prerequisite stage, resolved for display.
+  String? prerequisiteStageName;
   final AssessmentSaver? saver;
   final OfflineAssessmentQueuer? queuer;
   final int Function() _nowMillis;

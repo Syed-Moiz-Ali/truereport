@@ -94,7 +94,8 @@ public class TechnicianStore {
             String instructionEn, String instructionAr, String standardSpecEn,
             String standardSpecAr, String measurementUnit, String sensorTool,
             boolean safetyCritical, boolean multiPoint, boolean allowFreeTextNote,
-            String noteRequirement, String resultOptionsJson, String templateVersionId) {
+            String noteRequirement, String resultOptionsJson, String templateVersionId,
+            List<String> reasonCodes) {
 
         /**
          * C7-01: the options come from {@code platform_item_version_result_options}
@@ -106,7 +107,20 @@ public class TechnicianStore {
                     categoryNameEn, categoryNameAr, categorySortOrder, itemSortOrder, labelEn,
                     labelAr, instructionEn, instructionAr, standardSpecEn, standardSpecAr,
                     measurementUnit, sensorTool, safetyCritical, multiPoint, allowFreeTextNote,
-                    noteRequirement, value, templateVersionId);
+                    noteRequirement, value, templateVersionId, reasonCodes);
+        }
+
+        /** TPL4-02: served reason codes for the blocked-reason picker. */
+        public List<String> reasonCodes() {
+            return reasonCodes == null ? List.of() : reasonCodes;
+        }
+
+        public ItemRow withReasonCodes(List<String> value) {
+            return new ItemRow(itemVersionId, itemId, itemCode, categoryId, categoryCode,
+                    categoryNameEn, categoryNameAr, categorySortOrder, itemSortOrder, labelEn,
+                    labelAr, instructionEn, instructionAr, standardSpecEn, standardSpecAr,
+                    measurementUnit, sensorTool, safetyCritical, multiPoint, allowFreeTextNote,
+                    noteRequirement, resultOptionsJson, templateVersionId, value);
         }
     }
 
@@ -118,10 +132,12 @@ public class TechnicianStore {
     /**
      * TPL4-01: one stage of a template version with the item codes assigned to
      * it. Frozen into the pinned checklist snapshot, so a later stage rename
-     * never rewrites an existing job.
+     * never rewrites an existing job. TPL4-02 adds the optional prerequisite
+     * stage code (a pre-TPL4-02 pin parses it as null = no prerequisite).
      */
     public record StageRow(
-            String code, String nameEn, String nameAr, int sortOrder, List<String> itemCodes) {
+            String code, String nameEn, String nameAr, int sortOrder, List<String> itemCodes,
+            String prerequisiteStageCode) {
     }
 
     public record EvidenceRuleRow(
@@ -396,14 +412,15 @@ public class TechnicianStore {
                     .add(rs.getString("stable_code"));
         }, templateVersionId);
         return jdbc.query("""
-                SELECT id, code, name_en, name_ar, sort_order
+                SELECT id, code, name_en, name_ar, sort_order, prerequisite_stage_code
                 FROM platform_template_stages
                 WHERE template_version_id = ?
                 ORDER BY sort_order, code
                 """, (rs, i) -> new StageRow(
                 rs.getString("code"), rs.getString("name_en"), rs.getString("name_ar"),
                 rs.getInt("sort_order"),
-                itemCodesByStage.getOrDefault(rs.getString("id"), List.of())), templateVersionId);
+                itemCodesByStage.getOrDefault(rs.getString("id"), List.of()),
+                rs.getString("prerequisite_stage_code")), templateVersionId);
     }
 
     public List<ItemRow> items(String templateVersionId) {
@@ -441,7 +458,44 @@ public class TechnicianStore {
                   AND (ptc.id IS NULL OR ptc.included = TRUE)
                 ORDER BY COALESCE(ptc.sort_order, c.sort_order), ti.sort_order, i.sort_order, i.stable_code
                 """, (rs, i) -> platformItemRow(rs, templateVersionId), templateVersionId);
-        return withRelationalResultOptions(rows, templateVersionId);
+        return withRelationalReasonCodes(
+                withRelationalResultOptions(rows, templateVersionId), templateVersionId);
+    }
+
+    /**
+     * TPL4-02: the reason codes configured on each item version
+     * ({@code platform_item_version_reason_codes} -> {@code platform_reasons}).
+     * Served so the technician blocked-reason picker offers the same taxonomy
+     * the template admin attached to the item; the field stays advisory (the
+     * stored reason is free text and old offline payloads keep replaying).
+     */
+    private List<ItemRow> withRelationalReasonCodes(List<ItemRow> rows,
+                                                    String templateVersionId) {
+        if (rows.isEmpty()) {
+            return rows;
+        }
+        Map<String, List<String>> byVersion = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT rc.item_version_id, rc.reason_code
+                FROM platform_template_items ti
+                JOIN platform_item_version_reason_codes rc
+                  ON rc.item_version_id = ti.item_version_id
+                WHERE ti.template_version_id = ?
+                ORDER BY rc.item_version_id, rc.sort_order, rc.reason_code
+                """, (rs, i) -> Map.entry(rs.getString(1), rs.getString(2)), templateVersionId)
+                .forEach(entry -> {
+                    List<String> codes = byVersion
+                            .computeIfAbsent(entry.getKey(), key -> new ArrayList<>());
+                    if (!codes.contains(entry.getValue())) {
+                        codes.add(entry.getValue());
+                    }
+                });
+        List<ItemRow> result = new ArrayList<>(rows.size());
+        for (ItemRow row : rows) {
+            result.add(row.withReasonCodes(
+                    byVersion.getOrDefault(row.itemVersionId(), List.of())));
+        }
+        return result;
     }
 
     /**
@@ -494,7 +548,7 @@ public class TechnicianStore {
                 rs.getString("measurement_unit"), rs.getString("sensor_tool"),
                 rs.getBoolean("safety_critical"), rs.getBoolean("multi_point"),
                 rs.getBoolean("allow_free_text_note"), rs.getString("note_requirement"),
-                "[]", templateVersionId);
+                "[]", templateVersionId, null);
     }
 
     public Optional<ItemRow> itemByCode(String templateVersionId, String itemCode) {

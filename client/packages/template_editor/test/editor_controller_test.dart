@@ -352,5 +352,28 @@ void main() {
       controller.setStages([stage('B'), stage('C')]);
       expect(controller.stages.map((s) => s.name), ['B', 'C']);
     });
+
+    test('prerequisite is set, preserved by edits and cleared on removal', () {
+      final controller = TemplateEditorController()
+        ..setItems([_item('iv-1', 'a')])
+        ..setStages([
+          stage('Pre', id: 'stage-1'),
+          stage('Road', id: 'stage-2'),
+        ]);
+      controller.setStagePrerequisite(1, 'stage-1');
+      expect(controller.stages[1].prerequisiteStageCode, 'stage-1');
+
+      // Rename/reorder/item assignment never drop it.
+      controller.renameStage(1, 'Road test');
+      controller.assignItemToStage(1, 'iv-1');
+      expect(controller.stages[1].prerequisiteStageCode, 'stage-1');
+
+      // Removing the prerequisite stage clears the dangling reference.
+      controller.removeStage(0);
+      expect(controller.stages.single.prerequisiteStageCode, isNull);
+
+      controller.setStagePrerequisite(0, '  ');
+      expect(controller.stages.single.prerequisiteStageCode, isNull);
+    });
   });
 }

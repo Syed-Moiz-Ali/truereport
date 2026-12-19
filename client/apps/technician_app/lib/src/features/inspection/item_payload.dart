@@ -239,6 +239,8 @@ String formatItemNumber(double value) => _formatNumber(value);
 ItemAssessmentController seedItemAssessmentController({
   required ChecklistItem item,
   required bool readOnly,
+  bool stageBlocked = false,
+  String? prerequisiteStageName,
   AssessmentSaver? saver,
   OfflineAssessmentQueuer? queuer,
   int Function()? nowMillis,
@@ -247,6 +249,8 @@ ItemAssessmentController seedItemAssessmentController({
   final c = ItemAssessmentController(
     item: item,
     readOnly: readOnly,
+    stageBlocked: stageBlocked,
+    prerequisiteStageName: prerequisiteStageName,
     saver: saver,
     queuer: queuer,
     nowMillis: nowMillis,

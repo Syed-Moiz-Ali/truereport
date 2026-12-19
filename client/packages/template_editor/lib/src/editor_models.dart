@@ -144,6 +144,7 @@ class TemplateEditorStage {
     this.nameAr,
     this.sortOrder = 0,
     this.itemVersionIds = const <String>[],
+    this.prerequisiteStageCode,
   });
 
   final String? id;
@@ -157,6 +158,11 @@ class TemplateEditorStage {
   final int sortOrder;
   final List<String> itemVersionIds;
 
+  /// TPL4-02: code of the stage that must be complete before this one is
+  /// executable (road-test safety). Kept across renames/reorders so a save
+  /// never silently drops a stored prerequisite.
+  final String? prerequisiteStageCode;
+
   TemplateEditorStage copyWith({
     String? name,
     int? sortOrder,
@@ -168,6 +174,7 @@ class TemplateEditorStage {
     nameAr: nameAr,
     sortOrder: sortOrder ?? this.sortOrder,
     itemVersionIds: itemVersionIds ?? this.itemVersionIds,
+    prerequisiteStageCode: prerequisiteStageCode,
   );
 
   @override
@@ -178,6 +185,7 @@ class TemplateEditorStage {
       other.name == name &&
       other.nameAr == nameAr &&
       other.sortOrder == sortOrder &&
+      other.prerequisiteStageCode == prerequisiteStageCode &&
       _listEquals(other.itemVersionIds, itemVersionIds);
 
   @override
@@ -187,6 +195,7 @@ class TemplateEditorStage {
     name,
     nameAr,
     sortOrder,
+    prerequisiteStageCode,
     Object.hashAll(itemVersionIds),
   );
 }

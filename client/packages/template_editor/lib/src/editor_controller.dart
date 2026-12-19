@@ -174,13 +174,46 @@ class TemplateEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Removes a stage; its item assignments disappear with it.
+  /// Removes a stage; its item assignments disappear with it and stages that
+  /// depended on it lose their prerequisite (a dangling reference is rejected
+  /// by the server).
   void removeStage(int index) {
     if (index < 0 || index >= _stages.length) return;
+    final removedCode = _stages[index].code;
     _stages.removeAt(index);
+    if (removedCode.isNotEmpty) {
+      for (var i = 0; i < _stages.length; i++) {
+        if (_stages[i].prerequisiteStageCode == removedCode) {
+          _stages[i] = _stageWithPrerequisite(_stages[i], null);
+        }
+      }
+    }
     _reindexStages();
     notifyListeners();
   }
+
+  /// TPL4-02: sets (or clears, null/blank) the prerequisite of one stage.
+  void setStagePrerequisite(int index, String? code) {
+    if (index < 0 || index >= _stages.length) return;
+    final trimmed = code?.trim();
+    final value = trimmed == null || trimmed.isEmpty ? null : trimmed;
+    if (_stages[index].prerequisiteStageCode == value) return;
+    _stages[index] = _stageWithPrerequisite(_stages[index], value);
+    notifyListeners();
+  }
+
+  TemplateEditorStage _stageWithPrerequisite(
+    TemplateEditorStage stage,
+    String? code,
+  ) => TemplateEditorStage(
+    id: stage.id,
+    code: stage.code,
+    name: stage.name,
+    nameAr: stage.nameAr,
+    sortOrder: stage.sortOrder,
+    itemVersionIds: stage.itemVersionIds,
+    prerequisiteStageCode: code,
+  );
 
   /// Moves a stage by [delta] positions, clamped at the list edges.
   void moveStage(int index, int delta) {

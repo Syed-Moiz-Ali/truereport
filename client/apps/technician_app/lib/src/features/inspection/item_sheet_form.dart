@@ -21,6 +21,9 @@ import 'item_sheet_body.dart';
 import 'item_sheet_frame.dart';
 import 'item_skip_actions.dart';
 import 'item_validation.dart';
+import 'stage_block_rules.dart';
+
+part 'item_sheet_save_flows.dart';
 
 /// Item assessment host (T4): controllers, evidence, auto-save, navigation.
 class ItemSheetForm extends ConsumerStatefulWidget {
@@ -125,6 +128,15 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final language = Localizations.localeOf(context).languageCode;
+    // TPL4-02: a stage waits for its prerequisite stage; the sheet then only
+    // offers the recorded block (reason) instead of the result options.
+    final checklist = ref.read(technicianChecklistProvider(jobId)).value;
+    final prerequisite = checklist == null
+        ? null
+        : blockingPrerequisiteOf(checklist, item);
+    _controller
+      ..stageBlocked = prerequisite != null
+      ..prerequisiteStageName = prerequisite?.nameFor(language);
     if (!_notesSeeded) {
       _notesSeeded = true;
       _notesLanguage = language;
@@ -203,72 +215,11 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
         .putIfAbsent(index, () => FocusNode());
   }
 
-  Future<void> _runSave({required bool advance}) async {
-    final outcome = await _controller.save();
-    if (!mounted) return;
-    switch (outcome) {
-      case ItemSaveSuccess(offline: final offline):
-        if (!offline) invalidateAfterAssessmentSave(ref, jobId);
-        setState(() => _errorText = null);
-        if (offline && advance) {
-          showAppSnackBar(
-            context,
-            message: UiStrings.of(context)(
-              TechnicianKeys.technicianItemOfflineSaved,
-            ),
-          );
-        }
-        if (advance) _advanceToNext();
-      case ItemSaveValidationFailed():
-        setState(() => _showValidation = true);
-        focusFirstInvalidItemField(
-          _controller,
-          measurementFocuses: _measurementFocuses,
-          scoreFocus: _scoreFocus,
-          notesFocus: _notesFocus,
-          fieldFocusFor: _focusNodeFor,
-        );
-      case ItemSaveFailure(alreadyBusy: true):
-        break;
-      case ItemSaveFailure():
-        setState(
-          () => _errorText = assessmentFailureMessage(
-            UiStrings.of(context),
-            Localizations.localeOf(context).languageCode,
-            _controller,
-          ),
-        );
-    }
-  }
+  // setState is protected: the save flows (part file extension) go through
+  // these two members instead of calling it directly.
+  void _setErrorText(String? value) => setState(() => _errorText = value);
 
-  void _saveManual() {
-    setState(() => _showValidation = true);
-    _runSave(advance: true);
-  }
-
-  void _advanceToNext() {
-    if (!mounted) return;
-    final next = widget.nextItemCode;
-    if (next == null) {
-      widget.onClose();
-      return;
-    }
-    context.pushReplacement(
-      '/jobs/${Uri.encodeComponent(widget.jobId)}/items/${Uri.encodeComponent(next)}',
-    );
-  }
-
-  void _skip() {
-    if (_controller.skip()) _runSave(advance: true);
-  }
-
-  Future<void> _requestExit() => handleItemSheetExit(
-    context: context,
-    isDirty: () => _controller.hasUnsavedChanges,
-    canSave: () => _controller.canSave,
-    save: () => _runSave(advance: false),
-    close: widget.onClose,
-  );
+  void _revealValidation() => setState(() => _showValidation = true);
 
   bool get _showSavedNote =>
       _controller.lastSavedAt != null &&

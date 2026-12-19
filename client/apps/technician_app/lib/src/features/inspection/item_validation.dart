@@ -41,6 +41,10 @@ String validationIssueCopy(
       'count': controller.minNotesChars,
     }),
     ItemValidationKind.reasonRequired => t(TechnicianKeys.commonReasonRequired),
+    ItemValidationKind.stageBlocked =>
+      controller.prerequisiteStageName == null
+          ? t(TechnicianKeys.blocked)
+          : '${t(TechnicianKeys.blocked)}: ${controller.prerequisiteStageName}',
     ItemValidationKind.readOnlyBlocked => t(
       TechnicianKeys.technicianJobReadOnly,
     ),

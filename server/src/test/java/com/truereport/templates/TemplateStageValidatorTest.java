@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +23,11 @@ class TemplateStageValidatorTest {
 
     private static TemplateStageRequest stage(String id, String name, String... itemIds) {
         return new TemplateStageRequest(id, name, null, null, List.of(itemIds));
+    }
+
+    private static TemplateStageRequest stageAfter(String name, String prerequisite,
+                                                   String... itemIds) {
+        return new TemplateStageRequest(null, name, null, null, List.of(itemIds), prerequisite);
     }
 
     @Test
@@ -126,6 +132,60 @@ class TemplateStageValidatorTest {
                 TemplateStageValidator.requireCompleteForPublish(stages, List.of("iv-1", "iv-2", "iv-3")));
         assertEquals("TEMPLATE_STAGES_INCOMPLETE", error.code());
         assertIssue(error, "items[2].itemVersionId", "TEMPLATE_ITEM_UNSTAGED");
+    }
+
+    @Test
+    void prerequisiteIsKeptAndValidatedAsADag() {
+        List<TemplateStageValidator.PlannedStage> planned = TemplateStageValidator.plan(
+                List.of(stage(null, "Pre-drive", "iv-1"),
+                        stageAfter("Road", "pre-drive", "iv-2"),
+                        stageAfter("Post-drive", "road", "iv-3")),
+                Map.of(), ITEMS);
+        assertNull(planned.get(0).prerequisiteStageCode());
+        assertEquals("pre-drive", planned.get(1).prerequisiteStageCode());
+        assertEquals("road", planned.get(2).prerequisiteStageCode());
+    }
+
+    @Test
+    void unknownSelfAndCyclicPrerequisitesAreRejected() {
+        ApiException unknown = assertThrows(ApiException.class, () ->
+                TemplateStageValidator.plan(
+                        List.of(stageAfter("Road", "ghost", "iv-1")), Map.of(), ITEMS));
+        assertIssue(unknown, "stages[0].prerequisiteStageCode", "STAGE_PREREQUISITE_UNKNOWN");
+
+        ApiException self = assertThrows(ApiException.class, () ->
+                TemplateStageValidator.plan(
+                        List.of(stageAfter("Road", "road", "iv-1")), Map.of(), ITEMS));
+        assertIssue(self, "stages[0].prerequisiteStageCode", "STAGE_PREREQUISITE_SELF");
+
+        ApiException cycle = assertThrows(ApiException.class, () ->
+                TemplateStageValidator.plan(
+                        List.of(stageAfter("Pre", "road", "iv-1"),
+                                stageAfter("Road", "pre", "iv-2")),
+                        Map.of(), ITEMS));
+        assertIssue(cycle, "stages[0].prerequisiteStageCode", "STAGE_PREREQUISITE_CYCLE");
+        assertIssue(cycle, "stages[1].prerequisiteStageCode", "STAGE_PREREQUISITE_CYCLE");
+    }
+
+    @Test
+    void publishRejectsStoredUnsatisfiablePrerequisites() {
+        // Valid chain passes.
+        TemplateStageValidator.requireSatisfiablePrerequisites(List.of(
+                new TemplateStageView("s1", "pre", "Pre", null, 0, List.of("iv-1"), null),
+                new TemplateStageView("s2", "road", "Road", null, 1, List.of("iv-2"), "pre")));
+
+        ApiException unknown = assertThrows(ApiException.class, () ->
+                TemplateStageValidator.requireSatisfiablePrerequisites(List.of(
+                        new TemplateStageView("s1", "road", "Road", null, 0, List.of("iv-1"),
+                                "ghost"))));
+        assertEquals("TEMPLATE_STAGES_INVALID", unknown.code());
+        assertIssue(unknown, "stages[0].prerequisiteStageCode", "STAGE_PREREQUISITE_UNKNOWN");
+
+        ApiException cycle = assertThrows(ApiException.class, () ->
+                TemplateStageValidator.requireSatisfiablePrerequisites(List.of(
+                        new TemplateStageView("s1", "a", "A", null, 0, List.of("iv-1"), "b"),
+                        new TemplateStageView("s2", "b", "B", null, 1, List.of("iv-2"), "a"))));
+        assertIssue(cycle, "stages[0].prerequisiteStageCode", "STAGE_PREREQUISITE_CYCLE");
     }
 
     private static void assertIssue(ApiException error, String field, String code) {

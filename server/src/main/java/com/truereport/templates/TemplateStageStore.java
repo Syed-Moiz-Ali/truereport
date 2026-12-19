@@ -44,14 +44,15 @@ public class TemplateStageStore {
                     .add(rs.getString("item_version_id"));
         }, templateVersionId);
         return jdbc.query("""
-                SELECT id, code, name_en, name_ar, sort_order
+                SELECT id, code, name_en, name_ar, sort_order, prerequisite_stage_code
                 FROM platform_template_stages
                 WHERE template_version_id = ?
                 ORDER BY sort_order, code
                 """, (rs, i) -> new TemplateStageView(
                 rs.getString("id"), rs.getString("code"), rs.getString("name_en"),
                 rs.getString("name_ar"), rs.getInt("sort_order"),
-                itemsByStage.getOrDefault(rs.getString("id"), List.of())), templateVersionId);
+                itemsByStage.getOrDefault(rs.getString("id"), List.of()),
+                rs.getString("prerequisite_stage_code")), templateVersionId);
     }
 
     /** Item version id -> stage id for everything currently assigned. */
@@ -99,10 +100,10 @@ public class TemplateStageStore {
             jdbc.update("""
                     INSERT INTO platform_template_stages
                         (id, template_version_id, code, name_en, name_ar, sort_order,
-                         created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                         prerequisite_stage_code, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                     """, stageId, templateVersionId, stage.code(), stage.nameEn(),
-                    stage.nameAr(), stage.sortOrder());
+                    stage.nameAr(), stage.sortOrder(), stage.prerequisiteStageCode());
             for (String itemVersionId : stage.itemVersionIds()) {
                 jdbc.update("""
                         INSERT INTO platform_template_item_stages (template_item_id, stage_id)
@@ -122,9 +123,9 @@ public class TemplateStageStore {
         jdbc.update("""
                 INSERT INTO platform_template_stages
                     (id, template_version_id, code, name_en, name_ar, sort_order,
-                     created_at, updated_at)
+                     prerequisite_stage_code, created_at, updated_at)
                 SELECT UUID(), ?, code, name_en, name_ar, sort_order,
-                       CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                       prerequisite_stage_code, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
                 FROM platform_template_stages
                 WHERE template_version_id = ?
                 ORDER BY sort_order

@@ -79,9 +79,12 @@ public final class TechnicianDtos {
      * TPL4-01: one ordered stage of the pinned checklist. {@code itemCodes}
      * are the checklist items assigned to it; stages are optional, so an empty
      * list means the template was never staged (pre-TPL4 behaviour).
+     * TPL4-02: {@code prerequisiteStageCode} names the stage that must be
+     * complete first (null = none).
      */
     public record ChecklistStageDto(
-            String code, String nameEn, String nameAr, int sortOrder, List<String> itemCodes) {
+            String code, String nameEn, String nameAr, int sortOrder, List<String> itemCodes,
+            String prerequisiteStageCode) {
     }
 
     public record ScoreBandDto(
@@ -151,7 +154,10 @@ public final class TechnicianDtos {
             String label, String instruction, String standardSpec,
             // TPL4-01: stage grouping (null/0 when the pinned template has no
             // stages). stageName is resolved in the active request language.
-            String stageCode, String stageName, int stageOrder) {
+            String stageCode, String stageName, int stageOrder,
+            // TPL4-02: item-configured reason codes for the blocked-reason
+            // picker (empty = no taxonomy configured, free text remains).
+            List<String> reasonCodes) {
     }
 
     public record ReviewCommentDto(

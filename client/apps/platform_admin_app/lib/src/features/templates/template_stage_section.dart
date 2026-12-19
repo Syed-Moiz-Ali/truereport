@@ -260,8 +260,54 @@ class _TemplateStageSectionState extends State<TemplateStageSection> {
               ),
           ],
         ),
+        if (widget.editable && total > 1) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.link_rounded, size: 16, color: PtPalette.muted),
+              const SizedBox(width: 6),
+              DropdownButton<String>(
+                key: Key('template-stage-prerequisite-$index'),
+                value: _prerequisiteValue(stage, index),
+                hint: Text(
+                  strings(PlatformAdminKeys.fieldIssueDependsOn),
+                  style: type.micro,
+                ),
+                items: [
+                  const DropdownMenuItem(
+                    value: '',
+                    child: Icon(
+                      Icons.clear_rounded,
+                      size: 16,
+                      color: PtPalette.muted,
+                    ),
+                  ),
+                  for (var j = 0; j < total; j++)
+                    if (j != index && _editor.stages[j].code.isNotEmpty)
+                      DropdownMenuItem(
+                        value: _editor.stages[j].code,
+                        child: Text(_editor.stages[j].name, style: type.micro),
+                      ),
+                ],
+                onChanged: (value) =>
+                    _mutate(() => _editor.setStagePrerequisite(index, value)),
+              ),
+            ],
+          ),
+        ],
       ],
     );
+  }
+
+  /// Current prerequisite when it still names a listed stage, else null (the
+  /// dropdown asserts its value exists among its items).
+  String? _prerequisiteValue(TemplateEditorStage stage, int index) {
+    final code = stage.prerequisiteStageCode;
+    if (code == null) return null;
+    for (var j = 0; j < _editor.stages.length; j++) {
+      if (j != index && _editor.stages[j].code == code) return code;
+    }
+    return null;
   }
 }
 

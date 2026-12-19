@@ -489,6 +489,7 @@ public class WorkshopTemplateService {
                     "error.template.empty", "A template must contain at least one item");
         }
         TemplateStageValidator.requireCompleteForPublish(stages.stages(draft.id()), itemVersionIds);
+        TemplateStageValidator.requireSatisfiablePrerequisites(stages.stages(draft.id()));
         reviewGate.assertTemplatePublish(itemVersionIds);
         for (String itemVersionId : itemVersionIds) {
             try {

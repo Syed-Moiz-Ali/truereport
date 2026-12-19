@@ -7,6 +7,7 @@ import 'item_assessment_controller.dart';
 import 'item_payload.dart';
 import 'item_score.dart';
 import 'item_skip_actions.dart';
+import 'item_skip_state.dart';
 import 'measurement_rules.dart';
 
 export 'evidence_requirement.dart';
@@ -295,10 +296,19 @@ extension ItemAssessmentDerived on ItemAssessmentController {
     }
     if (isSkipState) {
       // T-01: a skip/N-A/unable state carries no readings, issue values or
-      // evidence; only the unable state needs its reason.
-      return reasonMissing
-          ? const [ItemValidationIssue(ItemValidationKind.reasonRequired)]
-          : const [];
+      // evidence. TPL4-02: a staged entry always stores a reason and a
+      // blocked stage accepts only the recorded block states (N/A would
+      // close the stage as if it had been executed).
+      final issues = <ItemValidationIssue>[
+        if (reasonMissing)
+          const ItemValidationIssue(ItemValidationKind.reasonRequired),
+        if (stageBlocked && skipState == ItemSkipState.notApplicable)
+          const ItemValidationIssue(ItemValidationKind.stageBlocked),
+      ];
+      return issues;
+    }
+    if (stageBlocked) {
+      return const [ItemValidationIssue(ItemValidationKind.stageBlocked)];
     }
     final issues = <ItemValidationIssue>[];
     if (!measurementsComplete) {

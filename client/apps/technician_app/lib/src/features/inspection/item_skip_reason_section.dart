@@ -69,6 +69,28 @@ class _ItemSkipReasonSectionState extends State<ItemSkipReasonSection> {
           maxLines: 3,
           helperText: required ? t(TechnicianKeys.commonReasonRequired) : null,
         ),
+        if (widget.controller.item.reasonCodes.isNotEmpty) ...[
+          const SizedBox(height: TorqueTokens.s8),
+          Wrap(
+            spacing: TorqueTokens.s8,
+            runSpacing: TorqueTokens.s8,
+            children: [
+              for (final code in widget.controller.item.reasonCodes)
+                InkWell(
+                  key: Key('item-reason-$code'),
+                  borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
+                  onTap: widget.enabled ? () => _reason.text = code : null,
+                  child: TorquePill(
+                    label: code,
+                    tone: _reason.text.trim() == code
+                        ? TorquePillTone.signal
+                        : TorquePillTone.neutral,
+                    showDot: false,
+                  ),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }

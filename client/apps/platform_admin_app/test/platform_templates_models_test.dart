@@ -76,6 +76,14 @@ void main() {
             'sortOrder': 0,
             'itemVersionIds': <dynamic>['iv-1'],
           },
+          <String, dynamic>{
+            'id': 'stage-2',
+            'code': 'road',
+            'nameEn': 'Road',
+            'sortOrder': 1,
+            'itemVersionIds': <dynamic>['iv-2'],
+            'prerequisiteStageCode': 'pre-drive',
+          },
         ],
         'stagesEnabled': true,
       });
@@ -85,12 +93,14 @@ void main() {
       expect(version.categories.single.items.single.itemId, 'item-1');
       expect(version.categories.single.items.single.itemVersionId, 'iv-1');
       expect(version.stagesEnabled, isTrue);
-      final stage = version.stages.single;
+      final stage = version.stages.first;
       expect(stage.id, 'stage-1');
       expect(stage.code, 'pre-drive');
       expect(stage.nameEn, 'Pre-drive');
       expect(stage.nameAr, 'قبل القيادة');
       expect(stage.itemVersionIds, ['iv-1']);
+      expect(stage.prerequisiteStageCode, isNull);
+      expect(version.stages.last.prerequisiteStageCode, 'pre-drive');
     });
 
     test(
