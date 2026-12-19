@@ -4,6 +4,7 @@ import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.config.PlatformMasterDtos.AssembledItemSaveRequest;
 import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
 import com.truereport.masterdata.config.PlatformContentStore.VersionRow;
+import com.truereport.masterdata.config.PlatformContentStore.ItemRow;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
@@ -14,6 +15,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -66,6 +68,10 @@ class TenantOwnedOptionSetGuardTest {
         service = new PlatformItemService(content, itemConfig, optionSets,
                 Mockito.mock(FieldAuditService.class), Mockito.mock(DynamicContentTranslations.class));
         Mockito.when(content.requireDraft(ITEM_ID, VERSION_ID)).thenReturn(draftVersion());
+        // C6-01 ownership check: the item must exist and be platform-global.
+        Mockito.when(content.item(ITEM_ID.toString())).thenReturn(Optional.of(
+                new ItemRow(ITEM_ID.toString(), "ITEM", UUID.randomUUID().toString(),
+                        "Category", "DRAFT", null, false, 0, null)));
         Mockito.when(optionSets.optionSetCodes())
                 .thenReturn(Set.of("TENANT_SET", "TENANT_UNIT", "PLATFORM_SET"));
         Mockito.when(optionSets.fieldScopeBySetCode()).thenReturn(Map.of());

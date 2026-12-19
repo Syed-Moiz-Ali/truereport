@@ -74,8 +74,8 @@ public class PlatformMasterConfigController {
     }
 
     @GetMapping("/items/{id}/metadata")
-    public ItemMetadataDto metadata(@PathVariable UUID id) {
-        return itemService.metadata(id);
+    public ItemMetadataDto metadata(JwtAuthenticationToken authentication, @PathVariable UUID id) {
+        return itemService.metadata(currentUserService.require(authentication), id);
     }
 
     @PutMapping("/items/{id}/metadata")
@@ -88,8 +88,9 @@ public class PlatformMasterConfigController {
     }
 
     @GetMapping("/items/{id}/versions/{versionId}/config")
-    public ItemConfigDto config(@PathVariable UUID id, @PathVariable UUID versionId) {
-        return itemService.config(id, versionId);
+    public ItemConfigDto config(JwtAuthenticationToken authentication, @PathVariable UUID id,
+                                @PathVariable UUID versionId) {
+        return itemService.config(currentUserService.require(authentication), id, versionId);
     }
 
     /** C3-03: one assembled draft save (single tx, optimistic version). */
@@ -104,8 +105,10 @@ public class PlatformMasterConfigController {
     }
 
     @GetMapping("/items/{id}/versions/{versionId}/evidence-rules")
-    public List<EvidenceRuleDto> evidenceRules(@PathVariable UUID id, @PathVariable UUID versionId) {
-        return itemService.config(id, versionId).evidenceRules();
+    public List<EvidenceRuleDto> evidenceRules(JwtAuthenticationToken authentication,
+                                               @PathVariable UUID id, @PathVariable UUID versionId) {
+        return itemService.config(currentUserService.require(authentication), id, versionId)
+                .evidenceRules();
     }
 
     @PutMapping("/items/{id}/versions/{versionId}/evidence-rules")
@@ -119,8 +122,10 @@ public class PlatformMasterConfigController {
     }
 
     @GetMapping("/items/{id}/versions/{versionId}/issue-fields")
-    public List<IssueFieldDto> issueFields(@PathVariable UUID id, @PathVariable UUID versionId) {
-        return itemService.config(id, versionId).issueFields();
+    public List<IssueFieldDto> issueFields(JwtAuthenticationToken authentication,
+                                           @PathVariable UUID id, @PathVariable UUID versionId) {
+        return itemService.config(currentUserService.require(authentication), id, versionId)
+                .issueFields();
     }
 
     @PutMapping("/items/{id}/versions/{versionId}/issue-fields")
@@ -134,8 +139,11 @@ public class PlatformMasterConfigController {
     }
 
     @GetMapping("/items/{id}/versions/{versionId}/measurement-bands")
-    public List<MeasurementBandDto> measurementBands(@PathVariable UUID id, @PathVariable UUID versionId) {
-        return itemService.config(id, versionId).measurementBands();
+    public List<MeasurementBandDto> measurementBands(JwtAuthenticationToken authentication,
+                                                     @PathVariable UUID id,
+                                                     @PathVariable UUID versionId) {
+        return itemService.config(currentUserService.require(authentication), id, versionId)
+                .measurementBands();
     }
 
     @PutMapping("/items/{id}/versions/{versionId}/measurement-bands")

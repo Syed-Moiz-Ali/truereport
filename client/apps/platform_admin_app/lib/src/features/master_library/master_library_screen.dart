@@ -972,6 +972,13 @@ class _ItemPhoneRow extends ConsumerWidget {
               children: [
                 PtPill(label: statusLabel, tone: statusTone),
                 PtPill(label: 'v${item.currentVersion}', showDot: false),
+                if (item.isTenantOwned)
+                  PtPill(
+                    key: Key('item-tenant-${item.code}'),
+                    label: strings(PlatformAdminKeys.activityEntityWorkshop),
+                    tone: PtTone.info,
+                    showDot: false,
+                  ),
                 TranslationRowBadge(
                   strings: strings,
                   translations: item.translations,

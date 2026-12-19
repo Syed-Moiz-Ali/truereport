@@ -111,6 +111,7 @@ class PlatformCategory {
     this.name = '',
     this.translations = const {},
     this.draft,
+    this.organisationId = '',
     String? nameEn,
     String? labelEn,
   }) : _legacyName = nameEn ?? labelEn ?? '';
@@ -125,6 +126,12 @@ class PlatformCategory {
   final int sortOrder;
   final bool active;
   final int itemCount;
+
+  /// C6-01 owning organisation id; empty = platform-global content.
+  final String organisationId;
+
+  /// True when a tenant organisation owns this category instead of the platform.
+  bool get isTenantOwned => organisationId.trim().isNotEmpty;
 
   /// `field -> language -> text` overlay. Source text is never duplicated in.
   final Map<String, Map<String, String>> translations;
@@ -165,6 +172,7 @@ class PlatformCategory {
                 json['draft'] as Map<String, dynamic>,
               )
             : null,
+        organisationId: _str(json['organisationId']),
       );
 
   Map<String, dynamic> toRequestJson() => {
@@ -222,6 +230,7 @@ class PlatformItem {
     required this.allowFreeTextNote,
     required this.sortOrder,
     required this.guideImageId,
+    this.organisationId = '',
     this.label = '',
     this.instruction = '',
     this.standardSpec = '',
@@ -255,6 +264,12 @@ class PlatformItem {
   final bool allowFreeTextNote;
   final int sortOrder;
   final String guideImageId;
+
+  /// C6-01 owning organisation id; empty = platform-global content.
+  final String organisationId;
+
+  /// True when a tenant organisation owns this item instead of the platform.
+  bool get isTenantOwned => organisationId.trim().isNotEmpty;
 
   /// `field -> language -> text` overlay for `label`, `instruction`,
   /// `standardSpec`. Source text is never duplicated in.
@@ -314,6 +329,7 @@ class PlatformItem {
       sortOrder: _int(json['sortOrder']),
       guideImageId: _str(json['guideImageId']),
       translations: _translationMap(json['translations']),
+      organisationId: _str(json['organisationId']),
     );
   }
 }

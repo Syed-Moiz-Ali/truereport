@@ -121,7 +121,7 @@ public class WorkshopTemplateService {
     public TemplateDetailDto detail(CurrentUser caller, UUID templateId) {
         UUID workshopId = requireWorkshopAdmin(caller);
         TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
-        return buildDetail(template);
+        return buildDetail(template, caller.organisationId());
     }
 
     @Transactional
@@ -246,7 +246,7 @@ public class WorkshopTemplateService {
             }
             PublishedItemDto published;
             try {
-                published = masterContent.publishedItem(itemReq.masterItemVersionId());
+                published = masterContent.publishedItem(caller, itemReq.masterItemVersionId());
             } catch (ApiException exception) {
                 if (exception.status() == HttpStatus.NOT_FOUND) {
                     throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_ITEM_RETIRED",
@@ -336,7 +336,7 @@ public class WorkshopTemplateService {
         reviewGate.assertTemplatePublish(itemVersionIds);
         for (String itemVersionId : itemVersionIds) {
             try {
-                masterContent.publishedItem(UUID.fromString(itemVersionId));
+                masterContent.publishedItem(caller, UUID.fromString(itemVersionId));
             } catch (ApiException exception) {
                 if (exception.status() == HttpStatus.NOT_FOUND) {
                     throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "MASTER_ITEM_NOT_AVAILABLE",
@@ -398,7 +398,7 @@ public class WorkshopTemplateService {
         TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
         VersionRow version = findVersionForTemplate(template.id(), versionId.toString())
                 .orElseThrow(ApiException::notFound);
-        return versionView(version);
+        return versionView(version, caller.organisationId());
     }
 
     @Transactional(readOnly = true)
@@ -417,7 +417,7 @@ public class WorkshopTemplateService {
                 throw ApiException.notFound();
             }
         }
-        return versionView(version);
+        return versionView(version, caller.organisationId());
     }
 
     @Transactional(readOnly = true)
@@ -489,7 +489,7 @@ public class WorkshopTemplateService {
 
     // ----------------------------------------------------------------- helpers
 
-    private TemplateDetailDto buildDetail(TemplateRow template) {
+    private TemplateDetailDto buildDetail(TemplateRow template, UUID viewerOrganisationId) {
         List<VersionRow> vList = versions(template.id());
         Map<String, Integer> itemCounts = itemCountsByVersionIds(
                 vList.stream().map(VersionRow::id).toList());
@@ -511,10 +511,10 @@ public class WorkshopTemplateService {
                         UUID.fromString(v.id()), v.versionNo(), v.status(),
                         v.publishedAt() == null ? "" : v.publishedAt(),
                         itemCounts.getOrDefault(v.id(), 0))).toList(),
-                draft == null ? null : versionView(draft));
+                draft == null ? null : versionView(draft, viewerOrganisationId));
     }
 
-    private TemplateVersionViewDto versionView(VersionRow version) {
+    private TemplateVersionViewDto versionView(VersionRow version, UUID viewerOrganisationId) {
         String lang = languageContext.activeLanguage();
         List<TemplateCategoryViewDto> categories = jdbc.query("""
                 SELECT tc.category_id, c.code AS category_code, c.name AS category_name,
@@ -553,7 +553,7 @@ public class WorkshopTemplateService {
         List<TemplateItemViewDto> itemViews = new ArrayList<>(itemLinks.size());
         for (ItemLinkRow link : itemLinks) {
             PublishedItemDto published = masterContent.publishedItem(
-                    UUID.fromString(link.itemVersionId()));
+                    viewerOrganisationId, UUID.fromString(link.itemVersionId()));
             ItemVersionDto v = published.version();
             String categoryLabel = translations.resolve("CATEGORY",
                     published.categoryId().toString(), "name", lang,

@@ -10,6 +10,7 @@ import com.truereport.masterdata.api.ItemSummaryDto;
 import com.truereport.masterdata.api.ItemVersionDto;
 import com.truereport.masterdata.api.PublishedItemDto;
 import com.truereport.shared.error.ApiException;
+import com.truereport.shared.uuid.UuidBinaryConverter;
 import com.truereport.shared.uuid.UuidV7;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -49,7 +50,7 @@ public class PlatformContentStore {
     // ------------------------------------------------------------- records
 
     public record CategoryRow(String id, String code, String name,
-                              String status, int sortOrder) {
+                              String status, int sortOrder, UUID organisationId) {
     }
 
     /** C1-01 draft revision of a category; overlays live under this id. */
@@ -60,7 +61,7 @@ public class PlatformContentStore {
 
     public record ItemRow(String id, String stableCode, String categoryId, String categoryName,
                           String status, String currentPublishedVersionId,
-                          boolean sampleData, int sortOrder) {
+                          boolean sampleData, int sortOrder, UUID organisationId) {
     }
 
     public record VersionRow(
@@ -84,7 +85,8 @@ public class PlatformContentStore {
 
     private static final RowMapper<CategoryRow> CATEGORY_MAPPER = (rs, i) -> new CategoryRow(
             rs.getString("id"), rs.getString("code"), rs.getString("name"),
-            rs.getString("status"), rs.getInt("sort_order"));
+            rs.getString("status"), rs.getInt("sort_order"),
+            UuidBinaryConverter.fromBytes(rs.getBytes("organisation_id")));
 
     public List<CategoryDto> categories() {
         Map<String, CategoryVersionRow> drafts = new LinkedHashMap<>();
@@ -92,7 +94,7 @@ public class PlatformContentStore {
             drafts.putIfAbsent(draft.categoryId(), draft);
         }
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order
+                SELECT id, code, name, status, sort_order, organisation_id
                 FROM platform_categories ORDER BY sort_order, code
                 """, CATEGORY_MAPPER).stream()
                 .map(row -> toCategoryDto(row, countItems(row.id()), drafts.get(row.id())))
@@ -101,7 +103,7 @@ public class PlatformContentStore {
 
     public List<CategoryDto> activeCategories() {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order
+                SELECT id, code, name, status, sort_order, organisation_id
                 FROM platform_categories WHERE status = 'ACTIVE' ORDER BY sort_order, code
                 """, CATEGORY_MAPPER).stream()
                 .map(row -> toCategoryDto(row, countItems(row.id()), null)).toList();
@@ -109,28 +111,29 @@ public class PlatformContentStore {
 
     public Optional<CategoryRow> category(String id) {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order
+                SELECT id, code, name, status, sort_order, organisation_id
                 FROM platform_categories WHERE id = ?
                 """, CATEGORY_MAPPER, id).stream().findFirst();
     }
 
     public Optional<CategoryRow> categoryByCode(String code) {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order
+                SELECT id, code, name, status, sort_order, organisation_id
                 FROM platform_categories WHERE code = ?
                 """, CATEGORY_MAPPER, code).stream().findFirst();
     }
 
     public CategoryDto createCategory(String code, String name,
                                       Map<String, Map<String, String>> fieldTranslations,
-                                      int sortOrder, String status) {
+                                      int sortOrder, String status, UUID organisationId) {
         String id = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_categories
-                    (id, code, name, status, sort_order,
+                    (id, code, name, status, sort_order, organisation_id,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, id, code, name, status, sortOrder);
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, id, code, name, status, sortOrder,
+                UuidBinaryConverter.toBytes(organisationId));
         translations.saveOverlays("CATEGORY", id, fieldTranslations, "APPROVED");
         return toCategoryDto(category(id).orElseThrow(), 0, null);
     }
@@ -192,6 +195,22 @@ public class PlatformContentStore {
     public long countItems(String categoryId) {
         Integer count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM platform_items WHERE category_id = ?", Integer.class, categoryId);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * C6-01: item count a viewer may see - platform callers (null org) count
+     * everything, a tenant counts platform-global items plus its own.
+     */
+    public long countVisibleItems(String categoryId, UUID viewerOrganisationId) {
+        if (viewerOrganisationId == null) {
+            return countItems(categoryId);
+        }
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_items
+                WHERE category_id = ? AND (organisation_id IS NULL OR organisation_id = ?)
+                """, Integer.class, categoryId,
+                UuidBinaryConverter.toBytes(viewerOrganisationId));
         return count == null ? 0 : count;
     }
 
@@ -418,7 +437,8 @@ public class PlatformContentStore {
         return new CategoryDto(UUID.fromString(row.id()), row.code(), row.status(), row.sortOrder(),
                 row.name(), itemCount, row.code(), "ACTIVE".equals(row.status()),
                 fieldTranslations, row.name(), labelAr, null, null,
-                draft == null ? null : toCategoryVersionDto(draft));
+                draft == null ? null : toCategoryVersionDto(draft),
+                row.organisationId() == null ? null : row.organisationId().toString());
     }
 
     // --------------------------------------------------------------- items
@@ -427,12 +447,13 @@ public class PlatformContentStore {
             rs.getString("id"), rs.getString("stable_code"), rs.getString("category_id"),
             rs.getString("category_name"),
             rs.getString("status"), rs.getString("current_published_version_id"),
-            rs.getBoolean("sample_data"), rs.getInt("sort_order"));
+            rs.getBoolean("sample_data"), rs.getInt("sort_order"),
+            UuidBinaryConverter.fromBytes(rs.getBytes("organisation_id")));
 
     private static final String ITEM_SELECT = """
             SELECT i.id, i.stable_code, i.category_id, c.name AS category_name,
                    i.status, i.current_published_version_id,
-                   i.sample_data, i.sort_order
+                   i.sample_data, i.sort_order, i.organisation_id
             FROM platform_items i
             JOIN platform_categories c ON c.id = i.category_id
             """;
@@ -493,7 +514,8 @@ public class PlatformContentStore {
                 current.map(VersionRow::allowFreeTextNote).orElse(false),
                 item.sortOrder(),
                 current.map(VersionRow::guideImageId).orElse(""),
-                fieldTranslations, labelEn, labelAr, standardSpecEn, standardSpecAr, null);
+                fieldTranslations, labelEn, labelAr, standardSpecEn, standardSpecAr, null,
+                item.organisationId() == null ? null : item.organisationId().toString());
     }
 
     public ItemDetailDto itemDetail(UUID itemId) {
@@ -508,8 +530,20 @@ public class PlatformContentStore {
     }
 
     public List<PublishedItemDto> publishedItems(String search, UUID categoryId) {
+        return publishedItems(search, categoryId, null);
+    }
+
+    /**
+     * C6-01: a tenant sees only platform-global published items plus its own
+     * organisation's; a platform caller (null org) sees every scope.
+     */
+    public List<PublishedItemDto> publishedItems(String search, UUID categoryId,
+                                                 UUID viewerOrganisationId) {
         String query = search == null ? "" : search.trim().toLowerCase();
         return items().stream()
+                .filter(item -> viewerOrganisationId == null
+                        || item.organisationId() == null
+                        || viewerOrganisationId.equals(item.organisationId()))
                 .filter(item -> "PUBLISHED".equals(item.status()))
                 .filter(item -> categoryId == null || item.categoryId().equals(categoryId.toString()))
                 .map(item -> currentOrLatestVersion(item)
@@ -527,12 +561,21 @@ public class PlatformContentStore {
     }
 
     public PublishedItemDto publishedItem(UUID versionId) {
+        return publishedItem(versionId, null);
+    }
+
+    /** C6-01: cross-tenant version ids answer the same neutral 404. */
+    public PublishedItemDto publishedItem(UUID versionId, UUID viewerOrganisationId) {
         VersionRow version = version(versionId.toString()).orElseThrow(ApiException::notFound);
         if (!"PUBLISHED".equals(version.status())) {
             throw ApiException.notFound();
         }
         ItemRow item = item(version.itemId()).orElseThrow(ApiException::notFound);
         if (!"PUBLISHED".equals(item.status())) {
+            throw ApiException.notFound();
+        }
+        if (viewerOrganisationId != null && item.organisationId() != null
+                && !viewerOrganisationId.equals(item.organisationId())) {
             throw ApiException.notFound();
         }
         return publishedItem(item, version);
@@ -548,15 +591,17 @@ public class PlatformContentStore {
                                     List<String> resultOptions, String severityPolicy,
                                     String applicability, List<String> reasonCodes,
                                     String noteRequirement, String evidenceRequirement,
-                                    int minPhotos, List<UUID> equipmentIds, UUID guideImageId) {
+                                    int minPhotos, List<UUID> equipmentIds, UUID guideImageId,
+                                    UUID organisationId) {
         String itemId = UuidV7.generate().toString();
         String versionId = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_items
                     (id, stable_code, category_id, status, current_published_version_id,
-                     sample_data, sort_order, created_at, updated_at, version)
-                VALUES (?, ?, ?, 'DRAFT', NULL, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, itemId, stableCode, categoryId.toString(), sampleData, sortOrder);
+                     sample_data, sort_order, organisation_id, created_at, updated_at, version)
+                VALUES (?, ?, ?, 'DRAFT', NULL, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, itemId, stableCode, categoryId.toString(), sampleData, sortOrder,
+                UuidBinaryConverter.toBytes(organisationId));
         jdbc.update("""
                 INSERT INTO platform_item_versions
                     (id, item_id, version_no, status, label, instruction, standard_spec,
@@ -620,7 +665,8 @@ public class PlatformContentStore {
      * bands, evidence rules and list payloads - so the copy shares no rows
      * with the original. Option-set references stay shared.
      */
-    public ItemDetailDto duplicateItem(UUID sourceItemId, String stableCode) {
+    public ItemDetailDto duplicateItem(UUID sourceItemId, String stableCode,
+                                       UUID organisationId) {
         ItemRow source = item(sourceItemId.toString()).orElseThrow(ApiException::notFound);
         VersionRow version = latestVersion(source.id())
                 .orElseThrow(() -> ApiException.conflict("NO_VERSION", "Item has no version"));
@@ -629,10 +675,10 @@ public class PlatformContentStore {
         jdbc.update("""
                 INSERT INTO platform_items
                     (id, stable_code, category_id, status, current_published_version_id,
-                     sample_data, sort_order, created_at, updated_at, version)
-                VALUES (?, ?, ?, 'DRAFT', NULL, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                     sample_data, sort_order, organisation_id, created_at, updated_at, version)
+                VALUES (?, ?, ?, 'DRAFT', NULL, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, itemId, stableCode, source.categoryId(), source.sampleData(),
-                source.sortOrder());
+                source.sortOrder(), UuidBinaryConverter.toBytes(organisationId));
         jdbc.update("""
                 INSERT INTO platform_item_versions
                     (id, item_id, version_no, status, label, instruction, standard_spec,

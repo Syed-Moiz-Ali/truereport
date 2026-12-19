@@ -37,8 +37,9 @@ public class MasterContentController {
     }
 
     @GetMapping("/categories")
-    public List<CategoryDto> categories(@RequestParam(required = false) String lang) {
-        return service.listCategories(lang);
+    public List<CategoryDto> categories(JwtAuthenticationToken authentication,
+                                       @RequestParam(required = false) String lang) {
+        return service.listCategories(currentUserService.require(authentication), lang);
     }
 
     @PostMapping("/categories")
@@ -56,13 +57,14 @@ public class MasterContentController {
     }
 
     @GetMapping("/categories/{id}")
-    public CategoryDto category(@PathVariable UUID id) {
-        return service.category(id);
+    public CategoryDto category(JwtAuthenticationToken authentication, @PathVariable UUID id) {
+        return service.category(currentUserService.require(authentication), id);
     }
 
     @GetMapping("/categories/{id}/versions")
-    public List<CategoryVersionDto> categoryVersions(@PathVariable UUID id) {
-        return service.categoryVersions(id);
+    public List<CategoryVersionDto> categoryVersions(JwtAuthenticationToken authentication,
+                                                     @PathVariable UUID id) {
+        return service.categoryVersions(currentUserService.require(authentication), id);
     }
 
     @PostMapping("/categories/{id}/versions")
@@ -103,17 +105,19 @@ public class MasterContentController {
     }
 
     @GetMapping("/items")
-    public List<ItemSummaryDto> items(@RequestParam(required = false) String search,
+    public List<ItemSummaryDto> items(JwtAuthenticationToken authentication,
+                                      @RequestParam(required = false) String search,
                                       @RequestParam(required = false) UUID categoryId,
                                       @RequestParam(required = false) String status,
                                       @RequestParam(required = false) String lang) {
-        return service.listItems(search, categoryId, status, lang);
+        return service.listItems(currentUserService.require(authentication), search, categoryId,
+                status, lang);
     }
 
     @GetMapping("/items/{id}")
-    public ItemDetailDto item(@PathVariable UUID id,
+    public ItemDetailDto item(JwtAuthenticationToken authentication, @PathVariable UUID id,
                               @RequestParam(required = false) String lang) {
-        return service.itemDetail(id, lang);
+        return service.itemDetail(currentUserService.require(authentication), id, lang);
     }
 
     @PostMapping("/items")
@@ -124,9 +128,9 @@ public class MasterContentController {
     }
 
     @GetMapping("/items/{id}/versions")
-    public List<ItemVersionDto> versions(@PathVariable UUID id,
+    public List<ItemVersionDto> versions(JwtAuthenticationToken authentication, @PathVariable UUID id,
                                          @RequestParam(required = false) String lang) {
-        return service.listVersions(id, lang);
+        return service.listVersions(currentUserService.require(authentication), id, lang);
     }
 
     @PostMapping("/items/{id}/versions")

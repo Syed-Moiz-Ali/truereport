@@ -16,7 +16,7 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
-import com.truereport.shared.security.PlatformPermission;
+import com.truereport.shared.security.OrgPermission;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,7 +50,14 @@ public class PlatformItemService {
 
     @Transactional(readOnly = true)
     public ItemMetadataDto metadata(UUID itemId) {
+        return metadata(null, itemId);
+    }
+
+    /** C6-01: cross-tenant item ids answer the same neutral 404. */
+    @Transactional(readOnly = true)
+    public ItemMetadataDto metadata(CurrentUser actor, UUID itemId) {
         ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireVisible(item.organisationId(), actor);
         VersionRow version = content.currentOrLatestVersion(item).orElseThrow(ApiException::notFound);
         return metadataFrom(version, item.sortOrder());
     }
@@ -58,8 +65,8 @@ public class PlatformItemService {
     @Transactional
     public ItemMetadataDto updateMetadata(CurrentUser actor, UUID itemId,
                                           ItemMetadataRequest request, HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         VersionRow current = content.latestVersion(itemId.toString())
                 .orElseThrow(ApiException::notFound);
         if (!"DRAFT".equals(current.status())) {
@@ -96,6 +103,13 @@ public class PlatformItemService {
 
     @Transactional(readOnly = true)
     public ItemConfigDto config(UUID itemId, UUID versionId) {
+        return config(null, itemId, versionId);
+    }
+
+    @Transactional(readOnly = true)
+    public ItemConfigDto config(CurrentUser actor, UUID itemId, UUID versionId) {
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireVisible(item.organisationId(), actor);
         VersionRow version = requireVersion(itemId, versionId);
         return new ItemConfigDto(
                 metadataFrom(version, content.item(itemId.toString())
@@ -115,13 +129,24 @@ public class PlatformItemService {
     @Transactional
     public ItemDetailDto duplicateItem(CurrentUser actor, UUID itemId,
                                        HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         ItemRow source = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        UUID owner;
+        if (MasterContentOwnership.isPlatformCaller(actor)) {
+            // Platform duplicates stay global; tenant-owned sources are read-only.
+            MasterContentOwnership.requireWrite(actor, source.organisationId());
+            owner = null;
+        } else {
+            // Duplicate-to-customize: the copy always lands in the session org.
+            actor.requireOrgPermission(OrgPermission.ORG_MASTER_CONTENT);
+            MasterContentOwnership.requireVisible(source.organisationId(), actor);
+            owner = actor.requireOrg();
+        }
         String stableCode = duplicateCode(source.stableCode());
-        ItemDetailDto detail = content.duplicateItem(itemId, stableCode);
+        ItemDetailDto detail = content.duplicateItem(itemId, stableCode, owner);
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("newItemId", detail.item().id().toString());
         after.put("stableCode", stableCode);
+        after.put("organisationId", owner == null ? "GLOBAL" : owner.toString());
         audit.record(actor, "MASTER_ITEM_DUPLICATED", "MASTER_ITEM", itemId.toString(),
                 null, after, null, http);
         return detail;
@@ -143,7 +168,8 @@ public class PlatformItemService {
     public List<EvidenceRuleDto> replaceEvidenceRules(CurrentUser actor, UUID itemId,
                                                      UUID versionId, List<EvidenceRuleDto> rules,
                                                      HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         requireDraft(itemId, versionId);
         validateEvidenceRules(rules);
         itemConfig.replaceEvidenceRules(versionId.toString(), rules);
@@ -156,7 +182,8 @@ public class PlatformItemService {
     public List<IssueFieldDto> replaceIssueFields(CurrentUser actor, UUID itemId,
                                                  UUID versionId, List<IssueFieldDto> fields,
                                                  HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         requireDraft(itemId, versionId);
         ConfigValidators.validateIssueFields(fields, optionSets.optionSetCodes(),
                 optionSets.fieldScopeBySetCode(), optionSets.tenantOwnerBySetCode());
@@ -171,7 +198,8 @@ public class PlatformItemService {
                                                            UUID versionId,
                                                            List<MeasurementBandDto> bands,
                                                            HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         requireDraft(itemId, versionId);
         ConfigValidators.validateMeasurementBands(bands);
         itemConfig.replaceMeasurementBands(versionId.toString(), bands);
@@ -193,7 +221,8 @@ public class PlatformItemService {
     public AssembledItemSaveResponse saveAssembled(CurrentUser actor, UUID itemId, UUID versionId,
                                                    AssembledItemSaveRequest request,
                                                    HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         VersionRow current = requireDraft(itemId, versionId);
         if (request.expectedVersion() != null) {
             // Row lock first: a stale save is a 409 before any validation copy

@@ -22,6 +22,7 @@ import com.truereport.localization.TranslationFieldRegistry;
 import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
 import com.truereport.masterdata.config.ContentLocalizer;
 import com.truereport.masterdata.config.ItemConfigRepository;
+import com.truereport.masterdata.config.MasterContentOwnership;
 import com.truereport.masterdata.config.PlatformContentStore;
 import com.truereport.masterdata.config.PlatformContentStore.CategoryRow;
 import com.truereport.masterdata.config.PlatformContentStore.CategoryVersionRow;
@@ -123,17 +124,39 @@ public class MasterContentService {
 
     @Transactional(readOnly = true)
     public List<CategoryDto> listCategories() {
-        return listCategories(null);
+        return listCategories(null, null);
     }
 
     @Transactional(readOnly = true)
     public List<CategoryDto> listCategories(String lang) {
-        return localizer.categories(content.categories(), language(lang));
+        return listCategories(null, lang);
+    }
+
+    /**
+     * C6-01: platform callers see every category; a tenant sees global plus
+     * its own organisation's (the org comes from the session only).
+     */
+    @Transactional(readOnly = true)
+    public List<CategoryDto> listCategories(CurrentUser actor, String lang) {
+        return localizer.categories(content.categories(), language(lang)).stream()
+                .filter(category ->
+                        MasterContentOwnership.isVisible(category.organisationId(), actor))
+                .map(category -> visibleCount(category, actor))
+                .toList();
+    }
+
+    /** C6-01: a tenant only counts global + its own items; platform counts every row. */
+    private CategoryDto visibleCount(CategoryDto category, CurrentUser actor) {
+        if (actor == null || actor.organisationId() == null) {
+            return category;
+        }
+        return category.withItemCount(
+                content.countVisibleItems(category.id().toString(), actor.organisationId()));
     }
 
     @Transactional
     public CategoryDto createCategory(CurrentUser actor, CategoryRequest request) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        UUID owner = MasterContentOwnership.createOwner(actor);
         translationGate.requireNewContentAllowed("Category");
         String code = resolveCode(request);
         String name = firstNonBlank(request.name(), source(request.translations(), "name", resolveLabelEn(request)));
@@ -155,7 +178,8 @@ public class MasterContentService {
                 categoryTranslations, "name");
         CategoryDto created = content.createCategory(code, name.trim(), categoryTranslations,
                 request.sortOrder() == null ? 0 : request.sortOrder(),
-                wantsActive && allLiveProvided ? "ACTIVE" : (wantsActive ? "DRAFT" : status));
+                wantsActive && allLiveProvided ? "ACTIVE" : (wantsActive ? "DRAFT" : status),
+                owner);
         authoring.publish("CATEGORY", created.id().toString(), Map.of("name", name.trim()));
         audit(actor, "MASTER_CATEGORY_CREATED", "CATEGORY", created.id(), Map.of("code", code));
         return created;
@@ -163,8 +187,8 @@ public class MasterContentService {
 
     @Transactional
     public CategoryDto updateCategory(CurrentUser actor, UUID id, CategoryRequest request) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, current.organisationId());
         String status = requestedStatus(request);
         if (status != null && !Set.of("ACTIVE", "DRAFT", "RETIRED").contains(status)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATUS",
@@ -199,20 +223,34 @@ public class MasterContentService {
     /** C1-01: admin edit context - active row plus its pending draft revision. */
     @Transactional(readOnly = true)
     public CategoryDto category(UUID id) {
-        return content.categoryDto(id.toString());
+        return category(null, id);
+    }
+
+    /** C6-01: cross-tenant category ids answer the same neutral 404. */
+    @Transactional(readOnly = true)
+    public CategoryDto category(CurrentUser actor, UUID id) {
+        CategoryDto category = content.categoryDto(id.toString());
+        MasterContentOwnership.requireVisible(category.organisationId(), actor);
+        return visibleCount(category, actor);
     }
 
     @Transactional(readOnly = true)
     public List<CategoryVersionDto> categoryVersions(UUID id) {
-        content.category(id.toString()).orElseThrow(ApiException::notFound);
+        return categoryVersions(null, id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryVersionDto> categoryVersions(CurrentUser actor, UUID id) {
+        CategoryRow category = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireVisible(category.organisationId(), actor);
         return content.categoryVersions(id.toString()).stream()
                 .map(version -> content.categoryVersionDto(version.id())).toList();
     }
 
     @Transactional
     public CategoryVersionDto createCategoryDraft(CurrentUser actor, UUID id) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, current.organisationId());
         if ("RETIRED".equals(current.status())) {
             throw ApiException.conflict("CATEGORY_RETIRED", "Retired categories cannot be edited");
         }
@@ -225,7 +263,8 @@ public class MasterContentService {
     @Transactional
     public CategoryVersionDto updateCategoryDraft(CurrentUser actor, UUID id, UUID versionId,
                                                   CategoryRequest request) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, current.organisationId());
         content.requireCategoryDraft(id.toString(), versionId.toString());
         String name = request.translations() == null || request.translations().get("name") == null
                 ? firstNonBlank(request.name(), resolveLabelEn(request))
@@ -251,7 +290,8 @@ public class MasterContentService {
      */
     @Transactional
     public CategoryDto activateCategoryDraft(CurrentUser actor, UUID id, UUID versionId) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, current.organisationId());
         CategoryVersionRow draft = content.requireCategoryDraft(id.toString(), versionId.toString());
         List<com.truereport.shared.i18n.TranslationReviewRequiredException.Issue> blockers =
                 translationGate.overlayIssues("CATEGORY", draft.id(),
@@ -272,7 +312,8 @@ public class MasterContentService {
 
     @Transactional
     public void discardCategoryDraft(CurrentUser actor, UUID id, UUID versionId) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, current.organisationId());
         content.discardCategoryDraft(id.toString(), versionId.toString());
         audit(actor, "MASTER_CATEGORY_DRAFT_DISCARDED", "CATEGORY", id,
                 Map.of("version", versionId.toString()));
@@ -297,9 +338,9 @@ public class MasterContentService {
 
     @Transactional
     public CategoryDto retireCategory(CurrentUser actor, UUID id) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         CategoryRow category = content.category(id.toString()).orElseThrow(ApiException::notFound);
-        long itemCount = content.countItems(id.toString());
+        MasterContentOwnership.requireWrite(actor, category.organisationId());
+        long itemCount = content.countVisibleItems(id.toString(), actor.organisationId());
         if (itemCount > 0) {
             throw ApiException.conflict("CATEGORY_IN_USE",
                     "Category still contains " + itemCount + " item(s); retire or move them first");
@@ -311,12 +352,25 @@ public class MasterContentService {
 
     @Transactional(readOnly = true)
     public List<CategoryDto> listActiveCategories() {
-        return localizer.categories(content.activeCategories(), languageContext.activeLanguage());
+        return listActiveCategories(null);
+    }
+
+    /** C6-01: the workshop picker shows global plus the caller organisation's content. */
+    @Transactional(readOnly = true)
+    public List<CategoryDto> listActiveCategories(CurrentUser actor) {
+        return localizer.categories(content.activeCategories(), languageContext.activeLanguage())
+                .stream()
+                .filter(category ->
+                        MasterContentOwnership.isVisible(category.organisationId(), actor))
+                .toList();
     }
 
     @Transactional
     public List<CategoryDto> reorderCategories(CurrentUser actor, List<String> orderedIds) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        for (String id : orderedIds == null ? List.<String>of() : orderedIds) {
+            CategoryRow category = content.category(id).orElseThrow(ApiException::notFound);
+            MasterContentOwnership.requireWrite(actor, category.organisationId());
+        }
         if (orderedIds != null && !orderedIds.isEmpty()) {
             content.reorderCategories(orderedIds);
         }
@@ -329,24 +383,54 @@ public class MasterContentService {
 
     @Transactional(readOnly = true)
     public List<ItemSummaryDto> listItems(String search, UUID categoryId, String status) {
-        return listItems(search, categoryId, status, null);
+        return listItems(null, search, categoryId, status, null);
     }
 
     @Transactional(readOnly = true)
     public List<ItemSummaryDto> listItems(String search, UUID categoryId, String status,
                                           String lang) {
-        return localizer.items(content.items(search, categoryId, status), language(lang));
+        return listItems(null, search, categoryId, status, lang);
+    }
+
+    /** C6-01: platform sees every item; a tenant sees global plus its own organisation's. */
+    @Transactional(readOnly = true)
+    public List<ItemSummaryDto> listItems(CurrentUser actor, String search, UUID categoryId,
+                                          String status, String lang) {
+        return localizer.items(content.items(search, categoryId, status), language(lang))
+                .stream()
+                .filter(item ->
+                        MasterContentOwnership.isVisible(item.organisationId(), actor))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<PublishedItemDto> listPublishedItems(String search, UUID categoryId) {
-        return localizer.publishedItems(content.publishedItems(search, categoryId),
+        return listPublishedItems(null, search, categoryId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublishedItemDto> listPublishedItems(CurrentUser actor, String search,
+                                                     UUID categoryId) {
+        UUID org = actor == null ? null : actor.organisationId();
+        return localizer.publishedItems(content.publishedItems(search, categoryId, org),
                 languageContext.activeLanguage());
     }
 
     @Transactional(readOnly = true)
     public PublishedItemDto publishedItem(UUID versionId) {
-        PublishedItemDto item = content.publishedItem(versionId);
+        return publishedItem((UUID) null, versionId);
+    }
+
+    /** C6-01: a tenant cannot resolve another organisation's version id (neutral 404). */
+    @Transactional(readOnly = true)
+    public PublishedItemDto publishedItem(CurrentUser actor, UUID versionId) {
+        return publishedItem(actor == null ? null : actor.organisationId(), versionId);
+    }
+
+    /** Org-id form for callers that only carry the resolved tenant (workshop scope). */
+    @Transactional(readOnly = true)
+    public PublishedItemDto publishedItem(UUID viewerOrganisationId, UUID versionId) {
+        PublishedItemDto item = content.publishedItem(versionId, viewerOrganisationId);
         if (item == null) {
             return null;
         }
@@ -355,21 +439,35 @@ public class MasterContentService {
 
     @Transactional(readOnly = true)
     public ItemDetailDto itemDetail(UUID itemId) {
-        return itemDetail(itemId, null);
+        return itemDetail(null, itemId, null);
     }
 
     @Transactional(readOnly = true)
     public ItemDetailDto itemDetail(UUID itemId, String lang) {
+        return itemDetail(null, itemId, lang);
+    }
+
+    @Transactional(readOnly = true)
+    public ItemDetailDto itemDetail(CurrentUser actor, UUID itemId, String lang) {
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireVisible(item.organisationId(), actor);
         return localizer.itemDetail(content.itemDetail(itemId), language(lang));
     }
 
     @Transactional(readOnly = true)
     public List<ItemVersionDto> listVersions(UUID itemId) {
-        return listVersions(itemId, null);
+        return listVersions(null, itemId, null);
     }
 
     @Transactional(readOnly = true)
     public List<ItemVersionDto> listVersions(UUID itemId, String lang) {
+        return listVersions(null, itemId, lang);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemVersionDto> listVersions(CurrentUser actor, UUID itemId, String lang) {
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireVisible(item.organisationId(), actor);
         return localizer.versions(content.listVersions(itemId), language(lang));
     }
 
@@ -379,11 +477,15 @@ public class MasterContentService {
 
     @Transactional
     public ItemDetailDto createItem(CurrentUser actor, ItemCreateRequest request) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        UUID owner = MasterContentOwnership.createOwner(actor);
         translationGate.requireNewContentAllowed("Item");
         CategoryRow category = content.category(request.categoryId().toString())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
                         "CATEGORY_NOT_FOUND", "error.category.notFound", "Category not found"));
+        MasterContentOwnership.requireVisible(category.organisationId(), actor);
+        if (category.organisationId() != null) {
+            MasterContentOwnership.requireWrite(actor, category.organisationId());
+        }
         if (!"ACTIVE".equals(category.status())) {
             throw ApiException.conflict("CATEGORY_RETIRED", "Category is retired");
         }
@@ -425,7 +527,7 @@ public class MasterContentService {
                 request.severityPolicy(), request.applicability(), request.reasonCodes(),
                 request.noteRequirement(), request.evidenceRequirement(),
                 request.minPhotos() == null ? 0 : request.minPhotos(),
-                request.equipmentIds(), request.guideImageId());
+                request.equipmentIds(), request.guideImageId(), owner);
         String versionId = detail.versions().stream().findFirst()
                 .map(version -> version.id().toString()).orElse(null);
         if (versionId != null) {
@@ -441,7 +543,8 @@ public class MasterContentService {
 
     @Transactional
     public ItemDetailDto createDraft(CurrentUser actor, UUID itemId) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         ItemDetailDto detail = content.createDraft(itemId);
         VersionRow draft = content.latestVersion(itemId.toString()).orElseThrow();
         itemConfig.copyVersionConfig(
@@ -460,7 +563,11 @@ public class MasterContentService {
     @Transactional
     public ItemVersionDto updateTranslation(CurrentUser actor, UUID itemId, UUID versionId,
                                             String locale, TranslationRequest request) {
-        actor.requirePlatformPermission(PlatformPermission.TRANSLATION_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
+        if (item.organisationId() == null) {
+            actor.requirePlatformPermission(PlatformPermission.TRANSLATION_WRITE);
+        }
         content.requireDraft(itemId, versionId);
         content.updateTranslation(itemId, versionId, locale, request.label(), request.instruction());
         authoring.publish("ITEM", versionId.toString(),
@@ -473,7 +580,8 @@ public class MasterContentService {
     @Transactional
     public ItemVersionDto updateRules(CurrentUser actor, UUID itemId, UUID versionId,
                                       RulesRequest request) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         validateRules(request);
         content.updateRules(itemId, versionId, request.resultOptions(), request.severityPolicy(),
                 request.applicability(), request.reasonCodes(), request.noteRequirement(),
@@ -485,7 +593,8 @@ public class MasterContentService {
 
     @Transactional
     public ItemVersionDto publish(CurrentUser actor, UUID itemId, UUID versionId) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         VersionRow version = content.requireDraft(itemId, versionId);
         requirePublishedTranslation(version);
         List<String> requiredFields = new java.util.ArrayList<>();
@@ -525,8 +634,8 @@ public class MasterContentService {
 
     @Transactional
     public ItemSummaryDto retireItem(CurrentUser actor, UUID itemId) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        MasterContentOwnership.requireWrite(actor, item.organisationId());
         ItemSummaryDto retired = content.retireItem(itemId);
         audit(actor, "MASTER_ITEM_RETIRED", "MASTER_ITEM", itemId,
                 Map.of("stableCode", item.stableCode()));

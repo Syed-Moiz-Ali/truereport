@@ -344,6 +344,13 @@ class _CategoryRow extends ConsumerWidget {
           children: [
             PtPill(label: statusLabel, tone: statusTone),
             PtPill(label: countLabel, showDot: false),
+            if (category.isTenantOwned)
+              PtPill(
+                key: Key('category-tenant-${category.code}'),
+                label: strings(PlatformAdminKeys.activityEntityWorkshop),
+                tone: PtTone.info,
+                showDot: false,
+              ),
             if (category.draft != null)
               PtPill(label: checklistStatusLabel(ref, 'DRAFT')),
             TranslationRowBadge(

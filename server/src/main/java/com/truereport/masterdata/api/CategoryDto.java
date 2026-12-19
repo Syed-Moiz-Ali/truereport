@@ -17,7 +17,18 @@ public record CategoryDto(UUID id, String slug, String status, int sortOrder,
                           String name, long itemCount, String code, boolean active,
                           Map<String, Map<String, String>> translations,
                           String nameEn, String nameAr, String description,
-                          String translationStatus, CategoryVersionDto draft) {
+                          String translationStatus, CategoryVersionDto draft,
+                          String organisationId) {
+
+    /** Pre-C6-01 shape: platform-global content, no owning organisation. */
+    public CategoryDto(UUID id, String slug, String status, int sortOrder,
+                       String name, long itemCount, String code, boolean active,
+                       Map<String, Map<String, String>> translations,
+                       String nameEn, String nameAr, String description,
+                       String translationStatus, CategoryVersionDto draft) {
+        this(id, slug, status, sortOrder, name, itemCount, code, active, translations,
+                nameEn, nameAr, description, translationStatus, draft, null);
+    }
 
     /** Pre-C1-01 shape: no draft attached. */
     public CategoryDto(UUID id, String slug, String status, int sortOrder,
@@ -26,6 +37,13 @@ public record CategoryDto(UUID id, String slug, String status, int sortOrder,
                        String nameEn, String nameAr, String description,
                        String translationStatus) {
         this(id, slug, status, sortOrder, name, itemCount, code, active, translations,
-                nameEn, nameAr, description, translationStatus, null);
+                nameEn, nameAr, description, translationStatus, null, null);
+    }
+
+    /** C6-01: recount items for a tenant so foreign-owned rows never leak in the count. */
+    public CategoryDto withItemCount(long count) {
+        return new CategoryDto(id, slug, status, sortOrder, name, count, code, active,
+                translations, nameEn, nameAr, description, translationStatus, draft,
+                organisationId);
     }
 }

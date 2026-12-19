@@ -47,7 +47,14 @@ public enum OrgPermission {
      * retire, values). Platform-global sets stay platform-only, so this
      * never widens to them. ORG_OWNER and ORG_ADMIN only (§18 ownership).
      */
-    ORG_OPTION_SETS;
+    ORG_OPTION_SETS,
+    /**
+     * C6-01: manage the organisation's own master-content categories and
+     * items (create, edit, duplicate-to-customize, publish). Platform-global
+     * content stays platform-only, so this never widens to it. ORG_OWNER and
+     * ORG_ADMIN only, mirroring O5's option-set ownership.
+     */
+    ORG_MASTER_CONTENT;
 
     private static final Set<OrgPermission> OWNER_ADMIN_PERMISSIONS = Set.of(values());
 
