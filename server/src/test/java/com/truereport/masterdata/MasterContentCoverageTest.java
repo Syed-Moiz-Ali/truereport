@@ -296,7 +296,7 @@ class MasterContentCoverageTest {
                 "noteRequirement", "REQUIRED", "evidenceRequirement", "REQUIRED_MIN_N",
                 "minPhotos", 2));
         assertTrue(rules.isObject(), rules.toString());
-        // C2-01 dual-write: the relational authority mirrors the JSON rules payload.
+        // C7-01: the relational authority is the only list store (JSON columns dropped).
         assertEquals(List.of("DEFECT_FOUND", "NO_ISSUE_OBSERVED"), jdbc.queryForList(
                 "SELECT result_code FROM platform_item_version_result_options"
                         + " WHERE item_version_id = ? ORDER BY sort_order",
@@ -317,7 +317,7 @@ class MasterContentCoverageTest {
         // Reviewed translations + no result options -> RESULT_OPTIONS_REQUIRED.
         JsonNode noOpts = createItem(plat, cat, "NOOPTS");
         String noOptsVersion = noOpts.get("versions").get(0).get("id").asText();
-        jdbc.update("UPDATE platform_item_versions SET result_options_json = '' WHERE id = ?",
+        jdbc.update("DELETE FROM platform_item_version_result_options WHERE item_version_id = ?",
                 noOptsVersion);
         seedReviewed(noOptsVersion);
         expectFail("RESULT_OPTIONS_REQUIRED", 422, () -> raw("POST",

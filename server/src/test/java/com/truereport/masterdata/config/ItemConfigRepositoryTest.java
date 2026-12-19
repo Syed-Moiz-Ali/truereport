@@ -139,11 +139,7 @@ class ItemConfigRepositoryTest {
                                 rs(Map.of("col1", "11111111-1111-1111-1111-111111111111")), 0));
             }
             if (sql.contains("FROM platform_item_versions WHERE id")) {
-                Map<String, Object> cols = new LinkedHashMap<>();
-                cols.put("result_options_json", "[\"ATTENTION_RECOMMENDED\"]");
-                cols.put("reason_codes_json", "[\"R2\"]");
-                cols.put("equipment_ids_json", "[\"22222222-2222-2222-2222-222222222222\"]");
-                return List.of(mapper.mapRow(rs(cols), 0));
+                throw new AssertionError("no JSON fallback may read platform_item_versions");
             }
             if (sql.contains("SELECT v.code FROM platform_issue_field_options")) {
                 return List.of(mapper.mapRow(rs(Map.of("col1", "MINOR")), 0));
@@ -367,11 +363,10 @@ class ItemConfigRepositoryTest {
     }
 
     @Test
-    void listConfigFallsBackToJsonWhenRelationalMissing() {
-        assertEquals(List.of("ATTENTION_RECOMMENDED"), repository.resultOptions("v-no-rel"));
-        assertEquals(List.of("R2"), repository.reasonCodes("v-no-rel"));
-        assertEquals(List.of(java.util.UUID.fromString("22222222-2222-2222-2222-222222222222")),
-                repository.equipmentIds("v-no-rel"));
+    void listConfigWithoutRelationalRowsIsEmptyAndNeverReadsJson() {
+        assertEquals(List.of(), repository.resultOptions("v-no-rel"));
+        assertEquals(List.of(), repository.reasonCodes("v-no-rel"));
+        assertEquals(List.of(), repository.equipmentIds("v-no-rel"));
     }
 
     @Test

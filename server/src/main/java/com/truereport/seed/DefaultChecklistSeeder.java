@@ -1,6 +1,5 @@
 package com.truereport.seed;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.config.ConfigValidators;
 import com.truereport.masterdata.config.ItemConfigRepository;
@@ -36,15 +35,12 @@ public class DefaultChecklistSeeder {
 
     private final JdbcTemplate jdbc;
     private final ItemConfigRepository itemConfig;
-    private final ObjectMapper objectMapper;
     private final DynamicContentTranslations translations;
 
     public DefaultChecklistSeeder(JdbcTemplate jdbc, ItemConfigRepository itemConfig,
-                                  ObjectMapper objectMapper,
                                   DynamicContentTranslations translations) {
         this.jdbc = jdbc;
         this.itemConfig = itemConfig;
-        this.objectMapper = objectMapper;
         this.translations = translations;
     }
 
@@ -214,15 +210,15 @@ public class DefaultChecklistSeeder {
                     (id, item_id, version_no, status, label, instruction,
                      standard_spec, measurement_unit, sensor_tool,
                      safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
-                     result_options_json, severity_policy_json, applicability_json, reason_codes_json,
-                     note_requirement, evidence_requirement, min_photos, equipment_ids_json,
+                     severity_policy_json, applicability_json,
+                     note_requirement, evidence_requirement, min_photos,
                      guide_image_id, published_at, published_by, created_at, updated_at, version)
-                VALUES (?, ?, 1, 'PUBLISHED', ?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?, '{}', '{}',
-                        '[]', 'OPTIONAL', 'REQUIRED_MIN_N', 1, '[]', NULL, ?, NULL, ?, ?, 0)
+                VALUES (?, ?, 1, 'PUBLISHED', ?, ?, ?, ?, ?, ?, ?, ?, FALSE, '{}', '{}',
+                        'OPTIONAL', 'REQUIRED_MIN_N', 1, NULL, ?, NULL, ?, ?, 0)
                 """, versionId.toString(), itemId.toString(), item.nameEn(),
                 item.instructionEn(), item.specEn(), item.unit(), item.tool(),
                 item.safetyCritical(), item.multiPoint(), item.maxTyreAgeYears(),
-                json(RESULTS), now, now, now);
+                now, now, now);
         jdbc.update("""
                 UPDATE platform_items SET status = 'PUBLISHED', current_published_version_id = ?,
                     updated_at = CURRENT_TIMESTAMP, version = version + 1 WHERE id = ?
@@ -230,7 +226,7 @@ public class DefaultChecklistSeeder {
         seedBandsAndRules(item, versionId.toString());
         seedMeasurementBands(item, versionId.toString());
         seedIssueFields(item, versionId.toString());
-        // C2-01 dual-write: the relational authority mirrors the JSON written above.
+        // The relational authority carries the list payload (the JSON columns are gone).
         itemConfig.replaceVersionLists(versionId.toString(), RESULTS, List.of(), List.of());
         return versionId;
     }
@@ -515,16 +511,6 @@ public class DefaultChecklistSeeder {
             }
         }
         return true;
-    }
-
-    // ------------------------------------------------------------------ json
-
-    private String json(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception ex) {
-            return "[]";
-        }
     }
 
     // ------------------------------------------------------------ seed data

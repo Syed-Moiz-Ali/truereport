@@ -16,14 +16,15 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * C2-01 V191 proof (isolated schema, same pattern as PlatformTaxonomyMigrationTest):
- * migrate to V190, seed item versions with JSON config payloads (ordered, duplicate,
- * empty, invalid and NULL), then migrate to latest and assert the platform_item_version_*
- * tables mirror every JSON entry row-for-row while the JSON columns stay untouched
- * (dual-read window until C7).
+ * C2-01/C7-01 migration proof on an isolated schema (same pattern as
+ * PlatformTaxonomyMigrationTest): migrate to V190, seed item versions with JSON
+ * config payloads (ordered, duplicate, empty, invalid and NULL), migrate to V194
+ * and assert the platform_item_version_* tables mirror every JSON entry
+ * row-for-row; then migrate to latest and assert V195 dropped only the mirrored
+ * columns, kept severity/applicability, preserved every relational row and
+ * rescued JSON-only residue before the drop.
  */
 class ItemVersionConfigAuthorityMigrationTest {
 
@@ -135,18 +136,44 @@ class ItemVersionConfigAuthorityMigrationTest {
         }
     }
 
+    private static void seedStandardVersions(Connection conn) throws Exception {
+        seedVersion(conn, "ver-1", 1,
+                "[\"NO_ISSUE_OBSERVED\",\"ATTENTION_RECOMMENDED\",\"DEFECT_FOUND\"]",
+                "[\"R_A\",\"R_B\"]",
+                "[\"11111111-1111-1111-1111-111111111111\",\"22222222-2222-2222-2222-222222222222\"]",
+                "{\"severity\":\"HIGH\"}", "{\"mileage\":true}");
+        seedVersion(conn, "ver-dup", 2,
+                "[\"DEFECT_FOUND\",\"DEFECT_FOUND\",\"NO_ISSUE_OBSERVED\"]",
+                "[]", "[]", "{}", "{}");
+        seedVersion(conn, "ver-invalid", 3,
+                "not json", "{broken", "[]", "not json", "[]");
+        seedVersion(conn, "ver-empty", 4, "[]", "[]", "[]", "{}", "{}");
+        seedVersion(conn, "ver-null", 5, null, null, null, null, null);
+    }
+
     private static List<String> codeOrder(Connection conn, String table, String column,
                                           String versionId) throws Exception {
         List<String> rows = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement("SELECT " + column
                 + ", sort_order FROM " + table
-                + " WHERE item_version_id = ? ORDER BY sort_order")) {
+                + " WHERE item_version_id = ? ORDER BY sort_order, " + column)) {
             ps.setString(1, versionId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     rows.add(rs.getString(1) + ":" + rs.getInt(2));
                 }
             }
+        }
+        return rows;
+    }
+
+    private static List<String> listPayload(Connection conn, String versionId) throws Exception {
+        List<String> rows = new ArrayList<>();
+        for (String[] source : new String[][]{
+                {"platform_item_version_result_options", "result_code"},
+                {"platform_item_version_reason_codes", "reason_code"},
+                {"platform_item_version_equipment", "equipment_id"}}) {
+            rows.add(source[0] + "=" + codeOrder(conn, source[0], source[1], versionId));
         }
         return rows;
     }
@@ -164,40 +191,47 @@ class ItemVersionConfigAuthorityMigrationTest {
         return values;
     }
 
+    private static int columnCount(Connection conn, String column) throws Exception {
+        try (PreparedStatement ps = conn.prepareStatement("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'platform_item_versions'
+                  AND COLUMN_NAME = ?
+                """)) {
+            ps.setString(1, column);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    private static void assertMirrors(Connection conn, String versionId) throws Exception {
+        assertEquals(List.of("NO_ISSUE_OBSERVED:0", "ATTENTION_RECOMMENDED:1",
+                        "DEFECT_FOUND:2"),
+                codeOrder(conn, "platform_item_version_result_options", "result_code",
+                        versionId));
+        assertEquals(List.of("R_A:0", "R_B:1"),
+                codeOrder(conn, "platform_item_version_reason_codes", "reason_code",
+                        versionId));
+        assertEquals(List.of(
+                        "11111111-1111-1111-1111-111111111111:0",
+                        "22222222-2222-2222-2222-222222222222:1"),
+                codeOrder(conn, "platform_item_version_equipment", "equipment_id",
+                        versionId));
+    }
+
     @Test
-    void v191MirrorsJsonListsRowForRowAndKeepsJsonColumns() throws Exception {
+    void v191MirrorsJsonListsRowForRowAndKeepsJsonColumnsUntilC7() throws Exception {
         isolated(url -> {
             flyway(url, "190").migrate();
             try (Connection conn = DriverManager.getConnection(url, user, password)) {
                 seedParentRows(conn);
-                seedVersion(conn, "ver-1", 1,
-                        "[\"NO_ISSUE_OBSERVED\",\"ATTENTION_RECOMMENDED\",\"DEFECT_FOUND\"]",
-                        "[\"R_A\",\"R_B\"]",
-                        "[\"11111111-1111-1111-1111-111111111111\",\"22222222-2222-2222-2222-222222222222\"]",
-                        "{\"severity\":\"HIGH\"}", "{\"mileage\":true}");
-                seedVersion(conn, "ver-dup", 2,
-                        "[\"DEFECT_FOUND\",\"DEFECT_FOUND\",\"NO_ISSUE_OBSERVED\"]",
-                        "[]", "[]", "{}", "{}");
-                seedVersion(conn, "ver-invalid", 3,
-                        "not json", "{broken", "[]", "not json", "[]");
-                seedVersion(conn, "ver-empty", 4, "[]", "[]", "[]", "{}", "{}");
-                seedVersion(conn, "ver-null", 5, null, null, null, null, null);
+                seedStandardVersions(conn);
             }
-            flyway(url, null).migrate();
+            flyway(url, "194").migrate();
             try (Connection conn = DriverManager.getConnection(url, user, password)) {
                 // Row-for-row parity with the JSON arrays, order preserved.
-                assertEquals(List.of("NO_ISSUE_OBSERVED:0", "ATTENTION_RECOMMENDED:1",
-                                "DEFECT_FOUND:2"),
-                        codeOrder(conn, "platform_item_version_result_options", "result_code",
-                                "ver-1"));
-                assertEquals(List.of("R_A:0", "R_B:1"),
-                        codeOrder(conn, "platform_item_version_reason_codes", "reason_code",
-                                "ver-1"));
-                assertEquals(List.of(
-                                "11111111-1111-1111-1111-111111111111:0",
-                                "22222222-2222-2222-2222-222222222222:1"),
-                        codeOrder(conn, "platform_item_version_equipment", "equipment_id",
-                                "ver-1"));
+                assertMirrors(conn, "ver-1");
                 // Duplicates collapse on the primary key, first position kept.
                 assertEquals(List.of("DEFECT_FOUND:0", "NO_ISSUE_OBSERVED:2"),
                         codeOrder(conn, "platform_item_version_result_options", "result_code",
@@ -211,7 +245,10 @@ class ItemVersionConfigAuthorityMigrationTest {
                     assertEquals(List.of(), codeOrder(conn,
                             "platform_item_version_equipment", "equipment_id", id));
                 }
-                // JSON columns are retained untouched (rollback window until C7).
+                // JSON columns are still present in the dual-read window (until V195).
+                assertEquals(1, columnCount(conn, "result_options_json"));
+                assertEquals(1, columnCount(conn, "reason_codes_json"));
+                assertEquals(1, columnCount(conn, "equipment_ids_json"));
                 assertEquals(List.of(
                                 "[\"NO_ISSUE_OBSERVED\",\"ATTENTION_RECOMMENDED\",\"DEFECT_FOUND\"]"
                                         + "|{\"severity\":\"HIGH\"}|{\"mileage\":true}"),
@@ -220,9 +257,53 @@ class ItemVersionConfigAuthorityMigrationTest {
                                               '|', applicability_json)
                                 FROM platform_item_versions WHERE id = ?
                                 """, "ver-1"));
-                assertTrue(column(conn,
-                        "SELECT reason_codes_json FROM platform_item_versions WHERE id = ?",
-                        "ver-1").get(0).contains("R_A"));
+            }
+        });
+    }
+
+    @Test
+    void v195ServesIdenticalRelationalRowsAndKeepsSurvivors() throws Exception {
+        isolated(url -> {
+            flyway(url, "190").migrate();
+            try (Connection conn = DriverManager.getConnection(url, user, password)) {
+                seedParentRows(conn);
+                seedStandardVersions(conn);
+            }
+            flyway(url, "194").migrate();
+            List<String> before;
+            try (Connection conn = DriverManager.getConnection(url, user, password)) {
+                before = listPayload(conn, "ver-1");
+                // A writer that missed dual-write after V191: JSON-only residue.
+                try (PreparedStatement ps = conn.prepareStatement("""
+                        UPDATE platform_item_versions
+                        SET result_options_json = '["RESIDUE_A","RESIDUE_B"]'
+                        WHERE id = 'ver-dup'
+                        """)) {
+                    ps.executeUpdate();
+                }
+            }
+            flyway(url, null).migrate();
+            try (Connection conn = DriverManager.getConnection(url, user, password)) {
+                // The pre-drop fixture serves byte-identical relational rows.
+                assertEquals(before, listPayload(conn, "ver-1"));
+                assertMirrors(conn, "ver-1");
+                // JSON-only residue was mirrored, never silently dropped.
+                assertEquals(List.of("DEFECT_FOUND:0", "RESIDUE_A:0", "RESIDUE_B:1",
+                                "NO_ISSUE_OBSERVED:2"),
+                        codeOrder(conn, "platform_item_version_result_options", "result_code",
+                                "ver-dup"));
+                // Mirrored columns are gone; the Q120 survivors stay with their values.
+                for (String dropped : List.of("result_options_json", "reason_codes_json",
+                        "equipment_ids_json")) {
+                    assertEquals(0, columnCount(conn, dropped), dropped + " must be dropped");
+                }
+                assertEquals(1, columnCount(conn, "severity_policy_json"));
+                assertEquals(1, columnCount(conn, "applicability_json"));
+                assertEquals(List.of("{\"severity\":\"HIGH\"}|{\"mileage\":true}"),
+                        column(conn, """
+                                SELECT CONCAT(severity_policy_json, '|', applicability_json)
+                                FROM platform_item_versions WHERE id = ?
+                                """, "ver-1"));
             }
         });
     }

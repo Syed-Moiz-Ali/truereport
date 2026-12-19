@@ -100,37 +100,27 @@ public class ItemConfigRepository {
     }
 
     // ------------------------------------- item-version list config (C2-01)
-    // Relational authority with the JSON column as the dual-read fallback
-    // (JSON stays written until C7). Reads: relational rows first, JSON only
-    // when a version has none. Writes: relational only - the JSON column is
-    // written by the existing PlatformContentStore/seeder paths (dual-write).
+    // C7-01: relational only - the mirrored JSON columns are dropped by V195.
 
     public List<String> resultOptions(String versionId) {
-        List<String> relational = jdbc.query("""
+        return jdbc.query("""
                 SELECT result_code FROM platform_item_version_result_options
                 WHERE item_version_id = ? ORDER BY sort_order, result_code
                 """, (rs, i) -> rs.getString(1), versionId);
-        return relational.isEmpty() ? parseStringList(versionJson(versionId).resultOptions())
-                : relational;
     }
 
     public List<String> reasonCodes(String versionId) {
-        List<String> relational = jdbc.query("""
+        return jdbc.query("""
                 SELECT reason_code FROM platform_item_version_reason_codes
                 WHERE item_version_id = ? ORDER BY sort_order, reason_code
                 """, (rs, i) -> rs.getString(1), versionId);
-        return relational.isEmpty() ? parseStringList(versionJson(versionId).reasonCodes())
-                : relational;
     }
 
     public List<UUID> equipmentIds(String versionId) {
-        List<String> relational = jdbc.query("""
+        return jdbc.query("""
                 SELECT equipment_id FROM platform_item_version_equipment
                 WHERE item_version_id = ? ORDER BY sort_order, equipment_id
-                """, (rs, i) -> rs.getString(1), versionId);
-        List<String> values = relational.isEmpty()
-                ? parseStringList(versionJson(versionId).equipmentIds()) : relational;
-        return values.stream().map(UUID::fromString).toList();
+                """, (rs, i) -> UUID.fromString(rs.getString(1)), versionId);
     }
 
     public void replaceResultOptions(String versionId, List<String> resultOptions) {
@@ -175,7 +165,7 @@ public class ItemConfigRepository {
         }
     }
 
-    /** Mirror of one version's list payload after a JSON write (dual-write). */
+    /** Replaces all three list payloads of one version (relational authority). */
     public void replaceVersionLists(String versionId, List<String> resultOptions,
                                     List<String> reasonCodes, List<UUID> equipmentIds) {
         replaceResultOptions(versionId, resultOptions);
@@ -335,19 +325,6 @@ public class ItemConfigRepository {
         } catch (Exception ex) {
             return new ArrayList<>();
         }
-    }
-
-    private record VersionJson(String resultOptions, String reasonCodes, String equipmentIds) {
-    }
-
-    private VersionJson versionJson(String versionId) {
-        return jdbc.query("""
-                SELECT result_options_json, reason_codes_json, equipment_ids_json
-                FROM platform_item_versions WHERE id = ?
-                """, (rs, i) -> new VersionJson(rs.getString("result_options_json"),
-                rs.getString("reason_codes_json"), rs.getString("equipment_ids_json")),
-                versionId).stream().findFirst()
-                .orElse(new VersionJson(null, null, null));
     }
 
     private static List<String> distinctNonBlank(List<String> values) {

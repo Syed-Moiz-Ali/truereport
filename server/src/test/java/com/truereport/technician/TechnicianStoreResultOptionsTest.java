@@ -20,8 +20,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
 /**
- * C2-01: the technician item read path prefers {@code platform_item_version_result_options}
- * over the version JSON column and keeps the JSON fallback (dual-read until C7).
+ * C7-01: the technician item read path uses {@code platform_item_version_result_options}
+ * as the only source of result options (the mirrored version JSON column is gone).
  * JdbcTemplate is doubled; the items query returns canned rows and the relational
  * query drives the real mapper.
  */
@@ -32,10 +32,10 @@ class TechnicianStoreResultOptionsTest {
     private List<ItemRow> items;
     private List<String[]> optionRows;
 
-    private static ItemRow itemRow(String versionId, String resultOptionsJson) {
+    private static ItemRow itemRow(String versionId) {
         return new ItemRow(versionId, "item-1", "ITEM-1", "cat-1", "CAT", "Category", "الفئة",
                 1, 1, "Label", "العنوان", "Instruction", "", "", "", null, null,
-                false, false, false, "OPTIONAL", resultOptionsJson, "{}", "[]", "tpl-v1");
+                false, false, false, "OPTIONAL", "[]", "tpl-v1");
     }
 
     private static ResultSet optionRs(String versionId, String code) throws SQLException {
@@ -68,8 +68,8 @@ class TechnicianStoreResultOptionsTest {
     }
 
     @Test
-    void itemsPreferRelationalResultOptions() {
-        items = List.of(itemRow("v1", "[\"ATTENTION_RECOMMENDED\"]"));
+    void itemsServeRelationalResultOptions() {
+        items = List.of(itemRow("v1"));
         optionRows = List.of(new String[]{"v1", "DEFECT_FOUND"},
                 new String[]{"v1", "NO_ISSUE_OBSERVED"});
 
@@ -78,22 +78,20 @@ class TechnicianStoreResultOptionsTest {
     }
 
     @Test
-    void itemsKeepJsonWhenRelationalMissing() {
-        items = List.of(itemRow("v1", "[\"ATTENTION_RECOMMENDED\"]"));
+    void itemsWithoutRelationalRowsServeTheEmptyPayload() {
+        items = List.of(itemRow("v1"));
 
-        assertEquals("[\"ATTENTION_RECOMMENDED\"]",
-                store.items("tpl-v1").get(0).resultOptionsJson());
+        assertEquals("[]", store.items("tpl-v1").get(0).resultOptionsJson());
     }
 
     @Test
-    void itemsFallBackPerVersionWhenOnlyOneHasRelationalRows() {
-        items = List.of(itemRow("v1", "[\"ATTENTION_RECOMMENDED\"]"),
-                itemRow("v2", "[\"DEFECT_FOUND\"]"));
+    void itemsResolveEachVersionIndependently() {
+        items = List.of(itemRow("v1"), itemRow("v2"));
         optionRows = List.<String[]>of(new String[]{"v1", "NO_ISSUE_OBSERVED"});
 
         List<ItemRow> result = store.items("tpl-v1");
         assertEquals("[\"NO_ISSUE_OBSERVED\"]", result.get(0).resultOptionsJson());
-        assertEquals("[\"DEFECT_FOUND\"]", result.get(1).resultOptionsJson());
+        assertEquals("[]", result.get(1).resultOptionsJson());
     }
 
     @Test

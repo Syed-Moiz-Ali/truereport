@@ -621,7 +621,7 @@ public class MasterContentService {
         if (!issues.isEmpty()) {
             throw new com.truereport.shared.i18n.TranslationReviewRequiredException(issues);
         }
-        if (version.resultOptionsJson() == null || version.resultOptionsJson().isBlank()) {
+        if (itemConfig.resultOptions(versionId.toString()).isEmpty()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "RESULT_OPTIONS_REQUIRED",
                     "error.resultOptions.required", "At least one result option is required");
         }

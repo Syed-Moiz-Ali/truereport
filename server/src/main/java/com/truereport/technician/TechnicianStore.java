@@ -1,5 +1,6 @@
 package com.truereport.technician;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.i18n.OptionLabelKeys;
 import com.truereport.shared.jdbc.JdbcTime;
@@ -84,6 +85,8 @@ public class TechnicianStore {
             int versionNo, String status) {
     }
 
+    /** Pinned snapshots written before C7 carry extra keys (severity, reason codes). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record ItemRow(
             String itemVersionId, String itemId, String itemCode, String categoryId,
             String categoryCode, String categoryNameEn, String categoryNameAr,
@@ -91,16 +94,19 @@ public class TechnicianStore {
             String instructionEn, String instructionAr, String standardSpecEn,
             String standardSpecAr, String measurementUnit, String sensorTool,
             boolean safetyCritical, boolean multiPoint, boolean allowFreeTextNote,
-            String noteRequirement, String resultOptionsJson, String severityPolicyJson,
-            String reasonCodesJson, String templateVersionId) {
+            String noteRequirement, String resultOptionsJson, String templateVersionId) {
 
-        /** C2-01 dual-read: same row carrying the relational authority's options. */
+        /**
+         * C7-01: the options come from {@code platform_item_version_result_options}
+         * (relational only). The field keeps its JSON-string shape because the
+         * pinned job snapshot stores it and old snapshots must still parse.
+         */
         public ItemRow withResultOptionsJson(String value) {
             return new ItemRow(itemVersionId, itemId, itemCode, categoryId, categoryCode,
                     categoryNameEn, categoryNameAr, categorySortOrder, itemSortOrder, labelEn,
                     labelAr, instructionEn, instructionAr, standardSpecEn, standardSpecAr,
                     measurementUnit, sensorTool, safetyCritical, multiPoint, allowFreeTextNote,
-                    noteRequirement, value, severityPolicyJson, reasonCodesJson, templateVersionId);
+                    noteRequirement, value, templateVersionId);
         }
     }
 
@@ -380,8 +386,7 @@ public class TechnicianStore {
                           AND pt.field_name = 'standardSpec' AND pt.lang = 'ar') AS standard_spec_ar,
                        v.measurement_unit, v.sensor_tool,
                        v.safety_critical, v.multi_point, v.allow_free_text_note,
-                       v.note_requirement, v.result_options_json, v.severity_policy_json,
-                       v.reason_codes_json
+                       v.note_requirement
                 FROM platform_template_items ti
                 JOIN platform_item_versions v ON v.id = ti.item_version_id
                 JOIN platform_items i ON i.id = v.item_id
@@ -397,10 +402,9 @@ public class TechnicianStore {
     }
 
     /**
-     * C2-01 dual-read: {@code platform_item_version_result_options} is the
-     * authority for result options; the version JSON column stays the fallback
-     * (and the pinned-snapshot payload) until C7. Pinned checklists are never
-     * re-read: they keep the frozen snapshot JSON.
+     * C7-01: {@code platform_item_version_result_options} is the only source of
+     * result options (the mirrored version JSON column is dropped by V195).
+     * Pinned checklists are never re-read: they keep the frozen snapshot payload.
      */
     private List<ItemRow> withRelationalResultOptions(List<ItemRow> rows, String templateVersionId) {
         if (rows.isEmpty()) {
@@ -418,13 +422,10 @@ public class TechnicianStore {
                 .forEach(entry -> byVersion
                         .computeIfAbsent(entry.getKey(), key -> new ArrayList<>())
                         .add(entry.getValue()));
-        if (byVersion.isEmpty()) {
-            return rows;
-        }
         List<ItemRow> authoritative = new ArrayList<>(rows.size());
         for (ItemRow row : rows) {
-            List<String> options = byVersion.get(row.itemVersionId());
-            authoritative.add(options == null ? row : row.withResultOptionsJson(json(options)));
+            List<String> options = byVersion.getOrDefault(row.itemVersionId(), List.of());
+            authoritative.add(row.withResultOptionsJson(json(options)));
         }
         return authoritative;
     }
@@ -450,8 +451,7 @@ public class TechnicianStore {
                 rs.getString("measurement_unit"), rs.getString("sensor_tool"),
                 rs.getBoolean("safety_critical"), rs.getBoolean("multi_point"),
                 rs.getBoolean("allow_free_text_note"), rs.getString("note_requirement"),
-                rs.getString("result_options_json"), rs.getString("severity_policy_json"),
-                rs.getString("reason_codes_json"), templateVersionId);
+                "[]", templateVersionId);
     }
 
     public Optional<ItemRow> itemByCode(String templateVersionId, String itemCode) {

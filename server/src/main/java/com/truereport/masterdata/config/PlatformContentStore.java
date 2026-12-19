@@ -1,6 +1,5 @@
 package com.truereport.masterdata.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.api.CategoryDto;
 import com.truereport.masterdata.api.CategoryVersionDto;
@@ -34,15 +33,13 @@ import java.util.UUID;
 public class PlatformContentStore {
 
     private final JdbcTemplate jdbc;
-    private final ObjectMapper objectMapper;
     private final DynamicContentTranslations translations;
     private final ItemConfigRepository itemConfig;
 
-    public PlatformContentStore(JdbcTemplate jdbc, ObjectMapper objectMapper,
+    public PlatformContentStore(JdbcTemplate jdbc,
                                 DynamicContentTranslations translations,
                                 ItemConfigRepository itemConfig) {
         this.jdbc = jdbc;
-        this.objectMapper = objectMapper;
         this.translations = translations;
         this.itemConfig = itemConfig;
     }
@@ -69,9 +66,9 @@ public class PlatformContentStore {
             String label, String instruction, String standardSpec,
             String measurementUnit, String sensorTool,
             boolean safetyCritical, boolean multiPoint, Integer maxTyreAgeYears,
-            boolean allowFreeTextNote, String resultOptionsJson, String severityPolicyJson,
-            String applicabilityJson, String reasonCodesJson, String noteRequirement,
-            String evidenceRequirement, int minPhotos, String equipmentIdsJson,
+            boolean allowFreeTextNote, String severityPolicyJson,
+            String applicabilityJson, String noteRequirement,
+            String evidenceRequirement, int minPhotos,
             String guideImageId, LocalDateTime publishedAt, String publishedBy,
             int rowVersion) {
     }
@@ -607,18 +604,22 @@ public class PlatformContentStore {
                     (id, item_id, version_no, status, label, instruction, standard_spec,
                      measurement_unit, sensor_tool,
                      safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
-                     result_options_json, severity_policy_json, applicability_json, reason_codes_json,
-                     note_requirement, evidence_requirement, min_photos, equipment_ids_json,
+                     severity_policy_json, applicability_json,
+                     note_requirement, evidence_requirement, min_photos,
                      guide_image_id, published_at, published_by, created_at, updated_at, version)
-                VALUES (?, ?, 1, 'DRAFT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                VALUES (?, ?, 1, 'DRAFT',
+                        ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?,
+                        ?, ?,
+                        ?, ?,
+                        ?,
                         ?, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, versionId, itemId, label, instruction, standardSpec,
                 measurementUnit, sensorTool, safetyCritical,
-                multiPoint, maxTyreAgeYears, allowFreeTextNote, json(resultOptions),
-                blankTo(severityPolicy, "{}"), blankTo(applicability, "{}"), json(reasonCodes),
+                multiPoint, maxTyreAgeYears, allowFreeTextNote,
+                blankTo(severityPolicy, "{}"), blankTo(applicability, "{}"),
                 blankTo(noteRequirement, "OPTIONAL"), blankTo(evidenceRequirement, "NONE"),
-                Math.max(0, minPhotos), json(equipmentIds == null ? List.of()
-                        : equipmentIds.stream().map(UUID::toString).toList()),
+                Math.max(0, minPhotos),
                 guideImageId == null ? null : guideImageId.toString());
         translations.saveOverlays("ITEM", versionId, fieldTranslations, "APPROVED");
         itemConfig.replaceVersionLists(versionId, resultOptions, reasonCodes, equipmentIds);
@@ -642,14 +643,14 @@ public class PlatformContentStore {
                     (id, item_id, version_no, status, label, instruction, standard_spec,
                      measurement_unit, sensor_tool,
                      safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
-                     result_options_json, severity_policy_json, applicability_json, reason_codes_json,
-                     note_requirement, evidence_requirement, min_photos, equipment_ids_json,
+                     severity_policy_json, applicability_json,
+                     note_requirement, evidence_requirement, min_photos,
                      guide_image_id, published_at, published_by, created_at, updated_at, version)
                 SELECT ?, item_id, ?, 'DRAFT', label, instruction, standard_spec,
                        measurement_unit, sensor_tool,
                        safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
-                       result_options_json, severity_policy_json, applicability_json, reason_codes_json,
-                       note_requirement, evidence_requirement, min_photos, equipment_ids_json,
+                       severity_policy_json, applicability_json,
+                       note_requirement, evidence_requirement, min_photos,
                        guide_image_id, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
                 FROM platform_item_versions WHERE id = ?
                 """, draftId, latest.versionNo() + 1, latest.id());
@@ -684,15 +685,15 @@ public class PlatformContentStore {
                     (id, item_id, version_no, status, label, instruction, standard_spec,
                      measurement_unit, sensor_tool,
                      safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
-                     result_options_json, severity_policy_json, applicability_json, reason_codes_json,
-                     note_requirement, evidence_requirement, min_photos, equipment_ids_json,
+                     severity_policy_json, applicability_json,
+                     note_requirement, evidence_requirement, min_photos,
                      guide_image_id, published_at, published_by, created_at, updated_at, version)
                 SELECT ?, ?, 1, 'DRAFT', ?, instruction, standard_spec,
                        measurement_unit, sensor_tool,
                        safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
-                       result_options_json, severity_policy_json, applicability_json,
-                       reason_codes_json, note_requirement, evidence_requirement, min_photos,
-                       equipment_ids_json, guide_image_id, NULL, NULL,
+                       severity_policy_json, applicability_json,
+                       note_requirement, evidence_requirement, min_photos,
+                       guide_image_id, NULL, NULL,
                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
                 FROM platform_item_versions WHERE id = ?
                 """, versionId, itemId, copyLabel(version.label()), version.id());
@@ -746,16 +747,15 @@ public class PlatformContentStore {
         requireDraft(itemId, versionId);
         jdbc.update("""
                 UPDATE platform_item_versions
-                SET result_options_json = ?, severity_policy_json = ?, applicability_json = ?,
-                    reason_codes_json = ?, note_requirement = ?, evidence_requirement = ?,
-                    min_photos = ?, equipment_ids_json = ?, guide_image_id = ?,
+                SET severity_policy_json = ?, applicability_json = ?,
+                    note_requirement = ?, evidence_requirement = ?,
+                    min_photos = ?, guide_image_id = ?,
                     updated_at = CURRENT_TIMESTAMP, version = version + 1
                 WHERE id = ?
-                """, json(resultOptions), blankTo(severityPolicy, "{}"),
-                blankTo(applicability, "{}"), json(reasonCodes),
+                """, blankTo(severityPolicy, "{}"),
+                blankTo(applicability, "{}"),
                 blankTo(noteRequirement, "OPTIONAL"), blankTo(evidenceRequirement, "NONE"),
-                Math.max(0, minPhotos), json(equipmentIds == null ? List.of()
-                        : equipmentIds.stream().map(UUID::toString).toList()),
+                Math.max(0, minPhotos),
                 guideImageId == null ? null : guideImageId.toString(), versionId.toString());
         itemConfig.replaceVersionLists(versionId.toString(), resultOptions, reasonCodes,
                 equipmentIds);
@@ -865,9 +865,8 @@ public class PlatformContentStore {
     private static final String VERSION_SELECT = """
             SELECT id, item_id, version_no, status, label, instruction, standard_spec,
                    measurement_unit, sensor_tool, safety_critical, multi_point, max_tyre_age_years,
-                   allow_free_text_note, result_options_json, severity_policy_json,
-                   applicability_json, reason_codes_json, note_requirement,
-                   evidence_requirement, min_photos, equipment_ids_json, guide_image_id,
+                   allow_free_text_note, severity_policy_json, applicability_json,
+                   note_requirement, evidence_requirement, min_photos, guide_image_id,
                    published_at, published_by, version
             FROM platform_item_versions
             """;
@@ -904,10 +903,10 @@ public class PlatformContentStore {
             rs.getString("measurement_unit"), rs.getString("sensor_tool"),
             rs.getBoolean("safety_critical"), rs.getBoolean("multi_point"),
             (Integer) rs.getObject("max_tyre_age_years"), rs.getBoolean("allow_free_text_note"),
-            rs.getString("result_options_json"), rs.getString("severity_policy_json"),
-            rs.getString("applicability_json"), rs.getString("reason_codes_json"),
+            rs.getString("severity_policy_json"),
+            rs.getString("applicability_json"),
             rs.getString("note_requirement"), rs.getString("evidence_requirement"),
-            rs.getInt("min_photos"), rs.getString("equipment_ids_json"),
+            rs.getInt("min_photos"),
             rs.getString("guide_image_id"),
             rs.getObject("published_at", LocalDateTime.class), rs.getString("published_by"),
             rs.getInt("version"));
@@ -952,12 +951,8 @@ public class PlatformContentStore {
                 safe(version.label()), labelAr, item.sampleData(), versionDto);
     }
 
-    private String json(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value == null ? List.of() : value);
-        } catch (Exception ex) {
-            return "[]";
-        }
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     private static boolean contains(String value, String query) {
@@ -966,10 +961,6 @@ public class PlatformContentStore {
 
     private static String blankTo(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value;
-    }
-
-    private static String safe(String value) {
-        return value == null ? "" : value;
     }
 
     // --------------------------------------------------------- guide images
