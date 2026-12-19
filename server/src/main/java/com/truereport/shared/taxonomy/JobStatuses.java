@@ -45,6 +45,15 @@ public final class JobStatuses {
             DRAFT, SCHEDULED, ASSIGNED, IN_PROGRESS, PENDING_REVIEW,
             APPROVED, PUBLISHED, REJECTED, CANCELLED, CLOSED);
 
+    /**
+     * TPL3-02: in-flight statuses - a job that still consumes its template.
+     * The complement of this list in {@link #ALL} is terminal (decided or
+     * closed); template usage counts read this list so "in use" has one
+     * definition.
+     */
+    public static final List<String> OPEN = List.of(
+            DRAFT, SCHEDULED, ASSIGNED, IN_PROGRESS, PENDING_REVIEW);
+
     private JobStatuses() {
     }
 }

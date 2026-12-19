@@ -70,13 +70,24 @@ public class PlatformTemplateService {
         return templates.findAll(publishedOnly);
     }
 
+    /**
+     * TPL3-02: {@code status} accepts the canonical union of both template
+     * axes ({@link TemplateStatuses#ALL}) - template status
+     * (DRAFT/ACTIVE/RETIRED) and version status
+     * (DRAFT/PENDING_APPROVAL/PUBLISHED/RETIRED). The repository matches the
+     * value against either axis, so {@code PENDING_APPROVAL} keeps its
+     * original version-axis meaning. Unknown values are a 400 that lists the
+     * allowed set; blank means no filter.
+     */
     @Transactional(readOnly = true)
     public List<TemplateSummaryDto> list(boolean publishedOnly, String status) {
         String normalized = status == null || status.isBlank()
                 ? null : status.trim().toUpperCase(java.util.Locale.ROOT);
-        if (normalized != null && !TemplateStatuses.PENDING_APPROVAL.equals(normalized)) {
+        if (normalized != null && !TemplateStatuses.ALL.contains(normalized)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_STATUS_FILTER",
-                    "error.filter.invalid", "Invalid status filter");
+                    "error.filter.invalid",
+                    "Invalid status filter; allowed: "
+                            + String.join(", ", TemplateStatuses.ALL));
         }
         return templates.findAll(publishedOnly, normalized);
     }

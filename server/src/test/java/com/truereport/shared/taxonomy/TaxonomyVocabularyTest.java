@@ -7,6 +7,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * M2-02 vocabulary freeze (module §C.6/§G.7): canonical status sets are
@@ -45,6 +46,16 @@ class TaxonomyVocabularyTest {
         assertFalse(JobStatuses.ALL.contains("READY_TO_FINALIZE"));
         assertFalse(JobStatuses.ALL.contains("FINALIZED"));
         assertFalse(JobStatuses.ALL.contains("DECLINED"));
+    }
+
+    @Test
+    void openJobStatusesAreTheInFlightSubsetOfAll() {
+        assertEquals(
+                List.of("DRAFT", "SCHEDULED", "ASSIGNED", "IN_PROGRESS", "PENDING_REVIEW"),
+                List.copyOf(JobStatuses.OPEN));
+        assertTrue(JobStatuses.ALL.containsAll(JobStatuses.OPEN), "OPEN never invents a status");
+        assertFalse(JobStatuses.OPEN.contains("CLOSED"));
+        assertFalse(JobStatuses.OPEN.contains("CANCELLED"));
     }
 
     @Test

@@ -52,6 +52,7 @@ class TemplateRepositoryTest {
     private List<Map<String, Object>> versionRows = List.of();
     private List<Map<String, Object>> groupedVersionRows = List.of();
     private List<Map<String, Object>> pendingRows = List.of();
+    private List<Map<String, Object>> usageRows = List.of();
     private List<Map<String, Object>> itemRows = List.of();
     private List<Map<String, Object>> categoryRows = List.of();
     private List<Map<String, Object>> copyCategoryRows = List.of();
@@ -155,7 +156,8 @@ class TemplateRepositoryTest {
             String sql = invocation.getArgument(0);
             RowCallbackHandler handler = invocation.getArgument(1);
             List<Map<String, Object>> rows = sql.contains("platform_change_requests")
-                    ? pendingRows : groupedVersionRows;
+                    ? pendingRows
+                    : sql.contains("FROM platform_jobs") ? usageRows : groupedVersionRows;
             for (Map<String, Object> cols : rows) {
                 handler.processRow(rs(cols));
             }
@@ -170,7 +172,7 @@ class TemplateRepositoryTest {
         assertTrue(repository.findAll(true).isEmpty());
         assertTrue(repository.findAll(false, null).isEmpty());
         Mockito.verify(jdbc, Mockito.times(3)).query(Mockito.contains("FROM platform_templates"),
-                any(RowMapper.class), any(), any());
+                any(RowMapper.class), any(), any(), any(), any());
     }
 
     @Test
@@ -208,6 +210,54 @@ class TemplateRepositoryTest {
         return cols;
     }
 
+    private static Map<String, Object> usageCols(String templateId, int jobs, int active,
+                                                 LocalDateTime lastUsed) {
+        Map<String, Object> cols = new LinkedHashMap<>();
+        cols.put("template_id", templateId);
+        cols.put("job_count", jobs);
+        cols.put("active_count", active);
+        cols.put("last_used_at", lastUsed);
+        return cols;
+    }
+
+    @Test
+    void findAllQueriesUsageOnceForTheWholePageAndMapsItPerTemplate() {
+        templateRows = List.of(templateCols("t1", null), templateCols("t2", null));
+        groupedVersionRows = List.of(withTemplate(versionSummaryCols("v1", "DRAFT", 1), "t1"));
+        usageRows = List.of(
+                usageCols("t1", 3, 2, LocalDateTime.of(2026, 2, 1, 8, 30)),
+                usageCols("t2", 1, 0, LocalDateTime.of(2026, 1, 5, 9, 0)));
+
+        var result = repository.findAll(false, null);
+
+        assertEquals(2, result.size());
+        assertEquals(3, result.get(0).usage().jobCount());
+        assertEquals(2, result.get(0).usage().activeJobCount());
+        assertTrue(result.get(0).usage().inUse(), "open jobs -> in use");
+        assertEquals("2026-02-01T08:30", result.get(0).usage().lastUsedAt());
+        assertEquals(1, result.get(1).usage().jobCount());
+        assertFalse(result.get(1).usage().inUse(), "no open job -> not in use");
+        Mockito.verify(jdbc, Mockito.times(1)).query(Mockito.contains("FROM platform_jobs"),
+                any(RowCallbackHandler.class), any(Object[].class));
+    }
+
+    @Test
+    void findAllBindsTheStatusAcrossBothAxesAndKeepsPendingCompatibility() {
+        templateRows = List.of();
+
+        repository.findAll(false, "DRAFT");
+        Mockito.verify(jdbc).query(Mockito.contains("v.status = ?"), any(RowMapper.class),
+                eq(false), eq(true), eq("DRAFT"), eq("DRAFT"));
+
+        repository.findAll(false, "PENDING_APPROVAL");
+        Mockito.verify(jdbc).query(Mockito.contains("v.status = ?"), any(RowMapper.class),
+                eq(false), eq(true), eq("PENDING_APPROVAL"), eq("PENDING_APPROVAL"));
+
+        repository.findAll(true, null);
+        Mockito.verify(jdbc).query(Mockito.contains("v.status = ?"), any(RowMapper.class),
+                eq(true), eq(false), eq(""), eq(""));
+    }
+
     @Test
     void pendingSubmitterFallsBackToEmailAndBlankProposerToNull() {
         templateRows = List.of(templateCols("t1", null), templateCols("t2", null));
@@ -239,12 +289,15 @@ class TemplateRepositoryTest {
         versionRows = List.of(versionCols("v-pub", "t1", "PUBLISHED"));
         itemRows = List.of();
         categoryRows = List.of();
+        usageRows = List.of(usageCols("t1", 2, 2, LocalDateTime.of(2026, 3, 1, 10, 0)));
 
         var found = repository.findById("t1");
         assertTrue(found.isPresent());
         assertEquals(2, found.get().currentVersionNo(), "current published version number wins");
         assertEquals(2, found.get().versionCount());
         assertTrue(found.get().categories().isEmpty());
+        assertEquals(2, found.get().usage().jobCount(), "detail usage comes from the same aggregate");
+        assertTrue(found.get().usage().inUse());
     }
 
     @Test

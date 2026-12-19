@@ -262,6 +262,20 @@ class PlatformAdminApprovalTest {
             assertFalse(templateId.equals(entry.get("id").asText()),
                     "direct publish must not leave a pending approval entry");
         }
+        // TPL3-02: the filter now spans both axes - template ACTIVE and version
+        // PUBLISHED both match the published template (previously 400).
+        for (String status : List.of("ACTIVE", "PUBLISHED", "DRAFT", "RETIRED")) {
+            JsonNode filtered = get("/api/v1/platform/master/templates?status=" + status, tokenA);
+            boolean listed = false;
+            for (JsonNode entry : filtered) {
+                listed |= templateId.equals(entry.get("id").asText());
+            }
+            if (List.of("ACTIVE", "PUBLISHED").contains(status)) {
+                assertTrue(listed, status + " must list the published template");
+            } else {
+                assertFalse(listed, status + " must not list the published template");
+            }
+        }
         try {
             get("/api/v1/platform/master/templates?status=BOGUS", tokenA);
             fail("unsupported status filter must be rejected");

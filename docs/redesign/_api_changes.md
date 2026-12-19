@@ -56,4 +56,32 @@ The only new reads are presentation-adjacent state that already exists
 current language name, `authControllerProvider` for the sync top-bar name).
 No request/response shape, DTO, mapper, repository, OpenAPI or route changed.
 
+## Templates · Usage info + status filter (TPL3-02, server only)
+
+Additive only on `GET /api/v1/platform/master/templates` (list) and its
+`/{id}` detail:
+
+- `status` now accepts the canonical union of both template axes
+  (`TemplateStatuses.ALL`): template status `DRAFT`/`ACTIVE`/`RETIRED` and
+  version status `DRAFT`/`PENDING_APPROVAL`/`PUBLISHED`/`RETIRED`. A row
+  matches when its template status OR any of its versions has the value
+  (`DRAFT`/`RETIRED` exist on both axes and match either).
+  `status=PENDING_APPROVAL` keeps its exact previous meaning (version axis
+  only, newest submission first), so existing clients are unchanged. An
+  unknown value is 400 `INVALID_STATUS_FILTER` listing the allowed set.
+- Every template row (list and detail) gains `usage`:
+  `{jobCount, activeJobCount, lastUsedAt, inUse}` - jobs pinned to any
+  version of the template, of which the in-flight ones (open statuses,
+  `inUse`), and the latest job creation time (ISO local, null when never
+  used). One aggregate query per list page (no N+1); detail runs the same
+  aggregate once.
+
+Retirement is not blocked by usage - no retire-in-use guard exists; after
+retirement new jobs are already blocked by `TemplateAvailability`. The
+platform app reads known JSON keys only, so no client change is required; a
+usage badge is a follow-up (the frozen key `dashboardWorkshopsJobs`
+"Jobs: {count}" can label the count, a "last used" label needs a new key at
+the next ARB re-freeze). Rollback: drop the `usage` field and restore the
+single-value status filter.
+
 **done 0 · blocked 0**

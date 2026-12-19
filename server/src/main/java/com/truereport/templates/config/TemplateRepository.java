@@ -4,6 +4,7 @@ import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.jdbc.JdbcTime;
+import com.truereport.shared.taxonomy.JobStatuses;
 import com.truereport.shared.uuid.UuidV7;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
@@ -11,6 +12,7 @@ import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequ
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateSummaryDto;
+import com.truereport.templates.config.PlatformTemplateDtos.TemplateUsageDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateVersionDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateVersionSummaryDto;
 import org.springframework.http.HttpStatus;
@@ -51,12 +53,25 @@ public class TemplateRepository {
     }
 
     /**
-     * FIX.4/IMP-09: with {@code status = "PENDING_APPROVAL"}, only templates
-     * having a version in that state are returned, richest-first by
-     * submission time, with submitter identity populated.
+     * FIX.4/IMP-09 + TPL3-02: {@code status} filters across BOTH template axes
+     * (TPL0-AUDIT A3). A template matches when its own status equals the
+     * value ({@code platform_templates.status}: DRAFT, ACTIVE, RETIRED - the
+     * template axis) or when any of its versions has that status
+     * ({@code platform_template_versions.status}: DRAFT, PENDING_APPROVAL,
+     * PUBLISHED, RETIRED - the version axis). The allowed values are
+     * {@link com.truereport.shared.taxonomy.TemplateStatuses#ALL}, validated
+     * by the service; DRAFT and RETIRED exist on both axes and therefore
+     * match either.
+     *
+     * <p>{@code PENDING_APPROVAL} keeps its original meaning exactly: no
+     * template row can carry that status (the V146 CHECK allows only
+     * DRAFT/ACTIVE/RETIRED), so the filter stays version-axis-only, sorted
+     * richest-first by submission time with submitter identity populated.</p>
      */
     public List<TemplateSummaryDto> findAll(boolean publishedOnly, String status) {
         boolean pendingOnly = "PENDING_APPROVAL".equals(status);
+        boolean filtered = status != null;
+        String filter = filtered ? status : "";
         List<TemplateRow> rows = jdbc.query("""
                 SELECT id, code, name, description, status,
                        current_published_version_id
@@ -64,12 +79,13 @@ public class TemplateRepository {
                 WHERE scope = 'PLATFORM'
                   AND (? = FALSE OR (status = 'ACTIVE'
                        AND current_published_version_id IS NOT NULL))
-                  AND (? = FALSE OR EXISTS (
-                       SELECT 1 FROM platform_template_versions v
-                       WHERE v.template_id = platform_templates.id
-                         AND v.status = 'PENDING_APPROVAL'))
+                  AND (? = FALSE OR platform_templates.status = ?
+                       OR EXISTS (
+                           SELECT 1 FROM platform_template_versions v
+                           WHERE v.template_id = platform_templates.id
+                             AND v.status = ?))
                 ORDER BY code
-                """, templateRowMapper(), publishedOnly, pendingOnly);
+                """, templateRowMapper(), publishedOnly, filtered, filter, filter);
         if (rows.isEmpty()) {
             return List.of();
         }
@@ -80,10 +96,12 @@ public class TemplateRepository {
                 .filter(v -> "PENDING_APPROVAL".equals(v.status()))
                 .map(TemplateVersionSummaryDto::id)
                 .toList());
+        Map<String, TemplateUsageDto> usageByTemplate = usageByTemplateIds(
+                rows.stream().map(TemplateRow::id).toList());
         List<TemplateSummaryDto> result = new ArrayList<>(rows.size());
         for (TemplateRow row : rows) {
             result.add(toSummary(row, versionsByTemplate.getOrDefault(row.id(), List.of()),
-                    pendingByVersion));
+                    pendingByVersion, usageByTemplate.getOrDefault(row.id(), TemplateUsageDto.NONE)));
         }
         if (pendingOnly) {
             result.sort((a, b) -> {
@@ -149,7 +167,7 @@ public class TemplateRepository {
                 .filter(v -> "PENDING_APPROVAL".equals(v.status()))
                 .map(TemplateVersionSummaryDto::id)
                 .toList());
-        TemplateSummaryDto base = toSummary(rows.get(0), versions(id), pending);
+        TemplateSummaryDto base = toSummary(rows.get(0), versions(id), pending, usage(id));
         String versionId = base.currentPublishedVersionId();
         if (versionId == null && !base.versions().isEmpty()) {
             versionId = base.versions().get(0).id();
@@ -160,7 +178,8 @@ public class TemplateRepository {
         return Optional.of(new TemplateSummaryDto(base.id(), base.code(), base.name(),
                 base.description(), base.status(), base.currentPublishedVersionId(),
                 base.versionCount(), base.currentVersionNo(), base.versions(), grouped,
-                base.translations(), base.submittedById(), base.submittedBy(), base.submittedAt()));
+                base.translations(), base.submittedById(), base.submittedBy(), base.submittedAt(),
+                base.usage()));
     }
 
     public boolean codeExists(String code) {
@@ -637,12 +656,57 @@ public class TemplateRepository {
         return grouped;
     }
 
+    /**
+     * TPL3-02: usage of a whole page of templates in ONE aggregate query over
+     * the jobs pinned to any of their versions (no per-template round trip).
+     * The open-status list comes from {@link JobStatuses#OPEN}, never from a
+     * literal copy.
+     */
+    private Map<String, TemplateUsageDto> usageByTemplateIds(List<String> templateIds) {
+        if (templateIds.isEmpty()) {
+            return Map.of();
+        }
+        String placeholders = String.join(",",
+                java.util.Collections.nCopies(templateIds.size(), "?"));
+        String openPlaceholders = String.join(",",
+                java.util.Collections.nCopies(JobStatuses.OPEN.size(), "?"));
+        // Bind order follows the SQL text: the CASE list (SELECT) first, the
+        // template ids (WHERE) second.
+        List<Object> args = new ArrayList<>(JobStatuses.OPEN);
+        args.addAll(templateIds);
+        Map<String, TemplateUsageDto> usage = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT v.template_id,
+                       COUNT(*) AS job_count,
+                       COALESCE(SUM(CASE WHEN j.status IN (%s) THEN 1 ELSE 0 END), 0) AS active_count,
+                       MAX(j.created_at) AS last_used_at
+                FROM platform_jobs j
+                JOIN platform_template_versions v ON v.id = j.template_version_id
+                WHERE v.template_id IN (%s)
+                GROUP BY v.template_id
+                """.formatted(openPlaceholders, placeholders), rs -> {
+            int jobCount = rs.getInt("job_count");
+            int activeCount = rs.getInt("active_count");
+            usage.put(rs.getString("template_id"),
+                    new TemplateUsageDto(jobCount, activeCount,
+                            timestampString(rs, "last_used_at"), activeCount > 0));
+        }, args.toArray());
+        return usage;
+    }
+
+    /** Detail usage: the same aggregate restricted to one template. */
+    private TemplateUsageDto usage(String templateId) {
+        return usageByTemplateIds(List.of(templateId))
+                .getOrDefault(templateId, TemplateUsageDto.NONE);
+    }
+
     private TemplateSummaryDto toSummary(TemplateRow row, List<TemplateVersionSummaryDto> versions) {
-        return toSummary(row, versions, Map.of());
+        return toSummary(row, versions, Map.of(), TemplateUsageDto.NONE);
     }
 
     private TemplateSummaryDto toSummary(TemplateRow row, List<TemplateVersionSummaryDto> versions,
-                                         Map<String, PendingInfo> pendingByVersion) {
+                                         Map<String, PendingInfo> pendingByVersion,
+                                         TemplateUsageDto usage) {
         Integer currentVersionNo = null;
         if (row.currentPublishedVersionId() != null) {
             for (TemplateVersionSummaryDto version : versions) {
@@ -670,7 +734,8 @@ public class TemplateRepository {
                 templateTranslations(row),
                 pending == null ? null : pending.submittedById(),
                 pending == null ? null : pending.submittedBy(),
-                pending == null ? null : pending.submittedAt());
+                pending == null ? null : pending.submittedAt(),
+                usage);
     }
 
     private Map<String, Map<String, String>> templateTranslations(TemplateRow row) {

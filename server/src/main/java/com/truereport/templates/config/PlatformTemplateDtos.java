@@ -24,8 +24,33 @@ public final class PlatformTemplateDtos {
             // is PENDING_APPROVAL). submittedBy is a display name/email.
             String submittedById,
             String submittedBy,
-            String submittedAt
+            String submittedAt,
+            // TPL3-02: usage by jobs (never null; NONE when unused).
+            TemplateUsageDto usage
     ) {
+    }
+
+    /**
+     * TPL3-02: how jobs use a template. {@code jobCount} counts every job
+     * pinned to any version of the template ({@code platform_jobs.template_version_id});
+     * checklist rows reference the same job + version, so they are not
+     * counted twice. {@code activeJobCount} counts the pinned jobs still in an
+     * in-flight status ({@link com.truereport.shared.taxonomy.JobStatuses#OPEN}),
+     * {@code lastUsedAt} is the latest job creation time (ISO local datetime,
+     * null when never used) and {@code inUse} is {@code activeJobCount > 0}.
+     *
+     * <p>Informational only: there is no retire-in-use guard today - retiring
+     * is still allowed while in use (the redesign shows an impact card
+     * instead), and after retirement {@code TemplateAvailability} already
+     * blocks new jobs.</p>
+     */
+    public record TemplateUsageDto(
+            int jobCount,
+            int activeJobCount,
+            String lastUsedAt,
+            boolean inUse
+    ) {
+        public static final TemplateUsageDto NONE = new TemplateUsageDto(0, 0, null, false);
     }
 
     public record TemplateVersionSummaryDto(

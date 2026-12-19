@@ -89,7 +89,32 @@ class PlatformTemplateServiceTest {
         return new TemplateSummaryDto(
                 id, "TPL-" + id, "Full Inspection", "Desc", status,
                 publishedVersionId, 1, 1, List.of(), List.of(),
-                Map.of(), null, null, null);
+                Map.of(), null, null, null, PlatformTemplateDtos.TemplateUsageDto.NONE);
+    }
+
+    @Test
+    void statusFilterAcceptsBothAxesAndRejectsUnknownValues() {
+        for (String value : com.truereport.shared.taxonomy.TemplateStatuses.ALL) {
+            when(repository.findAll(false, value)).thenReturn(List.of());
+            assertTrue(service().list(false, " " + value.toLowerCase() + " ").isEmpty(),
+                    value + " is accepted (case/blank normalized)");
+            verify(repository).findAll(false, value);
+        }
+        ApiException invalid = assertThrows(ApiException.class,
+                () -> service().list(false, "BOGUS"));
+        assertEquals(400, invalid.status().value());
+        assertEquals("INVALID_STATUS_FILTER", invalid.code());
+        assertTrue(invalid.getMessage().contains("PENDING_APPROVAL"),
+                "the 400 lists the allowed values: " + invalid.getMessage());
+        assertTrue(invalid.getMessage().contains("ACTIVE"), invalid.getMessage());
+        verify(repository, Mockito.never()).findAll(false, "BOGUS");
+    }
+
+    @Test
+    void blankStatusMeansNoFilter() {
+        when(repository.findAll(false, null)).thenReturn(List.of());
+        assertTrue(service().list(false, "  ").isEmpty());
+        verify(repository).findAll(false, null);
     }
 
     @Test

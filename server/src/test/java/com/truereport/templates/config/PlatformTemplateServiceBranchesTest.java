@@ -61,7 +61,8 @@ class PlatformTemplateServiceBranchesTest {
 
     private static TemplateSummaryDto summary(String id, String name, String description, String status) {
         return new TemplateSummaryDto(id, "STD", name, description, status, null, 1, 1,
-                List.of(), List.of(), Map.of(), null, null, null);
+                List.of(), List.of(), Map.of(), null, null, null,
+                PlatformTemplateDtos.TemplateUsageDto.NONE);
     }
 
     private static VersionRow versionRow(String status) {
