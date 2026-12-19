@@ -36,7 +36,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * End-to-end integration test against the unified {@code platform_templates}
  * schema (V146):
- * - Platform templates start as DRAFT, follow maker-checker approval, and show up as ACTIVE
+ * - Platform templates start as DRAFT, are published directly by a platform
+ *   OWNER (Q139, TPL1-02), and show up as ACTIVE
  * - Workshop admins can list Platform templates (read-only), clone them into WORKSHOP templates,
  *   customize categories & items, and publish directly (retiring prior published versions)
  * - Creating a job + opening the Technician checklist pins an immutable v2 snapshot so editing the
@@ -203,15 +204,15 @@ class UnifiedTemplateWorkflowIntegrationTest {
                 .filter(TemplateCategoryDto::included).toList();
         assertFalse(includedCats.isEmpty());
 
-        // Maker-checker publish -> approve.
-        platformTemplates.publish(maker, platformCreated.id(), pVersion1);
-        ApiException selfApprove = assertThrows(ApiException.class,
-                () -> platformTemplates.approve(maker, platformCreated.id(), pVersion1));
-        assertEquals("MAKER_CHECKER_SELF_APPROVAL", selfApprove.code());
-
-        var platformApproved = platformTemplates.approve(checker, platformCreated.id(), pVersion1);
-        assertEquals("ACTIVE", platformApproved.status());
-        assertEquals(pVersion1, platformApproved.currentPublishedVersionId());
+        // Q139 (TPL1-02): the PLATFORM_OWNER publishes global templates directly -
+        // no maker-checker request is created any more.
+        var platformPublished = platformTemplates.publish(maker, platformCreated.id(), pVersion1);
+        assertEquals("ACTIVE", platformPublished.status());
+        assertEquals(pVersion1, platformPublished.currentPublishedVersionId());
+        ApiException noRequest = assertThrows(ApiException.class,
+                () -> platformTemplates.approve(checker, platformCreated.id(), pVersion1));
+        assertEquals("CHANGE_REQUEST_NOT_FOUND", noRequest.code(),
+                "direct publish must not leave a pending change request behind");
 
         // 2. Workshop Admin lists with includePlatform=true, cannot mutate Platform template directly,
         //    clones into WORKSHOP template, customizes, and directly publishes v1 + v2 (retiring v1).

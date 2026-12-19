@@ -1,7 +1,5 @@
 package com.truereport.templates.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
 import com.truereport.masterdata.MasterContentService;
@@ -32,7 +30,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -93,6 +90,7 @@ class PlatformTemplateServiceBranchesTest {
         reviewGate = Mockito.mock(TranslationReviewGate.class);
         actor = Mockito.mock(CurrentUser.class);
         Mockito.when(actor.userId()).thenReturn(ACTOR_ID);
+        Mockito.when(actor.platformRole()).thenReturn("OWNER");
         Mockito.when(translationGate.overlayIssues(anyString(), anyString(), any())).thenReturn(List.of());
         Mockito.when(reviewGate.canonicalIssues(anyString(), any())).thenReturn(List.of());
         masterContent = Mockito.mock(MasterContentService.class);
@@ -101,7 +99,7 @@ class PlatformTemplateServiceBranchesTest {
                 new PublishedItemDto(UUID.randomUUID(), invocation.getArgument(1), "BRK-01",
                         UUID.randomUUID(), "Brakes", "Brakes AR", "Brake pads", "",
                         "Brake pads", "", false, null, null));
-        service = new PlatformTemplateService(templates, audit, new ObjectMapper(), translationGate,
+        service = new PlatformTemplateService(templates, audit, translationGate,
                 translations, authoring, reviewGate, masterContent);
     }
 
@@ -303,38 +301,22 @@ class PlatformTemplateServiceBranchesTest {
     }
 
     @Test
-    void publishHappyPathCreatesPendingRequest() {
+    void publishHappyPathPublishesDirectlyForOwner() {
         stubPublishableDraft();
         Mockito.when(templates.findPendingChangeRequest("TEMPLATE_VERSION", "v1")).thenReturn(Optional.empty());
-        Mockito.when(templates.createPendingChangeRequest(eq("TEMPLATE_VERSION"), eq("v1"), eq("PUBLISH"),
-                anyString(), eq(ACTOR_ID.toString()))).thenReturn("cr-1");
 
         service.publish(actor, "t1", "v1");
 
-        ArgumentCaptor<String> payload = ArgumentCaptor.forClass(String.class);
-        Mockito.verify(templates).createPendingChangeRequest(eq("TEMPLATE_VERSION"), eq("v1"), eq("PUBLISH"),
-                payload.capture(), eq(ACTOR_ID.toString()));
-        assertTrue(payload.getValue().contains(ACTOR_ID.toString()));
-        assertTrue(payload.getValue().contains("\"t1\""));
-        assertTrue(payload.getValue().contains("\"v1\""));
-        Mockito.verify(templates).updateVersionStatus(eq("v1"), eq("PENDING_APPROVAL"), isNull());
-        Mockito.verify(audit).record(eq(actor), eq("TEMPLATE_PUBLISH_REQUESTED"), eq("TEMPLATE_VERSION"),
+        Mockito.verify(templates).updateVersionStatus("v1", "PUBLISHED", ACTOR_ID.toString());
+        Mockito.verify(templates).retirePriorPublishedVersions("t1", "v1");
+        Mockito.verify(templates).setCurrentPublishedVersion("t1", "v1");
+        Mockito.verify(templates).setTemplateStatus("t1", "ACTIVE");
+        Mockito.verify(audit).record(eq(actor), eq("TEMPLATE_PUBLISHED"), eq("TEMPLATE_VERSION"),
                 eq("v1"), eq(Map.of("status", "DRAFT")),
-                eq(Map.of("status", "PENDING_APPROVAL", "changeRequestId", "cr-1")), isNull(), isNull());
-    }
-
-    @Test
-    void publishPayloadSerializationFailureIsContained() throws Exception {
-        ObjectMapper broken = Mockito.mock(ObjectMapper.class);
-        Mockito.when(broken.writeValueAsString(any())).thenThrow(new JsonProcessingException("boom") {
-        });
-        PlatformTemplateService failing = new PlatformTemplateService(templates, audit, broken,
-                translationGate, translations, authoring, reviewGate, masterContent);
-        stubPublishableDraft();
-
-        IllegalStateException error = assertThrows(IllegalStateException.class,
-                () -> failing.publish(actor, "t1", "v1"));
-        assertTrue(error.getMessage().contains("Unable to serialize change request payload"));
+                eq(Map.of("status", "PUBLISHED", "templateId", "t1", "versionId", "v1")),
+                isNull(), isNull());
+        Mockito.verify(templates, Mockito.never()).createPendingChangeRequest(
+                any(), any(), any(), any(), any());
     }
 
     @Test

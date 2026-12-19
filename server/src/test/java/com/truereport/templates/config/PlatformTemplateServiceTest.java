@@ -1,6 +1,5 @@
 package com.truereport.templates.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
 import com.truereport.masterdata.MasterContentService;
@@ -49,7 +48,6 @@ class PlatformTemplateServiceTest {
         return new PlatformTemplateService(
                 repository,
                 audit,
-                new ObjectMapper(),
                 translationGate,
                 translations,
                 authoring,
@@ -80,6 +78,11 @@ class PlatformTemplateServiceTest {
 
     private static CurrentUser admin(String id) {
         return new CurrentUser(UUID.fromString(id), "admin@truereport.test", "PLATFORM_ADMIN", null, null);
+    }
+
+    private static CurrentUser platformRole(String role) {
+        return new CurrentUser(UUID.randomUUID(), role.toLowerCase() + "@truereport.test",
+                "PLATFORM_" + role, null, null);
     }
 
     private static TemplateSummaryDto summary(String id, String status, String publishedVersionId) {
@@ -195,7 +198,7 @@ class PlatformTemplateServiceTest {
     }
 
     @Test
-    void publishRejectsIneligibleExecutableItemBeforeRequestingApproval() {
+    void publishRejectsIneligibleExecutableItemBeforePublishing() {
         CurrentUser actor = admin(UUID.randomUUID().toString());
         String itemVersion = UUID.randomUUID().toString();
         when(repository.findById("t1")).thenReturn(Optional.of(summary("t1", "ACTIVE", "ver-1")));
@@ -212,8 +215,51 @@ class PlatformTemplateServiceTest {
 
         assertEquals("TEMPLATE_ITEMS_INVALID", error.code());
         assertEquals("TEMPLATE_ITEM_RETIRED", error.issues().get(0).code());
+        Mockito.verify(repository, Mockito.never()).updateVersionStatus(any(), any(), any());
+    }
+
+    // ------------------------------------------------- TPL1-02 governance (Q139)
+
+    @Test
+    void ownerPublishIsDirectAndKeepsTheTwoStatusAxesSeparate() {
+        String tplId = UUID.randomUUID().toString();
+        String verId = UUID.randomUUID().toString();
+        String itemVersion = UUID.randomUUID().toString();
+        CurrentUser owner = platformRole("OWNER");
+        // Template axis is DRAFT while the version axis is DRAFT: publish gates on
+        // the version axis only and writes the template axis as its outcome.
+        when(repository.findById(tplId)).thenReturn(Optional.of(summary(tplId, "DRAFT", null)));
+        when(repository.findVersionRow(verId)).thenReturn(Optional.of(
+                new VersionRow(verId, tplId, 1, "DRAFT", null, null, false)));
+        when(repository.countCategories(verId)).thenReturn(1);
+        when(repository.categories(verId)).thenReturn(List.of(
+                category(true, includedItem(itemVersion))));
+        when(masterContent.publishedItem(owner, UUID.fromString(itemVersion)))
+                .thenReturn(publishedItem(UUID.fromString(itemVersion), null));
+        when(repository.findPendingChangeRequest("TEMPLATE_VERSION", verId))
+                .thenReturn(Optional.empty());
+
+        service().publish(owner, tplId, verId);
+
+        verify(repository).updateVersionStatus(verId, "PUBLISHED", owner.userId().toString());
+        verify(repository).retirePriorPublishedVersions(tplId, verId);
+        verify(repository).setCurrentPublishedVersion(tplId, verId);
+        verify(repository).setTemplateStatus(tplId, "ACTIVE");
         Mockito.verify(repository, Mockito.never()).createPendingChangeRequest(
                 any(), any(), any(), any(), any());
+        Mockito.verify(repository, Mockito.never())
+                .updateVersionStatus(verId, "PENDING_APPROVAL", null);
+    }
+
+    @Test
+    void billingAndSupportCanNeverPublish() {
+        for (String role : List.of("BILLING", "SUPPORT_RO")) {
+            CurrentUser actor = platformRole(role);
+            ApiException error = assertThrows(ApiException.class,
+                    () -> service().publish(actor, "t1", "v1"));
+            assertEquals(403, error.status().value(), role + " must be forbidden");
+            Mockito.verifyNoInteractions(repository);
+        }
     }
 
     @Test

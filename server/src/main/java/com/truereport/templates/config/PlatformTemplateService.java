@@ -1,7 +1,5 @@
 package com.truereport.templates.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.localization.DynamicContentTranslations;
@@ -12,6 +10,7 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import com.truereport.shared.taxonomy.TemplateStatuses;
+import com.truereport.templates.TemplatePublishGovernance;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
@@ -40,7 +39,6 @@ public class PlatformTemplateService {
     private final TranslationGate translationGate;
     private final DynamicContentTranslations translations;
 
-    private final ObjectMapper objectMapper;
     private final com.truereport.shared.i18n.ContentAuthoring authoring;
     private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
     private final MasterContentService masterContent;
@@ -48,7 +46,6 @@ public class PlatformTemplateService {
     public PlatformTemplateService(
             TemplateRepository templates,
             FieldAuditService audit,
-            ObjectMapper objectMapper,
             TranslationGate translationGate,
             DynamicContentTranslations translations,
             com.truereport.shared.i18n.ContentAuthoring authoring,
@@ -57,7 +54,6 @@ public class PlatformTemplateService {
         this.templates = templates;
         this.audit = audit;
 
-        this.objectMapper = objectMapper;
         this.translationGate = translationGate;
         this.translations = translations;
         this.authoring = authoring;
@@ -217,9 +213,22 @@ public class PlatformTemplateService {
                 .orElseThrow(PlatformTemplateService::notFound);
     }
 
+    /**
+     * TPL1-02 / Q139: platform publication governance. PLATFORM_OWNER
+     * publishes global templates directly (one owner decides, no second
+     * checker); PLATFORM_BILLING / PLATFORM_SUPPORT_RO never publish (not
+     * content roles - see {@link TemplatePublishGovernance}). The validation
+     * ladder is unchanged and shared with the legacy approve path.
+     *
+     * <p>Template status (DRAFT/ACTIVE/RETIRED) and version status
+     * (DRAFT/PENDING_APPROVAL/PUBLISHED/RETIRED) stay separate axes: this
+     * method gates on the version axis (DRAFT only) and sets the template
+     * axis ACTIVE as its outcome.
+     */
     @Transactional
     public TemplateSummaryDto publish(CurrentUser actor, String templateId, String versionId) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        TemplatePublishGovernance.require(TemplatePublishGovernance.Scope.PLATFORM, actor);
         TemplateSummaryDto template = detail(templateId);
         VersionRow version = requireVersion(templateId, versionId);
         if (!"DRAFT".equals(version.status())) {
@@ -227,6 +236,39 @@ public class PlatformTemplateService {
                     "error.template.versionImmutable",
                     "Only draft versions can be published");
         }
+        requirePublishable(actor, templateId, template, versionId);
+        publishVersion(actor, templateId, versionId, "DRAFT");
+        return detail(templateId);
+    }
+
+    /**
+     * Completes a publish request created before TPL1-02 (Q139 keeps the
+     * change-request tables; new OWNER publishes are direct and never create
+     * one). The proposer still cannot approve their own request.
+     */
+    @Transactional
+    public TemplateSummaryDto approve(CurrentUser actor, String templateId, String versionId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        TemplatePublishGovernance.require(TemplatePublishGovernance.Scope.PLATFORM, actor);
+        detail(templateId);
+        requireVersion(templateId, versionId);
+        ChangeRequestDto request = requirePendingPublishRequest(versionId);
+        String actorId = actor.userId().toString();
+        if (request.proposedBy() != null && request.proposedBy().equals(actorId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "MAKER_CHECKER_SELF_APPROVAL",
+                    "error.makerChecker.selfApproval",
+                    "The proposer of a change cannot approve it");
+        }
+        requireEligibleStoredItems(actor, executableItems(versionId));
+        requireTemplateAndItemTranslations(templateId, versionId);
+        publishVersion(actor, templateId, versionId, "PENDING_APPROVAL");
+        templates.approveChangeRequest(request.id(), actorId);
+        return detail(templateId);
+    }
+
+    /** Publish gate ladder shared by the direct (Q139) and legacy request paths. */
+    private void requirePublishable(CurrentUser actor, String templateId,
+                                    TemplateSummaryDto template, String versionId) {
         if (templates.countCategories(versionId) <= 0) {
             throw itemsRequired();
         }
@@ -246,45 +288,24 @@ public class PlatformTemplateService {
                     "error.template.changeRequestExists",
                     "A change request is already pending for this version");
         }
-        String actorId = actor.userId().toString();
-        String payload = json(Map.of(
-                "proposedBy", actorId,
-                "templateId", templateId,
-                "versionId", versionId,
-                "versionNo", version.versionNo()));
-        String requestId = templates.createPendingChangeRequest(
-                "TEMPLATE_VERSION", versionId, "PUBLISH", payload, actorId);
-        templates.updateVersionStatus(versionId, "PENDING_APPROVAL", null);
-        audit.record(actor, "TEMPLATE_PUBLISH_REQUESTED", "TEMPLATE_VERSION", versionId,
-                Map.of("status", "DRAFT"),
-                Map.of("status", "PENDING_APPROVAL", "changeRequestId", requestId), null, null);
-        return detail(templateId);
     }
 
-    @Transactional
-    public TemplateSummaryDto approve(CurrentUser actor, String templateId, String versionId) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        TemplateSummaryDto template = detail(templateId);
-        VersionRow version = requireVersion(templateId, versionId);
-        ChangeRequestDto request = requirePendingPublishRequest(versionId);
+    /**
+     * Version-axis transition shared by publish/approve: the version becomes
+     * PUBLISHED, prior published versions retire, the template points at it
+     * and the template axis becomes ACTIVE. Audited as TEMPLATE_PUBLISHED.
+     */
+    private void publishVersion(CurrentUser actor, String templateId, String versionId,
+                                String fromStatus) {
         String actorId = actor.userId().toString();
-        if (request.proposedBy() != null && request.proposedBy().equals(actorId)) {
-            throw new ApiException(HttpStatus.CONFLICT, "MAKER_CHECKER_SELF_APPROVAL",
-                    "error.makerChecker.selfApproval",
-                    "The proposer of a change cannot approve it");
-        }
-        requireEligibleStoredItems(actor, executableItems(versionId));
-        requireTemplateAndItemTranslations(templateId, versionId);
         templates.updateVersionStatus(versionId, "PUBLISHED", actorId);
         templates.retirePriorPublishedVersions(templateId, versionId);
         templates.setCurrentPublishedVersion(templateId, versionId);
         templates.setTemplateStatus(templateId, "ACTIVE");
-        templates.approveChangeRequest(request.id(), actorId);
         audit.record(actor, "TEMPLATE_PUBLISHED", "TEMPLATE_VERSION", versionId,
-                Map.of("status", "PENDING_APPROVAL"),
+                Map.of("status", fromStatus),
                 Map.of("status", "PUBLISHED", "templateId", templateId, "versionId", versionId),
                 null, null);
-        return detail(templateId);
     }
 
     @Transactional
@@ -440,14 +461,6 @@ public class PlatformTemplateService {
             throw notFound();
         }
         return version;
-    }
-
-    private String json(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException ex) {
-            throw new IllegalStateException("Unable to serialize change request payload", ex);
-        }
     }
 
     private static String trimToNull(String value) {

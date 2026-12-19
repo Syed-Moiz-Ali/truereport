@@ -349,9 +349,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
           .publishMasterTemplate(template.id, versionId);
       _hydratedVersionId = null;
       if (mounted) {
-        _toast(
-          strings(PlatformAdminKeys.activityActionTemplatePublishRequested),
-        );
+        _toast(strings(PlatformAdminKeys.activityActionTemplatePublished));
       }
     });
   }

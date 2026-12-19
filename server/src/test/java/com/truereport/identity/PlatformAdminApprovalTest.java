@@ -28,9 +28,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * FIX.2 / D-FF-02: a Platform Admin can create a second Platform Admin
- * (audited PLATFORM_ADMIN_CREATED), the new admin can sign in, maker-checker
- * still blocks self-approval (409) while the second admin approves (200 ->
- * PUBLISHED), and the last active Platform Admin cannot be disabled.
+ * (audited PLATFORM_ADMIN_CREATED), the new admin can sign in, and the last
+ * active Platform Admin cannot be disabled. TPL1-02/Q139: platform OWNERs
+ * publish global templates directly (no maker-checker request), and the
+ * pending-approval inbox no longer sees a directly published template.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
@@ -201,7 +202,7 @@ class PlatformAdminApprovalTest {
         }
         assertTrue(sawB, "B must appear in the platform admins list");
 
-        // --- Template: A submits, A approve 409, B approve 200 -------------
+        // --- Template: an OWNER creates, edits and publishes ----------------
         List<Map<String, Object>> seededItems = jdbc.queryForList("""
                 SELECT piv.id AS item_version_id, pi.category_id AS category_id
                 FROM platform_item_versions piv
@@ -217,7 +218,7 @@ class PlatformAdminApprovalTest {
         JsonNode template = post("/api/v1/platform/master/templates", tokenA, Map.of(
                 "code", TEMPLATE_CODE,
                 "name", "FIX2 Template " + RUN,
-                "description", "FIX.2 maker-checker proof",
+                "description", "FIX.2 governance proof",
                 "translations", Map.of(
                         "name", Map.of("ar", "قالب FIX2"),
                         "description", Map.of("ar", "وصف FIX2"))), null);
@@ -244,25 +245,23 @@ class PlatformAdminApprovalTest {
             }
         }
 
+        // --- Q139 (TPL1-02): an OWNER publishes global templates directly ---
         post("/api/v1/platform/master/templates/" + templateId + "/versions/" + versionId + "/publish",
                 tokenA, null, null);
-        assertEquals("PENDING_APPROVAL", jdbc.queryForObject(
+        assertEquals("PUBLISHED", jdbc.queryForObject(
                 "SELECT status FROM platform_template_versions WHERE id = ?", String.class, versionId));
+        assertEquals("ACTIVE", jdbc.queryForObject(
+                "SELECT status FROM platform_templates WHERE id = ?", String.class, templateId));
+        assertEquals(versionId, jdbc.queryForObject(
+                "SELECT current_published_version_id FROM platform_templates WHERE id = ?",
+                String.class, templateId));
 
-        // FIX.4/IMP-09 inbox filter: only pending templates, with submitter info.
+        // Direct publish leaves no pending request: the inbox filter never lists it.
         JsonNode pending = get("/api/v1/platform/master/templates?status=PENDING_APPROVAL", tokenA);
-        JsonNode pendingEntry = null;
         for (JsonNode entry : pending) {
-            if (templateId.equals(entry.get("id").asText())) {
-                pendingEntry = entry;
-            }
+            assertFalse(templateId.equals(entry.get("id").asText()),
+                    "direct publish must not leave a pending approval entry");
         }
-        assertNotNull(pendingEntry, "pending filter must return the submitted template");
-        assertEquals(adminAId, pendingEntry.get("submittedById").asText());
-        assertEquals(loginA.get("user").get("displayName").asText(),
-                pendingEntry.get("submittedBy").asText());
-        assertNotNull(pendingEntry.get("submittedAt"));
-        assertFalse(pendingEntry.get("submittedAt").asText().isBlank());
         try {
             get("/api/v1/platform/master/templates?status=BOGUS", tokenA);
             fail("unsupported status filter must be rejected");
@@ -272,23 +271,17 @@ class PlatformAdminApprovalTest {
                     e.getResponseBodyAsString());
         }
 
-        try {
-            postRaw("/api/v1/platform/master/templates/" + templateId + "/versions/" + versionId + "/approve",
-                    tokenA, null, null);
-            fail("proposer must not approve their own template");
-        } catch (HttpClientErrorException e) {
-            assertEquals(409, e.getStatusCode().value());
-            assertTrue(e.getResponseBodyAsString().contains("MAKER_CHECKER_SELF_APPROVAL"),
-                    e.getResponseBodyAsString());
-        }
-
-        JsonNode approved = post(
-                "/api/v1/platform/master/templates/" + templateId + "/versions/" + versionId + "/approve",
+        // A second OWNER can publish the next version too: the governance row
+        // is the role, not one specific admin.
+        post("/api/v1/platform/master/templates/" + templateId + "/versions", tokenB, null, null);
+        String version2Id = jdbc.queryForObject(
+                "SELECT id FROM platform_template_versions WHERE template_id = ? AND status = 'DRAFT'",
+                String.class, templateId);
+        JsonNode publishedAgain = post(
+                "/api/v1/platform/master/templates/" + templateId + "/versions/" + version2Id + "/publish",
                 tokenB, null, null);
-        assertEquals("ACTIVE", approved.get("status").asText());
-        assertEquals(versionId, approved.get("currentPublishedVersionId").asText());
-        assertEquals("PUBLISHED", jdbc.queryForObject(
-                "SELECT status FROM platform_template_versions WHERE id = ?", String.class, versionId));
+        assertEquals("ACTIVE", publishedAgain.get("status").asText());
+        assertEquals(version2Id, publishedAgain.get("currentPublishedVersionId").asText());
 
         // --- LAST_PLATFORM_ADMIN guard -------------------------------------
         // Make A the only ACTIVE platform admin, then try to disable A.
@@ -317,11 +310,9 @@ class PlatformAdminApprovalTest {
                 jdbc.update("UPDATE users SET status = 'ACTIVE' "
                         + "WHERE platform_admin = 1 AND email_normalized <> ?", B_EMAIL);
                 if (templateId != null) {
-                    List<String> versionIds = versionId != null
-                            ? List.of(versionId)
-                            : jdbc.queryForList(
-                                    "SELECT id FROM platform_template_versions WHERE template_id = ?",
-                                    String.class, templateId);
+                    List<String> versionIds = jdbc.queryForList(
+                            "SELECT id FROM platform_template_versions WHERE template_id = ?",
+                            String.class, templateId);
                     for (String vid : versionIds) {
                         jdbc.update("DELETE FROM platform_change_requests "
                                 + "WHERE entity_type = 'TEMPLATE_VERSION' AND entity_id = ?", vid);
