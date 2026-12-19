@@ -17,7 +17,7 @@ String? healthEntityRoute(String entityType) =>
       'ITEM' => '/checklist/items',
       'OPTION_SET' => '/checklist/option-sets',
       'TEMPLATE' => '/checklist/templates',
-      'DOCUMENT_TYPE' => '/reports/document-types',
+      // R4-01: the Document Types module is retired - no fixing screen.
       'CATEGORY' => '/checklist/categories',
       _ => null,
     };

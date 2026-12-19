@@ -63,10 +63,6 @@ class PlatformNavEntry {
     if (id == 'checklist') {
       return currentRoute.startsWith('/checklist');
     }
-    // The Reports tab covers every reports page.
-    if (id == 'reports') {
-      return currentRoute.startsWith('/reports');
-    }
     // The Profile tab covers the account screen, the language workspace,
     // the configuration pages reached from the ledger, and the audit log,
     // which lives inside the profile ledger (MONITOR group) rather than as
@@ -81,8 +77,9 @@ class PlatformNavEntry {
   }
 }
 
-/// Centralized navigation definition: exactly 5 primary dock items.
+/// Centralized navigation definition: exactly 4 primary dock items.
 /// Audit log is not a dock destination; it lives inside the profile ledger.
+/// R4-01 removed the Reports destination with the Document Types module.
 class PlatformNavData {
   const PlatformNavData._();
 
@@ -108,13 +105,6 @@ class PlatformNavData {
       route: '/checklist/items',
       icon: Icons.menu_book_rounded,
       labelKey: PlatformAdminKeys.navChecklist,
-      visible: platformWriteVisible,
-    ),
-    PlatformNavEntry(
-      id: 'reports',
-      route: '/reports/document-types',
-      icon: Icons.description_outlined,
-      labelKey: PlatformAdminKeys.navReports,
       visible: platformWriteVisible,
     ),
     PlatformNavEntry(

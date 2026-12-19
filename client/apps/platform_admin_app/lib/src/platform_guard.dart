@@ -38,7 +38,7 @@ class PlatformRouteRule {
 /// depth: the server matchers remain the real gate.
 final List<PlatformRouteRule> platformRouteRules = <PlatformRouteRule>[
   const PlatformRouteRule(
-    prefixes: <String>['/checklist', '/reports', '/configuration'],
+    prefixes: <String>['/checklist', '/configuration'],
     visible: platformWriteVisible,
   ),
   // M3-07 billing console: OWNER+BILLING, exactly the server matcher.

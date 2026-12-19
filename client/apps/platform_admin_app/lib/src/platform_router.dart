@@ -9,7 +9,6 @@ import 'features/audit/audit_page.dart';
 import 'features/billing/billing_console_page.dart';
 import 'features/billing/billing_record_page.dart';
 import 'features/dashboard/dashboard_page.dart';
-import 'features/documents/document_types_page.dart';
 import 'features/localization/translation_review_page.dart';
 import 'features/master_library/item_create_page.dart';
 import 'features/master_library/item_edit_page.dart';
@@ -206,11 +205,10 @@ List<RouteBase> _consoleRoutes() {
         initialItem: state.uri.queryParameters['item'],
       ),
     ),
-    GoRoute(path: '/reports', redirect: (_, _) => '/reports/document-types'),
-    GoRoute(
-      path: '/reports/document-types',
-      builder: (context, state) => const DocumentTypesPage(),
-    ),
+    // R4-01: the Document Types module is retired - old bookmarks land on
+    // the dashboard instead of a 404.
+    GoRoute(path: '/reports', redirect: (_, _) => '/dashboard'),
+    GoRoute(path: '/reports/document-types', redirect: (_, _) => '/dashboard'),
     GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
     // M3-07 billing console: OWNER+BILLING only (same predicate as the server
     // billing matcher); the organisation record nests under the console route.
@@ -266,10 +264,7 @@ List<RouteBase> _consoleRoutes() {
           '/checklist/items/${state.pathParameters['id']}/edit',
     ),
     GoRoute(path: '/config-health', redirect: (_, _) => '/checklist/health'),
-    GoRoute(
-      path: '/document-types',
-      redirect: (_, _) => '/reports/document-types',
-    ),
+    GoRoute(path: '/document-types', redirect: (_, _) => '/dashboard'),
     GoRoute(path: '/languages', redirect: (_, _) => '/profile'),
     GoRoute(
       path: '/data-catalogues',

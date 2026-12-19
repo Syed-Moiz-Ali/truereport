@@ -726,52 +726,6 @@ class PlatformConfigApi {
         .toList(growable: false);
   }
 
-  // ------------------------------------------------------------ doc types
-
-  Future<List<ReportDocumentType>> documentTypes() async {
-    final data = await _api.getDynamic(_endpoints.reportDocumentTypes);
-    return _list(data)
-        .map(
-          (item) => ReportDocumentType.fromJson(item as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-  }
-
-  Future<ReportDocumentType> createDocumentType(
-    Map<String, dynamic> body,
-  ) async {
-    final data = await _api.postDynamic(
-      _endpoints.reportDocumentTypes,
-      body: body,
-    );
-    return ReportDocumentType.fromJson(_map(data));
-  }
-
-  Future<ReportDocumentType> updateDocumentType(
-    String id,
-    Map<String, dynamic> body,
-  ) async {
-    final data = await _api.putDynamic(
-      _endpoints.reportDocumentType(id),
-      body: body,
-    );
-    return ReportDocumentType.fromJson(_map(data));
-  }
-
-  Future<ReportDocumentType> retireDocumentType(String id) async {
-    final data = await _api.postDynamic(
-      _endpoints.retireReportDocumentType(id),
-    );
-    return ReportDocumentType.fromJson(_map(data));
-  }
-
-  Future<void> reorderDocumentTypes(List<String> ids) async {
-    await _api.putDynamic(
-      _endpoints.reportDocumentTypesReorder,
-      body: {'orderedIds': ids},
-    );
-  }
-
   // ------------------------------------------------------------- governance
 
   Future<SeedResult> seedDefaultChecklist() async {

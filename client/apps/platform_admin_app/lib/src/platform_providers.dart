@@ -276,11 +276,6 @@ final equipmentProvider = FutureProvider.autoDispose<List<PlatformEquipment>>((
     ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 });
 
-final documentTypesProvider =
-    FutureProvider.autoDispose<List<ReportDocumentType>>(
-      (ref) => ref.watch(platformConfigApiProvider).documentTypes(),
-    );
-
 final configHealthProvider = FutureProvider.autoDispose<ConfigHealth>(
   (ref) => ref.watch(platformConfigApiProvider).configHealth(),
 );
@@ -337,7 +332,6 @@ class PlatformConfigActions {
     _ref.invalidate(itemConfigProvider);
     _ref.invalidate(optionSetsProvider);
     _ref.invalidate(optionSetValuesProvider);
-    _ref.invalidate(documentTypesProvider);
     _ref.invalidate(configHealthProvider);
     _ref.invalidate(configReleasesProvider);
     _ref.invalidate(impactProvider);
@@ -539,33 +533,6 @@ class PlatformConfigActions {
     final result = await _api.reorderOptionValues(setId, orderedCodes);
     _invalidateAll();
     return result;
-  }
-
-  Future<ReportDocumentType> saveDocumentType({
-    String? id,
-    required String code,
-    required String name,
-    required bool required,
-    required int sortOrder,
-    bool? active,
-  }) async {
-    final body = <String, dynamic>{
-      'code': code,
-      'name': name,
-      'required': required,
-      'sortOrder': sortOrder,
-      'active': ?active,
-    };
-    final result = id == null
-        ? await _api.createDocumentType(body)
-        : await _api.updateDocumentType(id, body);
-    _invalidateAll();
-    return result;
-  }
-
-  Future<void> retireDocumentType(String id) async {
-    await _api.retireDocumentType(id);
-    _invalidateAll();
   }
 
   Future<ConfigRelease> createRelease(Map<String, dynamic> body) async {

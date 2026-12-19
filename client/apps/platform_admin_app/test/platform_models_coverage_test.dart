@@ -356,18 +356,7 @@ void main() {
       expect(withValues.nameFor('en'), '');
     });
 
-    test('document type and seed result', () {
-      final doc = ReportDocumentType.fromJson({
-        'id': 'd1',
-        'code': 'INVOICE',
-        'nameEn': 'Invoice',
-        'required': true,
-        'sortOrder': '4',
-      });
-      expect(doc.nameEn, 'Invoice');
-      expect(doc.required, isTrue);
-      expect(doc.sortOrder, 4);
-
+    test('seed result', () {
       final seed = SeedResult.fromJson({
         'created': 2,
         'skipped': '1',

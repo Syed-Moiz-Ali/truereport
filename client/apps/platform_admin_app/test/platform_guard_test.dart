@@ -138,7 +138,6 @@ void main() {
         '/workshops/new',
         '/workshops/ws-1/edit',
         '/checklist/items',
-        '/reports/document-types',
         '/profile/admins',
         '/profile/languages',
         '/audit-log',
@@ -163,10 +162,6 @@ void main() {
         expect(platformLocationAllowed('/workshops/new', role), isFalse);
         expect(platformLocationAllowed('/workshops/ws-1/edit', role), isFalse);
         expect(platformLocationAllowed('/checklist/items', role), isFalse);
-        expect(
-          platformLocationAllowed('/reports/document-types', role),
-          isFalse,
-        );
         expect(platformLocationAllowed('/profile/admins', role), isFalse);
         expect(platformLocationAllowed('/profile/languages', role), isFalse);
       }
@@ -226,7 +221,7 @@ void main() {
       final ownerIds = PlatformNavData.visibleItems(PlatformSubRole.owner)
           .map((e) => e.id)
           .toList();
-      expect(ownerIds, containsAll(<String>['checklist', 'reports']));
+      expect(ownerIds, containsAll(<String>['checklist']));
 
       for (final role in <PlatformSubRole?>[
         PlatformSubRole.billing,
@@ -248,7 +243,6 @@ void main() {
         'dashboard',
         'workshops',
         'checklist',
-        'reports',
         'settings',
       ]);
       expect(ids(PlatformSubRole.billing), <String>[

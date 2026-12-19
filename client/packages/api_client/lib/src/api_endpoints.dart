@@ -345,13 +345,6 @@ class ApiEndpoints {
   String retireMasterTemplate(String id) =>
       '$_root/platform/master/templates/$id/retire';
 
-  String get reportDocumentTypes => '$_root/platform/document-types';
-  String reportDocumentType(String id) => '$_root/platform/document-types/$id';
-  String retireReportDocumentType(String id) =>
-      '$_root/platform/document-types/$id/retire';
-  String get reportDocumentTypesReorder =>
-      '$_root/platform/document-types/reorder';
-
   String get seedDefaultChecklist => '$_root/platform/seed/default-checklist';
   String get configHealth => '$_root/platform/config-health';
   String configHealthEntity(String entityType) =>

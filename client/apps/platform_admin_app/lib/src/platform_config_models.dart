@@ -1090,46 +1090,6 @@ class OptionSet {
 }
 
 @immutable
-class ReportDocumentType {
-  const ReportDocumentType({
-    required this.id,
-    required this.code,
-    required this.status,
-    required this.required,
-    required this.sortOrder,
-    this.name = '',
-    this.translations = const {},
-    String? nameEn,
-  }) : _legacyName = nameEn ?? '';
-
-  final String id;
-  final String code;
-
-  /// Plain English source name.
-  final String name;
-
-  final String status;
-  final bool required;
-  final int sortOrder;
-  final Map<String, Map<String, String>> translations;
-
-  final String _legacyName;
-
-  String get nameEn => name.isNotEmpty ? name : _legacyName;
-
-  factory ReportDocumentType.fromJson(Map<String, dynamic> json) =>
-      ReportDocumentType(
-        id: _str(json['id']),
-        code: _str(json['code']),
-        name: _legacy(json['name'], json['nameEn']),
-        status: _str(json['status']),
-        required: json['required'] as bool? ?? false,
-        sortOrder: _int(json['sortOrder']),
-        translations: _translationMap(json['translations']),
-      );
-}
-
-@immutable
 class SeedResult {
   const SeedResult({
     required this.created,

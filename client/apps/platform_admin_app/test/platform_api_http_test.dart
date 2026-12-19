@@ -577,21 +577,6 @@ void main() {
       'MINOR',
     );
     expect((fake.last.body as Map)['orderedCodes'], ['MINOR']);
-
-    fake.response = <dynamic>[
-      _m({'id': 'd1', 'code': 'INVOICE'}),
-    ];
-    expect((await api.documentTypes()).single.code, 'INVOICE');
-
-    fake.response = _m({'id': 'd1', 'code': 'INVOICE'});
-    expect((await api.createDocumentType({'code': 'INVOICE'})).code, 'INVOICE');
-    expect(
-      (await api.updateDocumentType('d1', {'code': 'INVOICE'})).code,
-      'INVOICE',
-    );
-    expect((await api.retireDocumentType('d1')).code, 'INVOICE');
-    await api.reorderDocumentTypes(['d2', 'd1']);
-    expect((fake.last.body as Map)['orderedIds'], ['d2', 'd1']);
   });
 
   test('governance, releases and audit endpoints', () async {

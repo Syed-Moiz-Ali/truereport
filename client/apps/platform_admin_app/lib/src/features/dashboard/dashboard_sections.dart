@@ -1209,13 +1209,11 @@ class DashboardReportsCard extends StatelessWidget {
   const DashboardReportsCard({
     required this.strings,
     required this.reports,
-    required this.onOpenDocumentTypes,
     super.key,
   });
 
   final UiStrings strings;
   final PlatformDashboardReports reports;
-  final VoidCallback onOpenDocumentTypes;
 
   @override
   Widget build(BuildContext context) {
@@ -1225,12 +1223,6 @@ class DashboardReportsCard extends StatelessWidget {
       header: Text(
         strings(PlatformAdminKeys.dashReports),
         style: type.panelTitle,
-      ),
-      trailing: PtIconButton(
-        key: const Key('dash-reports-action'),
-        icon: Icons.arrow_outward_rounded,
-        semanticLabel: strings(PlatformAdminKeys.navReports),
-        onPressed: onOpenDocumentTypes,
       ),
       child: Wrap(
         spacing: 24,

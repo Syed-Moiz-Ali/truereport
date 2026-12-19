@@ -30,7 +30,7 @@ layout: `client/` Flutter workspace (SDK >=3.13.0 <4.0.0, Flutter 3.47.9 in CI) 
 |---|---|---|---|---|---|
 | technician_app | lib/src/features/* | auth, inspection, jobs, profile, review, shell, sync | technician_router.dart: 11 path entries, 1 redirect | api_client | routes: /signin, /sync, /sync/conflicts/:id, /jobs, /jobs/:id, /jobs/:id/items/:itemCode, /jobs/:id/summary, /jobs/:id/signature, /jobs/:id/completed, /profile, /unauthorized |
 | workshop_admin_app | lib/src/features/* | auth, dashboard, home, jobs, reports, settings, staff, templates | admin_router.dart: 3 path entries, 1 redirect | api_client | routes: /signin, /workshop, /unauthorized; nested navigation lives inside WorkshopAdminHomePage |
-| platform_admin_app | lib/src/features/* | audit, auth, checklist, dashboard, documents, governance, languages, localization, master_library, reference, settings, workshops | platform_router.dart: 39 path entries, 23 redirect entries | api_client | primary routes: /signin, /dashboard, /workshops, /checklist/items, /checklist/categories, /checklist/option-sets, /checklist/health, /configuration/transitions, /configuration/translations, /reports/document-types, /profile, /profile/languages, /audit-log |
+| platform_admin_app | lib/src/features/* | audit, auth, checklist, dashboard, governance, languages, localization, master_library, reference, settings, workshops | platform_router.dart: 38 path entries, 24 redirect entries | api_client | primary routes: /signin, /dashboard, /workshops, /checklist/items, /checklist/categories, /checklist/option-sets, /checklist/health, /configuration/transitions, /configuration/translations, /profile, /profile/languages, /audit-log |
 | ui_gallery | none | none | none | none | lib/support only |
 
 ## Endpoints
@@ -53,7 +53,7 @@ layout: `client/` Flutter workspace (SDK >=3.13.0 <4.0.0, Flutter 3.47.9 in CI) 
 | PlatformTemplateController | /api/v1/platform/master/templates | GET, /{id}, /{id}/versions/{versionId}; POST, /{id}/versions, /{id}/versions/{versionId}/{publish,approve,reject}, /{id}/retire; PUT /{id}, /{id}/versions/{versionId}/{categories,items} |
 | WorkshopTemplateController | /api/v1/workshop/templates | GET, /versions, /{id}, /{id}/versions, /{id}/versions/{versionId}, /{id}/preview; POST, /{id}/draft, /{id}/publish, /{id}/retire; PUT /{id}/draft |
 | WorkshopMasterController | /api/v1/workshop/master | GET /categories, /items, /items/{versionId} |
-| PlatformDocumentTypeController | /api/v1/platform/document-types | GET; POST; PUT /{id}, /reorder; POST /{id}/retire |
+| PlatformDocumentTypeController | /api/v1/platform/document-types | retired (R4-01): every former endpoint (GET; POST; PUT /{id}, /reorder; POST /{id}/retire) answers 410 DOCUMENT_TYPE_RETIRED |
 | ReferenceController | /api/v1/reference | GET /statuses/{statusType}, /enums/{enumCode}, /transitions/{entity}, /dropdowns/{setCode}, /{domain}/{key}/impact; POST /statuses/{statusType}, /enums/{enumCode}, /statuses/{statusType}/{code}/{publish,retire}, /enums/{enumCode}/{code}/{publish,retire}; PUT /statuses/{statusType}/{code}, /statuses/{statusType}/reorder, /enums/{enumCode}/reorder, /enums/{enumCode}/{code}, /transitions/{entity} |
 | PlatformGovernanceController | /api/v1/platform | GET /config-health, /config-health/{entityType}, /master/{entityType}/{id}/impact, /releases; POST /releases, /releases/{id}/{submit,approve,publish,deprecate} |
 | PlatformSeedController | /api/v1/platform/seed | POST /default-checklist |

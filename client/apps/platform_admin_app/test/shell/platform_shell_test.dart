@@ -61,16 +61,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('nav-dashboard')));
     await tester.tap(find.byKey(const Key('nav-checklist')));
-    await tester.tap(find.byKey(const Key('nav-reports')));
     await tester.tap(find.byKey(const Key('nav-settings')));
     await tester.pumpAndSettle();
 
-    expect(navigated, <String>[
-      '/dashboard',
-      '/checklist/items',
-      '/reports/document-types',
-      '/profile',
-    ]);
+    expect(navigated, <String>['/dashboard', '/checklist/items', '/profile']);
   });
 
   testWidgets(
@@ -168,13 +162,12 @@ void main() {
   });
 
   testWidgets(
-    'five rail labels are visible at 1024 and 1440, and bell/help open sheets',
+    'four rail labels are visible at 1024 and 1440, and bell/help open sheets',
     (tester) async {
       const expectedLabels = <String>[
         'Dashboard',
         'Workshops',
         'Checklist',
-        'Reports',
         'Profile',
       ];
       for (final size in const <Size>[Size(1024, 768), Size(1440, 900)]) {

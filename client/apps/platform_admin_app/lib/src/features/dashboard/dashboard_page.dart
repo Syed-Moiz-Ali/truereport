@@ -148,7 +148,8 @@ class _DashboardBody extends StatelessWidget {
 
     final header = _DashboardHeader(
       title: strings(PlatformAdminKeys.dashControlRoom),
-      subtitle: '${strings(PlatformAdminKeys.pageDashboardSubtitle)} · $dateText',
+      subtitle:
+          '${strings(PlatformAdminKeys.pageDashboardSubtitle)} · $dateText',
       updatedText: updatedText,
       days: days,
       daysLabelOf: rangeLabel,
@@ -193,10 +194,7 @@ class _DashboardBody extends StatelessWidget {
                 onRetry: onRetryDashboard,
               ),
             ],
-            if (watchlist != null) ...[
-              const SizedBox(height: 16),
-              watchlist,
-            ],
+            if (watchlist != null) ...[const SizedBox(height: 16), watchlist],
           ],
         ),
       );
@@ -220,11 +218,7 @@ class _DashboardBody extends StatelessWidget {
       config: d.config,
       onOpenHealth: () => onNavigate('/checklist/health'),
     );
-    final reports = DashboardReportsCard(
-      strings: strings,
-      reports: d.reports,
-      onOpenDocumentTypes: () => onNavigate('/reports/document-types'),
-    );
+    final reports = DashboardReportsCard(strings: strings, reports: d.reports);
     final templates = DashboardTemplatesCard(
       strings: strings,
       topTemplates: d.topTemplates,
@@ -246,19 +240,13 @@ class _DashboardBody extends StatelessWidget {
           const SizedBox(height: 16),
           if (watchlist != null)
             _WeightedRow(
-              children: [
-                (flex: 4, child: watchlist),
-                (flex: 8, child: flow),
-              ],
+              children: [(flex: 4, child: watchlist), (flex: 8, child: flow)],
             )
           else
             flow,
           const SizedBox(height: 16),
           _WeightedRow(
-            children: [
-              (flex: 4, child: quality),
-              (flex: 8, child: jobs),
-            ],
+            children: [(flex: 4, child: quality), (flex: 8, child: jobs)],
           ),
           const SizedBox(height: 16),
           _WeightedRow(
@@ -284,31 +272,19 @@ class _DashboardBody extends StatelessWidget {
         children: [
           ribbon,
           const SizedBox(height: 16),
-          if (watchlist != null) ...[
-            watchlist,
-            const SizedBox(height: 16),
-          ],
+          if (watchlist != null) ...[watchlist, const SizedBox(height: 16)],
           flow,
           const SizedBox(height: 16),
           _WeightedRow(
-            children: [
-              (flex: 1, child: quality),
-              (flex: 1, child: workshops),
-            ],
+            children: [(flex: 1, child: quality), (flex: 1, child: workshops)],
           ),
           const SizedBox(height: 16),
           _WeightedRow(
-            children: [
-              (flex: 1, child: jobs),
-              (flex: 1, child: staff),
-            ],
+            children: [(flex: 1, child: jobs), (flex: 1, child: staff)],
           ),
           const SizedBox(height: 16),
           _WeightedRow(
-            children: [
-              (flex: 1, child: config),
-              (flex: 1, child: templates),
-            ],
+            children: [(flex: 1, child: config), (flex: 1, child: templates)],
           ),
           const SizedBox(height: 16),
           reports,

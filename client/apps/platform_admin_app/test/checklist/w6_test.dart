@@ -1,15 +1,12 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
-import 'package:platform_admin_app/src/features/documents/document_types_page.dart';
 import 'package:platform_admin_app/src/features/governance/config_health_page.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
-import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
 import '../support/live_region_probe.dart';
 import '../support/overrides.dart';
@@ -17,24 +14,6 @@ import 'checklist_test.dart';
 
 final Map<String, String> w6TestMessages = <String, String>{
   ...checklistTestMessages,
-  'page.documentTypes.title': 'Document types',
-  'section.reports.documents': 'Required report documents',
-  'button.documentType.add': 'Add document type',
-  'button.content.activate': 'Active',
-  'button.retire': 'Retire',
-  'dialog.retire.confirm': 'Retire this document type?',
-  'field.item.labelEn': 'Name (English)',
-  'field.issue.code': 'Code',
-  'validation.required': 'Required',
-  'empty.title': 'No document types yet',
-  'button.save': 'Save',
-  'button.cancel': 'Cancel',
-  'button.edit': 'Edit',
-  'button.back': 'Back',
-  'button.retry': 'Retry',
-  'button.refresh': 'Refresh',
-  'button.moveUp': 'Move up',
-  'button.moveDown': 'Move down',
   'filter.all': 'All',
   'status.healthy': 'Healthy',
   'checklist.health.allHealthyTitle': 'All configuration checks pass',
@@ -46,25 +25,6 @@ final Map<String, String> w6TestMessages = <String, String>{
   'checklist.health.affectedCount': '{count} affected',
   'button.health.review': 'Fix',
 };
-
-final List<ReportDocumentType> w6DocumentTypesFixture = <ReportDocumentType>[
-  ReportDocumentType.fromJson(const <String, dynamic>{
-    'id': 'dt-1',
-    'code': 'VEHICLE_REGISTRATION',
-    'name': 'Vehicle registration',
-    'status': 'ACTIVE',
-    'required': true,
-    'sortOrder': 1,
-  }),
-  ReportDocumentType.fromJson(const <String, dynamic>{
-    'id': 'dt-2',
-    'code': 'INSURANCE_CARD',
-    'name': 'Insurance card',
-    'status': 'DRAFT',
-    'required': false,
-    'sortOrder': 2,
-  }),
-];
 
 final ConfigHealth w6UnhealthyFixture = ConfigHealth.fromJson(
   const <String, dynamic>{
@@ -123,65 +83,10 @@ final ConfigHealth w6HealthyFixture = ConfigHealth.fromJson(
 );
 
 class _RecordingW6Api implements PlatformConfigApi {
-  _RecordingW6Api({
-    List<ReportDocumentType>? docTypes,
-    ConfigHealth? health,
-    this.docTypesError,
-  }) : docTypes = docTypes ?? w6DocumentTypesFixture,
-       health = health ?? w6UnhealthyFixture;
+  _RecordingW6Api({ConfigHealth? health})
+    : health = health ?? w6UnhealthyFixture;
 
-  final List<ReportDocumentType> docTypes;
   ConfigHealth health;
-  final Object? docTypesError;
-
-  final List<Map<String, dynamic>> createDocCalls = [];
-  final List<({String id, Map<String, dynamic> body})> updateDocCalls = [];
-  final List<String> retireDocCalls = [];
-  final List<List<String>> reorderDocCalls = [];
-
-  @override
-  Future<List<ReportDocumentType>> documentTypes() async {
-    if (docTypesError != null) throw docTypesError!;
-    return docTypes;
-  }
-
-  @override
-  Future<ReportDocumentType> createDocumentType(
-    Map<String, dynamic> body,
-  ) async {
-    createDocCalls.add(body);
-    return ReportDocumentType(
-      id: 'dt-new',
-      code: body['code'] as String,
-      name: body['name'] as String,
-      status: 'ACTIVE',
-      required: body['required'] as bool? ?? false,
-      sortOrder: body['sortOrder'] as int? ?? 0,
-    );
-  }
-
-  @override
-  Future<ReportDocumentType> updateDocumentType(
-    String id,
-    Map<String, dynamic> body,
-  ) async {
-    updateDocCalls.add((id: id, body: body));
-    return docTypes.first;
-  }
-
-  @override
-  Future<ReportDocumentType> retireDocumentType(String id) async {
-    retireDocCalls.add(id);
-    return docTypes.first;
-  }
-
-  @override
-  Future<List<ReportDocumentType>> reorderDocumentTypes(
-    List<String> ids,
-  ) async {
-    reorderDocCalls.add(ids);
-    return docTypes;
-  }
 
   @override
   Future<ConfigHealth> configHealth() async {
@@ -211,11 +116,6 @@ Future<GoRouter> _pumpW6Router(
   final router = GoRouter(
     initialLocation: initialLocation,
     routes: [
-      GoRoute(
-        path: '/reports/document-types',
-        builder: (_, _) =>
-            inShell('/reports/document-types', const DocumentTypesPage()),
-      ),
       GoRoute(
         path: '/checklist/health',
         builder: (_, state) => inShell(
@@ -256,7 +156,6 @@ Future<GoRouter> _pumpW6Router(
         messages: w6TestMessages,
         extra: [
           platformConfigApiProvider.overrideWithValue(api),
-          documentTypesProvider.overrideWith((_) => api.documentTypes()),
           configHealthProvider.overrideWith((_) => api.configHealth()),
         ],
       ),
@@ -280,110 +179,6 @@ Future<GoRouter> _pumpW6Router(
 
 void main() {
   testWidgets(
-    'document types: no create action, edit keeps code, reorder, retire, activate',
-    (tester) async {
-      final api = _RecordingW6Api();
-      await _pumpW6Router(
-        tester,
-        size: const Size(1440, 900),
-        api: api,
-        initialLocation: '/reports/document-types',
-      );
-
-      expect(
-        find.byKey(const Key('document-type-row-VEHICLE_REGISTRATION')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('document-type-row-INSURANCE_CARD')),
-        findsOneWidget,
-      );
-
-      // R0-01: creates are frozen - no create action anywhere.
-      expect(find.byKey(const Key('document-type-add')), findsNothing);
-
-      // Edit keeps existing code
-      await tester.tap(
-        find.byKey(const Key('document-type-edit-VEHICLE_REGISTRATION')),
-      );
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.descendant(
-          of: find.byKey(const Key('document-type-name')),
-          matching: find.byType(TextField),
-        ),
-        'Vehicle Registration Card',
-      );
-      await tester.tap(find.byKey(const Key('document-type-editor-save')));
-      await tester.pumpAndSettle();
-      expect(api.updateDocCalls.length, 1);
-      expect(api.updateDocCalls.first.body['code'], 'VEHICLE_REGISTRATION');
-
-      // Reorder
-      await tester.tap(
-        find.byKey(const Key('document-type-down-VEHICLE_REGISTRATION')),
-      );
-      await tester.pumpAndSettle();
-      expect(api.reorderDocCalls, [
-        ['dt-2', 'dt-1'],
-      ]);
-
-      // Retire active
-      await tester.tap(
-        find.byKey(const Key('document-type-retire-VEHICLE_REGISTRATION')),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('document-type-retire-confirm')));
-      await tester.pumpAndSettle();
-      expect(api.retireDocCalls, ['dt-1']);
-
-      // Activate draft
-      await tester.tap(
-        find.byKey(const Key('document-type-activate-INSURANCE_CARD')),
-      );
-      await tester.pumpAndSettle();
-      expect(api.updateDocCalls.last.id, 'dt-2');
-      expect(api.updateDocCalls.last.body['active'], isTrue);
-      expect(api.createDocCalls, isEmpty, reason: 'creates are frozen');
-    },
-  );
-
-  testWidgets('document types: empty, error, no create action on phone', (
-    tester,
-  ) async {
-    await _pumpW6Router(
-      tester,
-      size: const Size(1440, 900),
-      api: _RecordingW6Api(
-        docTypesError: const AppFailure(
-          statusCode: 500,
-          code: 'ERR',
-          messageKey: 'error',
-        ),
-      ),
-      initialLocation: '/reports/document-types',
-    );
-    expect(find.byKey(const Key('document-types-error')), findsOneWidget);
-
-    await _pumpW6Router(
-      tester,
-      size: const Size(1440, 900),
-      api: _RecordingW6Api(docTypes: const []),
-      initialLocation: '/reports/document-types',
-    );
-    expect(find.byKey(const Key('document-types-empty')), findsOneWidget);
-
-    await _pumpW6Router(
-      tester,
-      size: const Size(390, 844),
-      api: _RecordingW6Api(),
-      initialLocation: '/reports/document-types',
-    );
-    expect(find.byType(PtFloatingAction), findsNothing);
-    expect(find.byKey(const Key('document-type-add')), findsNothing);
-  });
-
-  testWidgets(
     'config health: healthy, unhealthy groups, entity filter, refs +N, and Fix routes',
     (tester) async {
       expect(healthEntityRoute('ITEM'), '/checklist/items');
@@ -394,7 +189,11 @@ void main() {
         isNull,
         reason: 'the Languages module was removed (L5-01)',
       );
-      expect(healthEntityRoute('DOCUMENT_TYPE'), '/reports/document-types');
+      expect(
+        healthEntityRoute('DOCUMENT_TYPE'),
+        isNull,
+        reason: 'the Document Types module was removed (R4-01)',
+      );
       expect(healthEntityRoute('CATEGORY'), '/checklist/categories');
       expect(healthEntityRoute('UNKNOWN'), isNull);
 

@@ -979,16 +979,6 @@ final List<PlatformLanguage> fixturePlatformLanguages = <PlatformLanguage>[
   }),
 ];
 
-final List<ReportDocumentType> fixtureDocumentTypes = <ReportDocumentType>[
-  ReportDocumentType.fromJson(const <String, dynamic>{
-    'id': 'doc-1',
-    'code': 'CUSTOMER_PDF',
-    'name': 'Customer Inspection PDF',
-    'status': 'ACTIVE',
-    'sortOrder': 1,
-  }),
-];
-
 // Relative to now so goldens never drift.
 final AuditEventPage fixtureAuditEventPage = AuditEventPage(
   items: <PlatformAuditEvent>[
@@ -1202,7 +1192,6 @@ List<Override> platformScreenOverrides({
       configReleasesProvider.overrideWith(
         (ref) async => const <ConfigRelease>[],
       ),
-      documentTypesProvider.overrideWith((ref) async => fixtureDocumentTypes),
       auditEventsProvider.overrideWith(
         (ref) async => fixtureAuditEventPage.items,
       ),
