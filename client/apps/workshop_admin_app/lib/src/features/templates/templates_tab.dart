@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -375,9 +376,13 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab> {
                               template: visible[i],
                               statuses: templateStatuses,
                               onTap: () => _open(visible[i].id),
-                              onClone: visible[i].isPlatform
-                                  ? () => _clone(visible[i])
-                                  : null,
+                              // TPL2-02: the server clones any visible
+                              // non-branch template into this branch; a
+                              // branch's own template is edited, not cloned.
+                              onClone:
+                                  visible[i].scope == TemplateScope.workshop
+                                  ? null
+                                  : () => _clone(visible[i]),
                             ),
                           ],
                         ],

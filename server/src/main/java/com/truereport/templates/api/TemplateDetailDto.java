@@ -14,6 +14,10 @@ public record TemplateDetailDto(
         String status,
         UUID currentPublishedVersionId,
         List<TemplateVersionSummaryDto> versions,
-        TemplateVersionViewDto draft
+        TemplateVersionViewDto draft,
+        // TPL2-02 provenance: null for templates that were not cloned.
+        UUID sourceTemplateId,
+        UUID sourceTemplateVersionId,
+        String clonedAt
 ) {
 }

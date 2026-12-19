@@ -273,6 +273,55 @@ void main() {
     expect(find.byType(TemplateBuilderPage), findsOneWidget);
   });
 
+  testWidgets('clone action is offered for platform and organisation sources', (
+    tester,
+  ) async {
+    const sources = <TemplateSummary>[
+      TemplateSummary(
+        id: 'tpl-ws-1',
+        scope: TemplateScope.workshop,
+        name: 'Own branch template',
+        serviceType: 'FULL',
+        vehicleType: 'CAR',
+        status: 'PUBLISHED',
+        currentVersion: 1,
+        itemCount: 2,
+      ),
+      TemplateSummary(
+        id: 'tpl-plat-1',
+        scope: TemplateScope.platform,
+        name: 'Global template',
+        serviceType: 'FULL',
+        vehicleType: 'CAR',
+        status: 'PUBLISHED',
+        currentVersion: 1,
+        itemCount: 2,
+      ),
+      TemplateSummary(
+        id: 'tpl-org-1',
+        scope: TemplateScope.org,
+        name: 'Org template',
+        serviceType: 'FULL',
+        vehicleType: 'CAR',
+        status: 'PUBLISHED',
+        currentVersion: 1,
+        itemCount: 2,
+      ),
+    ];
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _templateOverrides(templates: sources),
+      messages: _messages,
+      child: const Scaffold(body: TemplatesTab()),
+    );
+
+    // TPL2-02: a branch admin clones global and organisation templates into
+    // the branch; its own branch template is edited instead.
+    expect(find.byKey(const Key('clone-template-tpl-plat-1')), findsOneWidget);
+    expect(find.byKey(const Key('clone-template-tpl-org-1')), findsOneWidget);
+    expect(find.byKey(const Key('clone-template-tpl-ws-1')), findsNothing);
+  });
   testWidgets('index empty and error states', (tester) async {
     await pumpShot(
       tester,

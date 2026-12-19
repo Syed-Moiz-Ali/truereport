@@ -33,6 +33,18 @@ existing field changed meaning, no request or endpoint changed. The workshop
 app's `PublishedItem.fromJson` reads known keys only, so no client change is
 required. Rollback: drop the field (readers ignore it).
 
+## Templates · Clone provenance (TPL2-02, server only)
+
+Additive only: `POST /api/v1/org/templates/{id}/clone` (new; ORG_OWNER/ORG_ADMIN
+through `ORG_TEMPLATES`, clones a visible template into the caller's own
+ORGANISATION scope) and the existing
+`POST /api/v1/workshop/templates/{id}/clone` now also accepts ORGANISATION
+sources for a branch caller. `TemplateDetailDto` gains `sourceTemplateId`
+(UUID, null when not cloned), `sourceTemplateVersionId` (UUID, null when the
+source had no version) and `clonedAt` (ISO timestamp string, null when not
+cloned). No existing field changed meaning; old clients read known keys only.
+Rollback: drop the three nullable columns (`V197`) and the org clone route.
+
 ## Jobs · Sync · Profile · Shell · Sign-in
 
 **None.** These surfaces read the existing `technicianJobPageProvider`,

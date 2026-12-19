@@ -63,6 +63,14 @@ public class OrgTemplateController {
         return service.detailForOrg(currentUserService.require(authentication), id);
     }
 
+    /** TPL2-02: clone a visible template into this organisation's own scope. */
+    @PostMapping("/{id}/clone")
+    public ResponseEntity<TemplateDetailDto> clone(JwtAuthenticationToken authentication,
+                                                   @PathVariable UUID id) {
+        return ResponseEntity.status(201).body(
+                service.cloneForOrg(currentUserService.require(authentication), id));
+    }
+
     @PostMapping("/{id}/draft")
     public TemplateDetailDto createDraft(JwtAuthenticationToken authentication,
                                          @PathVariable UUID id) {

@@ -16,7 +16,9 @@ enum TemplateScope {
     final normalized = (value ?? '').toString().trim().toUpperCase();
     return switch (normalized) {
       'PLATFORM' => TemplateScope.platform,
-      'ORG' => TemplateScope.org,
+      // 'ORG' is the session/JWT name; 'ORGANISATION' is the template row's
+      // scope value served by the template API (TPL2-01).
+      'ORG' || 'ORGANISATION' => TemplateScope.org,
       _ => TemplateScope.workshop,
     };
   }

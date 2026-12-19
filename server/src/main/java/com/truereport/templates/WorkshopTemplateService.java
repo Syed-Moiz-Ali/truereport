@@ -85,7 +85,8 @@ public class WorkshopTemplateService {
         return summaries(jdbc.query("""
                 SELECT t.id, t.code, t.scope, t.workshop_id, t.name, t.description,
                        t.service_type, t.vehicle_type, t.status, t.current_published_version_id,
-                       t.updated_at
+                       t.updated_at, t.source_template_id, t.source_template_version_id,
+                       t.cloned_at
                 FROM platform_templates t
                 WHERE %s
                   AND (t.scope = 'WORKSHOP' OR %s)
@@ -105,7 +106,8 @@ public class WorkshopTemplateService {
         return summaries(jdbc.query("""
                 SELECT t.id, t.code, t.scope, t.workshop_id, t.name, t.description,
                        t.service_type, t.vehicle_type, t.status, t.current_published_version_id,
-                       t.updated_at
+                       t.updated_at, t.source_template_id, t.source_template_version_id,
+                       t.cloned_at
                 FROM platform_templates t
                 WHERE t.scope = 'ORGANISATION' AND t.organisation_id = ?
                 ORDER BY t.updated_at DESC, t.code
@@ -207,27 +209,50 @@ public class WorkshopTemplateService {
 
     @Transactional
     public TemplateDetailDto cloneTemplate(CurrentUser caller, UUID sourceTemplateId) {
-        Owner owner = requireWorkshopAdmin(caller);
-        String workshopId = owner.workshopId().toString();
-        TemplateRow source = requireReadableTemplate(owner, sourceTemplateId.toString());
+        return cloneTemplate(requireWorkshopAdmin(caller), caller, sourceTemplateId);
+    }
+
+    /** Org admins clone a visible template into their own organisation's scope. */
+    @Transactional
+    public TemplateDetailDto cloneForOrg(CurrentUser caller, UUID sourceTemplateId) {
+        return cloneTemplate(requireOrgTemplateManager(caller), caller, sourceTemplateId);
+    }
+
+    /**
+     * TPL2-02: clones a readable template into the caller's own scope. The
+     * target scope comes from the caller's role only - never from the
+     * request - and the source must pass the single ownership predicate for
+     * that target, so another tenant's template is a neutral 404 and a copy
+     * can never land in a scope the caller does not own.
+     *
+     * <p>Only one version's pinned structure is copied (category rows and
+     * item inclusion rows, with their {@code item_version_id} pins and
+     * ordering); versions, change requests and historical data are not. The
+     * copy starts as an independent DRAFT v1 with self-service disabled, and
+     * records its provenance ({@code source_template_id},
+     * {@code source_template_version_id}, {@code cloned_at}).</p>
+     */
+    private TemplateDetailDto cloneTemplate(Owner target, CurrentUser caller, UUID sourceTemplateId) {
+        TemplateRow source = requireReadableTemplate(target, sourceTemplateId.toString());
         String sourceVersionId = source.currentPublishedVersionId();
         if (sourceVersionId == null) {
             sourceVersionId = latestVersion(source.id()).map(VersionRow::id).orElse(null);
         }
-        String baseName = source.name() + " (Copy)";
-        String candidateName = uniqueName(owner, baseName);
+        String candidateName = uniqueName(target, source.name() + " (Copy)");
         String newTemplateId = UuidV7.generate().toString();
         String newVersionId = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_templates
                     (id, code, name, description, status, current_published_version_id,
                      scope, workshop_id, organisation_id, service_type, vehicle_type,
+                     source_template_id, source_template_version_id, cloned_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, 'DRAFT', NULL, 'WORKSHOP', ?, ?, ?, ?,
+                VALUES (?, ?, ?, ?, 'DRAFT', NULL, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP,
                         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, newTemplateId, workshopCode(newTemplateId), candidateName, source.description(),
-                workshopId, ownerOrganisation(owner), defaultServiceType(source.serviceType()),
-                source.vehicleType());
+                """, newTemplateId, templateCode(target, newTemplateId), candidateName,
+                source.description(), target.scope(), target.workshopIdString(),
+                ownerOrganisation(target), defaultServiceType(source.serviceType()),
+                source.vehicleType(), source.id(), sourceVersionId);
         jdbc.update("""
                 INSERT INTO platform_template_versions
                     (id, template_id, version_no, status, published_at, published_by,
@@ -237,9 +262,15 @@ public class WorkshopTemplateService {
         if (sourceVersionId != null) {
             copyVersionStructure(sourceVersionId, newVersionId);
         }
-        audit(caller, owner, "TEMPLATE_CLONED", UUID.fromString(newTemplateId),
-                Map.of("sourceTemplateId", sourceTemplateId.toString(), "name", candidateName));
-        return detail(owner, caller, UUID.fromString(newTemplateId));
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put("sourceTemplateId", sourceTemplateId.toString());
+        if (sourceVersionId != null) {
+            metadata.put("sourceTemplateVersionId", sourceVersionId);
+        }
+        metadata.put("scope", target.scope());
+        metadata.put("name", candidateName);
+        audit(caller, target, "TEMPLATE_CLONED", UUID.fromString(newTemplateId), metadata);
+        return detail(target, caller, UUID.fromString(newTemplateId));
     }
 
     @Transactional
@@ -651,7 +682,10 @@ public class WorkshopTemplateService {
                         UUID.fromString(v.id()), v.versionNo(), v.status(),
                         v.publishedAt() == null ? "" : v.publishedAt(),
                         itemCounts.getOrDefault(v.id(), 0))).toList(),
-                draft == null ? null : versionView(draft, viewerOrganisationId));
+                draft == null ? null : versionView(draft, viewerOrganisationId),
+                uuidOrNull(template.sourceTemplateId()),
+                uuidOrNull(template.sourceTemplateVersionId()),
+                template.clonedAt());
     }
 
     private TemplateVersionViewDto versionView(VersionRow version, UUID viewerOrganisationId) {
@@ -767,7 +801,8 @@ public class WorkshopTemplateService {
         return jdbc.query("""
                 SELECT t.id, t.code, t.scope, t.workshop_id, t.name, t.description,
                        t.service_type, t.vehicle_type, t.status, t.current_published_version_id,
-                       t.updated_at
+                       t.updated_at, t.source_template_id, t.source_template_version_id,
+                       t.cloned_at
                 FROM platform_templates t
                 WHERE t.id = ?
                   AND %s
@@ -891,8 +926,8 @@ public class WorkshopTemplateService {
         return versions.stream().filter(v -> versionId.equals(v.id())).findFirst().orElse(null);
     }
 
-    private static String workshopCode(String uuid) {
-        return "WS-" + uuid.replace("-", "").toUpperCase();
+    private static UUID uuidOrNull(String value) {
+        return value == null ? null : UUID.fromString(value);
     }
 
     private static String templateCode(Owner owner, String uuid) {
@@ -970,6 +1005,7 @@ public class WorkshopTemplateService {
 
     private static final RowMapper<TemplateRow> TEMPLATE_MAPPER = (rs, i) -> {
         LocalDateTime updated = JdbcTime.localDateTime(rs, "updated_at");
+        LocalDateTime cloned = JdbcTime.localDateTime(rs, "cloned_at");
         return new TemplateRow(
                 rs.getString("id"),
                 rs.getString("code"),
@@ -981,7 +1017,10 @@ public class WorkshopTemplateService {
                 rs.getString("vehicle_type"),
                 rs.getString("status"),
                 rs.getString("current_published_version_id"),
-                updated == null ? "" : updated.toString());
+                updated == null ? "" : updated.toString(),
+                rs.getString("source_template_id"),
+                rs.getString("source_template_version_id"),
+                cloned == null ? null : cloned.toString());
     };
 
     private static final RowMapper<VersionRow> VERSION_MAPPER = (rs, i) -> {
@@ -1019,7 +1058,10 @@ public class WorkshopTemplateService {
             String vehicleType,
             String status,
             String currentPublishedVersionId,
-            String updatedAt
+            String updatedAt,
+            String sourceTemplateId,
+            String sourceTemplateVersionId,
+            String clonedAt
     ) {
     }
 

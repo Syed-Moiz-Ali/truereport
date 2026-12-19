@@ -293,6 +293,8 @@ void main() {
       expect(TemplateScope.fromJson('ORG'), TemplateScope.org);
       expect(TemplateScope.fromJson('WORKSHOP'), TemplateScope.workshop);
       expect(TemplateScope.fromJson('org'), TemplateScope.org);
+      // TPL2-02: the template API serves the row scope as ORGANISATION.
+      expect(TemplateScope.fromJson('ORGANISATION'), TemplateScope.org);
     });
 
     test(
