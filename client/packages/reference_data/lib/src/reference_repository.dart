@@ -5,8 +5,6 @@ import 'reference_store.dart';
 
 const String _statusesPath = '/api/v1/reference/statuses';
 const String _enumsPath = '/api/v1/reference/enums';
-const String _transitionsPath = '/api/v1/reference/transitions';
-const String _dropdownsPath = '/api/v1/reference/dropdowns';
 
 class _CacheEntry<T> {
   const _CacheEntry(this.value, this.etag);
@@ -53,22 +51,6 @@ class ReferenceRepository {
       query: includeDraft
           ? const <String, dynamic>{'includeDraft': 'true'}
           : null,
-    );
-  }
-
-  Future<List<ReferenceValue>> dropdown(String setCode) {
-    return _cached<List<ReferenceValue>>(
-      'dropdowns:$setCode',
-      '$_dropdownsPath/$setCode',
-      parseValues,
-    );
-  }
-
-  Future<StatusTransitions> transitions(String entity) {
-    return _cached<StatusTransitions>(
-      'transitions:$entity',
-      '$_transitionsPath/$entity',
-      (data) => StatusTransitions.fromJson(data, entity: entity),
     );
   }
 

@@ -159,7 +159,7 @@ public class PlatformItemService {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         requireDraft(itemId, versionId);
         ConfigValidators.validateIssueFields(fields, optionSets.optionSetCodes(),
-                optionSets.fieldScopeBySetCode());
+                optionSets.fieldScopeBySetCode(), optionSets.tenantOwnerBySetCode());
         itemConfig.replaceIssueFields(versionId.toString(), fields);
         audit.record(actor, "MASTER_ITEM_ISSUE_FIELDS_UPDATED", "MASTER_ITEM_VERSION",
                 versionId.toString(), null, fields, null, http);
@@ -299,7 +299,8 @@ public class PlatformItemService {
                 () -> validateEvidenceRules(request.evidenceRules()));
         collectPartIssues(issues, "issueFields",
                 () -> ConfigValidators.validateIssueFields(request.issueFields(),
-                        optionSets.optionSetCodes(), optionSets.fieldScopeBySetCode()));
+                        optionSets.optionSetCodes(), optionSets.fieldScopeBySetCode(),
+                        optionSets.tenantOwnerBySetCode()));
         collectPartIssues(issues, "measurementBands",
                 () -> ConfigValidators.validateMeasurementBands(request.measurementBands()));
         if (!issues.isEmpty()) {

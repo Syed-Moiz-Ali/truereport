@@ -39,7 +39,6 @@ class ApiEndpoints {
       '$_root/platform/admins/$userId/disable';
   String platformPasswordReset(String userId) =>
       '$_root/platform/users/$userId/password-reset';
-  String get platformInvitations => '$_root/platform/invitations';
   String get workshopTechnicians => '$_root/workshop/technicians';
   String workshopTechnicianPasswordReset(String userId) =>
       '$_root/workshop/technicians/$userId/password-reset';
@@ -59,8 +58,6 @@ class ApiEndpoints {
   String item(String id) => '$_root/platform/master/items/$id';
   String itemVersions(String itemId) =>
       '$_root/platform/master/items/$itemId/versions';
-  String itemVersion(String itemId, String versionId) =>
-      '$_root/platform/master/items/$itemId/versions/$versionId';
   String itemVersionTranslation(
     String itemId,
     String versionId,
@@ -87,8 +84,6 @@ class ApiEndpoints {
 
   String get workshopMasterCategories => '$_root/workshop/master/categories';
   String get workshopMasterItems => '$_root/workshop/master/items';
-  String workshopMasterItem(String versionId) =>
-      '$_root/workshop/master/items/$versionId';
 
   String get workshopStaff => '$_root/workshop/staff';
   String get workshopSettings => '$_root/workshop/settings';
@@ -101,7 +96,6 @@ class ApiEndpoints {
 
   // M5-03: organisation API key management (M5-02 §F, API_KEYS_MANAGE).
   String get orgApiKeys => '$_root/org/api-keys';
-  String orgApiKey(String id) => '$_root/org/api-keys/$id';
   String orgApiKeyRevoke(String id) => '$_root/org/api-keys/$id/revoke';
 
   // M5-04: organisation outbound webhooks (§F, WEBHOOKS_MANAGE).
@@ -116,7 +110,6 @@ class ApiEndpoints {
   String publicBranding(String slug) =>
       '$_root/public/branding?slug=${Uri.encodeQueryComponent(slug)}';
   String get orgBillingInvoices => '$_root/org/billing/invoices';
-  String orgBillingInvoice(String id) => '$_root/org/billing/invoices/$id';
   String orgBillingInvoicePdf(String id) =>
       '$_root/org/billing/invoices/$id/pdf';
 
@@ -174,11 +167,6 @@ class ApiEndpoints {
   String readWorkshopNotification(String id) =>
       '$_root/workshop/notifications/$id/read';
 
-  /// Legacy `inspection_jobs` archive only.
-  ///
-  /// TODO(phase6): backend `/workshop/legacy/jobs` has no clean equivalent;
-  /// it lists unmigrated `inspection_jobs` rows for the read-only archive.
-  String get workshopJobs => '$_root/workshop/legacy/jobs';
   String workshopReport(String jobId) => '$_root/workshop/jobs/$jobId/report';
   String workshopReportRetry(String jobId) =>
       '$_root/workshop/jobs/$jobId/report/retry';
@@ -214,8 +202,6 @@ class ApiEndpoints {
   String technicianCleanSync(String id) => '$_root/technician/jobs/$id/sync';
   String technicianSyncConflicts(String id) =>
       '$_root/technician/jobs/$id/sync/conflicts';
-  String technicianSyncConflict(String jobId, String itemCode) =>
-      '$_root/technician/jobs/$jobId/sync/conflicts/$itemCode';
   String technicianCleanEvidenceInit(String jobId, String itemCode) =>
       '$_root/technician/jobs/$jobId/items/$itemCode/evidence/init';
   String technicianCleanEvidence(
@@ -259,17 +245,12 @@ class ApiEndpoints {
       '$_root/workshop/templates/$id/retire';
   String workshopTemplateVersion(String id, String versionId) =>
       '$_root/workshop/templates/$id/versions/$versionId';
-  String workshopTemplatePreview(String id) =>
-      '$_root/workshop/templates/$id/preview';
 
   // ---------------------------------------------------------------- i18n
   String get i18nLanguages => '$_root/i18n/languages';
   String get i18nMe => '$_root/i18n/me';
   String get platformContentLanguages =>
       '$_root/platform/i18n/content/languages';
-  String platformLanguageBacklog(String code) =>
-      '$_root/platform/i18n/languages/$code/backlog';
-  String get platformTranslations => '$_root/platform/i18n/translations';
   String get platformContentUnits => '$_root/platform/i18n/content/units';
   String platformContentTranslation(
     String entityType,
@@ -307,8 +288,6 @@ class ApiEndpoints {
       '$_root/platform/workshops/$workshopId/reactivate';
 
   // ------------------------------------------------------- master config
-  String get categoryWeightCheck =>
-      '$_root/platform/master/categories/weight-check';
   String get categoriesReorder => '$_root/platform/master/categories/reorder';
   String get itemsReorder => '$_root/platform/master/items/reorder';
   String itemDraft(String itemId) =>
@@ -319,8 +298,6 @@ class ApiEndpoints {
       '$_root/platform/master/items/$itemId/metadata';
   String itemVersionConfig(String itemId, String versionId) =>
       '$_root/platform/master/items/$itemId/versions/$versionId/config';
-  String itemVersionBands(String itemId, String versionId) =>
-      '$_root/platform/master/items/$itemId/versions/$versionId/bands';
   String itemVersionEvidenceRules(String itemId, String versionId) =>
       '$_root/platform/master/items/$itemId/versions/$versionId/evidence-rules';
   String itemVersionIssueFields(String itemId, String versionId) =>
@@ -363,17 +340,6 @@ class ApiEndpoints {
       '$_root/platform/master/templates/$id/versions/$versionId/reject';
   String retireMasterTemplate(String id) =>
       '$_root/platform/master/templates/$id/retire';
-
-  String get scoringRules => '$_root/platform/scoring-rules';
-  String scoringRule(String id) => '$_root/platform/scoring-rules/$id';
-  String approveScoringRule(String id) =>
-      '$_root/platform/scoring-rules/$id/approve';
-  String rejectScoringRule(String id) =>
-      '$_root/platform/scoring-rules/$id/reject';
-  String gradeBoundaries(String id) =>
-      '$_root/platform/scoring-rules/$id/grade-boundaries';
-  String approveGradeBoundaries(String id) =>
-      '$_root/platform/scoring-rules/$id/grade-boundaries/approve';
 
   String get reportDocumentTypes => '$_root/platform/document-types';
   String reportDocumentType(String id) => '$_root/platform/document-types/$id';

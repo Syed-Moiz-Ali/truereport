@@ -336,7 +336,6 @@ void main() {
         'valuesCount': 3,
       });
       expect(lockedEnum.codeLocked, isTrue);
-      expect(lockedEnum.isEnumCatalog, isTrue);
       expect(lockedEnum.isChecklistCatalog, isFalse);
       expect(lockedEnum.effectiveValuesCount, 3);
 

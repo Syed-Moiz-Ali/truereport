@@ -69,9 +69,8 @@ abstract final class PtTheme {
 
   /// The one field frame: 16px radius, 56px minimum height, centred hint.
   ///
-  /// Used by [PlatformTextField], [PlatformDropdown] and the raw
-  /// `TextField`/`TextFormField`s in dialogs, filters and inline editors so
-  /// they cannot drift from the form tokens.
+  /// Used by the raw `TextField`/`TextFormField`s in dialogs, filters and
+  /// inline editors so they cannot drift from the form tokens.
   static InputDecoration fieldDecoration({
     String? hint,
     String? helperText,

@@ -40,36 +40,6 @@ final enumsProvider = FutureProvider.family<List<ReferenceRecord>, String>((
   return ref.watch(referenceRepositoryProvider).enums(enumCode);
 });
 
-final transitionsProvider = FutureProvider.family<StatusTransitions, String>((
-  ref,
-  entity,
-) {
-  return ref.watch(referenceRepositoryProvider).transitions(entity);
-});
-
-final dropdownProvider = FutureProvider.family<List<ReferenceValue>, String>((
-  ref,
-  setCode,
-) {
-  return ref.watch(referenceRepositoryProvider).dropdown(setCode);
-});
-
-/// Platform-only reads that include drafts.
-final adminStatusesProvider =
-    FutureProvider.family<List<ReferenceRecord>, String>((ref, statusType) {
-      return ref
-          .watch(referenceRepositoryProvider)
-          .statuses(statusType, includeDraft: true);
-    });
-
-final adminEnumsProvider = FutureProvider.family<List<ReferenceRecord>, String>(
-  (ref, enumCode) {
-    return ref
-        .watch(referenceRepositoryProvider)
-        .enums(enumCode, includeDraft: true);
-  },
-);
-
 // Transition-rules fetching/editing providers were removed in TRAN.1
 // with their only consumer screen. The server transition table and
 // endpoints remain deliberately unexposed.

@@ -21,8 +21,8 @@ import static org.mockito.ArgumentMatchers.isNull;
 
 /**
  * FULLTEST F2 (masterdata/config): OptionSetRepository mapping and write
- * paths the HTTP suite never reaches — findByCode, insert/update/setStatus/
- * retire writes with overlay saves, value insert/update/retire, reorder by
+ * paths the HTTP suite never reaches — findByCode, insert/update/retire
+ * writes with overlay saves, tenant-owner lookup, value insert/update/retire, reorder by
  * id-or-code, replaceInUse delete-vs-update arms, in-use counts incl. the
  * null-count fallbacks, and DTO mapping defaults (null set_kind, blank
  * label keys, null name/label fallbacks). JdbcTemplate and ResultSet are
@@ -214,10 +214,6 @@ class OptionSetRepositoryTest {
                 eq("Renamed"), eq("ACTIVE"), eq(7), eq("FIELD:f1"), eq("set-1"));
         Mockito.verify(translations, Mockito.times(1)).saveOverlays(eq("OPTION_SET"), eq("set-1"), any(), eq("APPROVED"));
 
-        repository.setStatus("set-1", "DRAFT");
-        Mockito.verify(jdbc).update(Mockito.contains("UPDATE platform_option_sets SET status = ?"),
-                eq("DRAFT"), eq("set-1"));
-
         repository.retire("set-1");
         Mockito.verify(jdbc).update(Mockito.contains("status = 'RETIRED'"), eq("set-1"));
     }
@@ -248,10 +244,6 @@ class OptionSetRepositoryTest {
         repository.updateValue("v1", "Menor", "option.severity.minor", Map.of(), 2, "{}", "ACTIVE");
         Mockito.verify(jdbc).update(Mockito.contains("UPDATE platform_option_values"),
                 eq("Menor"), eq("option.severity.minor"), eq("ACTIVE"), eq(2), eq("{}"), eq("v1"));
-
-        repository.setValueStatus("v1", "DRAFT");
-        Mockito.verify(jdbc).update(Mockito.contains("UPDATE platform_option_values SET status = ?"),
-                eq("DRAFT"), eq("v1"));
 
         repository.retireValue("v1");
         Mockito.verify(jdbc).update(Mockito.contains("UPDATE platform_option_values SET status = 'RETIRED'"),
@@ -340,6 +332,26 @@ class OptionSetRepositoryTest {
         var scopes = repository.fieldScopeBySetCode();
 
         assertEquals(Map.of("FS_A", "f1", "FS_B", "f2"), scopes);
+    }
+
+    @Test
+    void tenantOwnerBySetCodeMapsOnlyTenantOwnedSets() {
+        java.util.UUID owner = java.util.UUID.fromString("0198f0a0-0000-7000-8000-00000000000a");
+        Mockito.when(jdbc.query(Mockito.contains("organisation_id IS NOT NULL"), any(RowMapper.class)))
+                .thenAnswer(invocation -> {
+                    RowMapper<Object> mapper = invocation.getArgument(1);
+                    return List.of(
+                            mapper.mapRow(rs(Map.of("code", "TENANT_SET",
+                                    "organisation_id",
+                                    com.truereport.shared.uuid.UuidBinaryConverter.toBytes(owner)),
+                                    Map.of()), 0),
+                            mapper.mapRow(rs(Map.of("code", "ORPHAN_ROW"), Map.of()), 0));
+                });
+
+        var owners = repository.tenantOwnerBySetCode();
+
+        assertEquals(Map.of("TENANT_SET", owner.toString()), owners,
+                "only rows carrying an organisation are mapped; a null owner is skipped");
     }
 
     @Test

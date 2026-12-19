@@ -65,7 +65,8 @@ public final class ConfigValidators {
     }
 
     public static void validateIssueFields(List<IssueFieldDto> fields, Set<String> optionSetCodes,
-                                           Map<String, String> fieldScopeBySetCode) {
+                                           Map<String, String> fieldScopeBySetCode,
+                                           Map<String, String> tenantOwnerBySetCode) {
         if (fields == null || fields.isEmpty()) {
             return;
         }
@@ -107,6 +108,20 @@ public final class ConfigValidators {
                     || !field.id().equals(scopedFieldId))) {
                 issues.add(FieldIssue.of(field.fieldCode() + ".optionSetCode",
                         "OPTION_SET_FIELD_MISMATCH", "error.issueFields.invalid"));
+            }
+            // O6-01 (O5-01 follow-up): issue fields are platform master data, so a
+            // tenant-owned set must never be linked to one - every tenant reads
+            // platform items, which would expose that tenant's values. Neither
+            // the option set nor the unit set may be tenant-owned here.
+            if (field.optionSetCode() != null
+                    && tenantOwnerBySetCode.containsKey(field.optionSetCode())) {
+                issues.add(FieldIssue.of(field.fieldCode() + ".optionSetCode",
+                        "OPTION_SET_TENANT_OWNED", "error.issueFields.invalid"));
+            }
+            if (field.unitSetCode() != null
+                    && tenantOwnerBySetCode.containsKey(field.unitSetCode())) {
+                issues.add(FieldIssue.of(field.fieldCode() + ".unitSetCode",
+                        "OPTION_SET_TENANT_OWNED", "error.issueFields.invalid"));
             }
             if (field.requiredForStatuses() != null) {
                 for (String status : field.requiredForStatuses()) {

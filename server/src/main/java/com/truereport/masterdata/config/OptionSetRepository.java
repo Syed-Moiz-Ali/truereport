@@ -104,6 +104,27 @@ public class OptionSetRepository {
                 (rs, i) -> rs.getString(1)));
     }
 
+    /**
+     * O6-01 (O5-01 follow-up): option-set code -&gt; owning organisation id for
+     * every tenant-owned set ({@code organisation_id} not null). Platform-global
+     * sets are absent. Item config uses this to keep tenant values off platform
+     * issue fields, which every tenant can read.
+     */
+    public Map<String, String> tenantOwnerBySetCode() {
+        Map<String, String> owners = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT code, organisation_id FROM platform_option_sets
+                WHERE organisation_id IS NOT NULL
+                """, (rs, i) -> {
+            UUID owner = UuidBinaryConverter.fromBytes(rs.getBytes("organisation_id"));
+            if (owner != null) {
+                owners.put(rs.getString("code"), owner.toString());
+            }
+            return "";
+        });
+        return owners;
+    }
+
     public OptionSetDto insert(String code, String name,
                                Map<String, Map<String, String>> fieldTranslations, int sortOrder,
                                String status, String setKind, String domainKey,
@@ -131,20 +152,6 @@ public class OptionSetRepository {
                 WHERE id = ?
                 """, name, status, sortOrder, domainKey, id);
         translations.saveOverlays("OPTION_SET", id, fieldTranslations, "APPROVED");
-    }
-
-    public void setStatus(String id, String status) {
-        jdbc.update("""
-                UPDATE platform_option_sets SET status = ?, updated_at = CURRENT_TIMESTAMP,
-                    version = version + 1 WHERE id = ?
-                """, status, id);
-    }
-
-    public void setValueStatus(String id, String status) {
-        jdbc.update("""
-                UPDATE platform_option_values SET status = ?, updated_at = CURRENT_TIMESTAMP,
-                    version = version + 1 WHERE id = ?
-                """, status, id);
     }
 
     public void retire(String id) {

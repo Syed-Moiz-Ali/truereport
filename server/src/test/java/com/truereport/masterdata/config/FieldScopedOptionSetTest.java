@@ -178,12 +178,12 @@ class FieldScopedOptionSetTest {
         Map<String, String> scopes = Map.of("FS_F1", "f1");
 
         assertDoesNotThrow(() -> ConfigValidators.validateIssueFields(
-                List.of(issueField("f1", "FS_F1")), Set.of("FS_F1"), scopes));
+                List.of(issueField("f1", "FS_F1")), Set.of("FS_F1"), scopes, Map.of()));
 
         for (String wrongId : new String[]{null, "f2"}) {
             ApiException error = assertThrows(ApiException.class,
                     () -> ConfigValidators.validateIssueFields(
-                            List.of(issueField(wrongId, "FS_F1")), Set.of("FS_F1"), scopes));
+                            List.of(issueField(wrongId, "FS_F1")), Set.of("FS_F1"), scopes, Map.of()));
             assertEquals("ISSUE_FIELDS_INVALID", error.code());
             assertTrue(error.issues().stream().anyMatch(issue ->
                             "OPTION_SET_FIELD_MISMATCH".equals(issue.code())
@@ -195,6 +195,6 @@ class FieldScopedOptionSetTest {
     @Test
     void sharedSetReferenceIsUnaffectedByFieldScoping() {
         assertDoesNotThrow(() -> ConfigValidators.validateIssueFields(
-                List.of(issueField("f1", "SHARED")), Set.of("SHARED"), Map.of()));
+                List.of(issueField("f1", "SHARED")), Set.of("SHARED"), Map.of(), Map.of()));
     }
 }

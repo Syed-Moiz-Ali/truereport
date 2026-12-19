@@ -935,9 +935,6 @@ enum OptionSetKind {
   }
 }
 
-/// Enum sets whose codes the backend owns even when the payload omits it.
-const backendDefinedEnumCodes = <String>{'SEVERITY', 'UNIT', 'YES_NO'};
-
 /// O1-01: server-computed write capabilities for one set and caller.
 ///
 /// The UI renders only allowed actions; it keeps no lock list of its own.
@@ -1048,14 +1045,6 @@ class OptionSet {
 
   /// Membership in the Checklist tab: editable choices only.
   bool get isChecklistCatalog => kind == OptionSetKind.checklist && !codeLocked;
-
-  /// Membership in the Statuses tab.
-  bool get isStatusCatalog => kind == OptionSetKind.status;
-
-  /// Membership in the Enums tab, including the locked legacy enum sets.
-  bool get isEnumCatalog =>
-      kind == OptionSetKind.enumeration ||
-      (codeLocked && backendDefinedEnumCodes.contains(code));
 
   /// Best-known value count (embedded rows win when the API sends them).
   int get effectiveValuesCount =>
