@@ -1906,6 +1906,8 @@ class PlatformTemplateVersion {
     required this.categoryCount,
     required this.itemCount,
     required this.categories,
+    this.stages = const <PlatformTemplateStage>[],
+    this.stagesEnabled = false,
   });
 
   final String id;
@@ -1918,6 +1920,13 @@ class PlatformTemplateVersion {
   final int categoryCount;
   final int itemCount;
   final List<PlatformTemplateCategory> categories;
+
+  /// TPL4-01: optional stage configuration (empty = no stages).
+  final List<PlatformTemplateStage> stages;
+
+  /// TPL4-01/Q141: deployment capability flag; the builder hides the stage
+  /// section when false and no stages exist yet.
+  final bool stagesEnabled;
 
   bool get isDraft => status == 'DRAFT';
   bool get isPendingApproval => status == 'PENDING_APPROVAL';
@@ -1940,6 +1949,44 @@ class PlatformTemplateVersion {
                 item as Map<String, dynamic>,
               ),
             )
+            .toList(growable: false),
+        stages: (json['stages'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) =>
+                  PlatformTemplateStage.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(growable: false),
+        stagesEnabled: json['stagesEnabled'] == true,
+      );
+}
+
+/// TPL4-01: one stage of a template version as served by the builder API.
+class PlatformTemplateStage {
+  const PlatformTemplateStage({
+    required this.id,
+    required this.code,
+    required this.nameEn,
+    this.nameAr,
+    required this.sortOrder,
+    required this.itemVersionIds,
+  });
+
+  final String id;
+  final String code;
+  final String nameEn;
+  final String? nameAr;
+  final int sortOrder;
+  final List<String> itemVersionIds;
+
+  factory PlatformTemplateStage.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateStage(
+        id: _str(json['id']),
+        code: _str(json['code']),
+        nameEn: _str(json['nameEn']),
+        nameAr: _strOrNull(json['nameAr']),
+        sortOrder: _int(json['sortOrder']),
+        itemVersionIds: (json['itemVersionIds'] as List<dynamic>? ?? const [])
+            .map((id) => id.toString())
             .toList(growable: false),
       );
 }

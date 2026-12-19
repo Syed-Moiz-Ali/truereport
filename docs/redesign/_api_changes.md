@@ -85,3 +85,39 @@ the next ARB re-freeze). Rollback: drop the `usage` field and restore the
 single-value status filter.
 
 **done 0 Â· blocked 0**
+
+## Templates · optional stages (TPL4-01, server + platform builder)
+
+Additive only under `/api/v1`; a version without stages serializes an empty
+list and behaves exactly as before (Q141 keeps the feature OFF by default).
+
+- New `PUT /api/v1/platform/master/templates/{id}/versions/{versionId}/stages`
+  body `{stages:[{id?, nameEn, nameAr?, sortOrder?, itemVersionIds:[...]}]}`.
+  `id` is an existing stage of the same version (rename keeps its generated
+  code); omit it to create one. The server derives the stage `code` from
+  `nameEn` - clients never type codes. Draft versions only; requires the
+  `truereport.templates.stages.enabled` flag (default false; an empty list
+  always clears). Returns the version DTO below.
+- `TemplateVersionDto` (platform master template version) gains
+  `stages:[{id, code, nameEn, nameAr, sortOrder, itemVersionIds}]` and
+  `stagesEnabled` (the deployment flag, so the builder renders the section
+  from a backend capability).
+- `PUT /api/v1/workshop/templates/{id}/draft` and the org twin accept an
+  optional `stages` list of the same shape. Omitted (`null`) keeps the stored
+  stages untouched, so existing clients never wipe them; an empty list clears.
+- `GET /api/v1/workshop|org/templates/{id}/versions/{versionId}` (and preview)
+  gains `stages` on the version view.
+- Technician `GET /api/v1/technician/jobs/{jobId}/checklist` gains
+  `stages:[{code, nameEn, nameAr, sortOrder, itemCodes}]` plus per item
+  `stageCode`, `stageName` (active language) and `stageOrder`
+  (null/0 when the pinned template has no stages). The stage list and the
+  per-item fields are frozen into the pinned checklist snapshot like labels,
+  so renaming a stage never rewrites an existing job (T-10 groups by them).
+
+Publish validation: when a version has stages, every included item must be
+assigned to a stage (422 `TEMPLATE_STAGES_INCOMPLETE`); structural saves
+reject duplicate stage codes, unknown stage ids, unknown items and an item in
+two stages (422 `TEMPLATE_STAGES_INVALID`).
+
+Rollback: stop sending/writing stages (empty = old behaviour) and drop V198
+(item mappings first). Old clients and old snapshots parse unchanged.

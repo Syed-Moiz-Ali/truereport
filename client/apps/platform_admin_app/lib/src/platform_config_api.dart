@@ -571,6 +571,19 @@ class PlatformConfigApi {
     return PlatformTemplateVersion.fromJson(_map(data));
   }
 
+  /// TPL4-01: replaces the optional stage configuration of a draft version.
+  Future<PlatformTemplateVersion> replaceMasterTemplateStages(
+    String templateId,
+    String versionId,
+    List<Map<String, dynamic>> stages,
+  ) async {
+    final data = await _api.putDynamic(
+      _endpoints.masterTemplateVersionStages(templateId, versionId),
+      body: {'stages': stages},
+    );
+    return PlatformTemplateVersion.fromJson(_map(data));
+  }
+
   /// JC-03: technician self-service opt-in for one template version.
   Future<PlatformTemplateVersion> updateMasterTemplateSelfService(
     String templateId,

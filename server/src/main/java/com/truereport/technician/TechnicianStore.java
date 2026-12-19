@@ -115,6 +115,15 @@ public class TechnicianStore {
             String criteriaEn, String criteriaAr, int sortOrder) {
     }
 
+    /**
+     * TPL4-01: one stage of a template version with the item codes assigned to
+     * it. Frozen into the pinned checklist snapshot, so a later stage rename
+     * never rewrites an existing job.
+     */
+    public record StageRow(
+            String code, String nameEn, String nameAr, int sortOrder, List<String> itemCodes) {
+    }
+
     public record EvidenceRuleRow(
             String resultCode, int minPhotos, int minVideos, int minNotesChars,
             String requiredEvidenceType) {
@@ -361,6 +370,40 @@ public class TechnicianStore {
                 rs.getString("version_id"), rs.getString("template_id"), rs.getString("code"),
                 rs.getString("name"), rs.getInt("version_no"),
                 rs.getString("status")), versionId).stream().findFirst();
+    }
+
+    /**
+     * TPL4-01: ordered stages of a template version with their assigned item
+     * codes (empty list when the version has no stage configuration).
+     */
+    public List<StageRow> stages(String templateVersionId) {
+        Map<String, List<String>> itemCodesByStage = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT mis.stage_id, i.stable_code
+                FROM platform_template_item_stages mis
+                JOIN platform_template_items ti ON ti.id = mis.template_item_id
+                JOIN platform_item_versions v ON v.id = ti.item_version_id
+                JOIN platform_items i ON i.id = v.item_id
+                LEFT JOIN platform_template_categories ptc
+                       ON ptc.template_version_id = ti.template_version_id
+                      AND ptc.category_id = i.category_id
+                WHERE ti.template_version_id = ? AND ti.included = TRUE
+                  AND (ptc.id IS NULL OR ptc.included = TRUE)
+                ORDER BY ti.sort_order, ti.id
+                """, rs -> {
+            itemCodesByStage
+                    .computeIfAbsent(rs.getString("stage_id"), ignored -> new ArrayList<>())
+                    .add(rs.getString("stable_code"));
+        }, templateVersionId);
+        return jdbc.query("""
+                SELECT id, code, name_en, name_ar, sort_order
+                FROM platform_template_stages
+                WHERE template_version_id = ?
+                ORDER BY sort_order, code
+                """, (rs, i) -> new StageRow(
+                rs.getString("code"), rs.getString("name_en"), rs.getString("name_ar"),
+                rs.getInt("sort_order"),
+                itemCodesByStage.getOrDefault(rs.getString("id"), List.of())), templateVersionId);
     }
 
     public List<ItemRow> items(String templateVersionId) {

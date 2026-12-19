@@ -71,7 +71,12 @@ public final class PlatformTemplateDtos {
             boolean selfServiceEnabled,
             int categoryCount,
             int itemCount,
-            List<TemplateCategoryDto> categories
+            List<TemplateCategoryDto> categories,
+            // TPL4-01: optional stage configuration (empty = no stages = today's
+            // behaviour). stagesEnabled is the deployment capability flag (Q141);
+            // existing stages stay served and editable-by-replacement when off.
+            List<com.truereport.templates.TemplateStageView> stages,
+            boolean stagesEnabled
     ) {
     }
 
@@ -139,6 +144,16 @@ public final class PlatformTemplateDtos {
 
     public record TemplateItemsRequest(
             List<TemplateItemRequest> items
+    ) {
+    }
+
+    /**
+     * TPL4-01: full stage configuration of one template version. An empty
+     * list clears stages; each stage carries its existing server id (null for
+     * a new one) and the item versions assigned to it.
+     */
+    public record TemplateStagesRequest(
+            List<com.truereport.templates.TemplateStageRequest> stages
     ) {
     }
 

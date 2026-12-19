@@ -67,12 +67,48 @@ void main() {
             ],
           },
         ],
+        'stages': <dynamic>[
+          <String, dynamic>{
+            'id': 'stage-1',
+            'code': 'pre-drive',
+            'nameEn': 'Pre-drive',
+            'nameAr': 'قبل القيادة',
+            'sortOrder': 0,
+            'itemVersionIds': <dynamic>['iv-1'],
+          },
+        ],
+        'stagesEnabled': true,
       });
 
       expect(version.isDraft, isTrue);
       expect(version.selfServiceEnabled, isTrue);
       expect(version.categories.single.items.single.itemId, 'item-1');
       expect(version.categories.single.items.single.itemVersionId, 'iv-1');
+      expect(version.stagesEnabled, isTrue);
+      final stage = version.stages.single;
+      expect(stage.id, 'stage-1');
+      expect(stage.code, 'pre-drive');
+      expect(stage.nameEn, 'Pre-drive');
+      expect(stage.nameAr, 'قبل القيادة');
+      expect(stage.itemVersionIds, ['iv-1']);
     });
+
+    test(
+      'a version without stages parses as an empty, disabled stage list',
+      () {
+        final version = PlatformTemplateVersion.fromJson(
+          const <String, dynamic>{
+            'id': 'ver-1',
+            'templateId': 'tpl-1',
+            'versionNo': 1,
+            'status': 'PUBLISHED',
+            'categoryCount': 0,
+            'itemCount': 0,
+          },
+        );
+        expect(version.stages, isEmpty);
+        expect(version.stagesEnabled, isFalse);
+      },
+    );
   });
 }

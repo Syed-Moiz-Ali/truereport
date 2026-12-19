@@ -8,6 +8,7 @@ import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequ
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemsRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateSelfServiceRequest;
+import com.truereport.templates.config.PlatformTemplateDtos.TemplateStagesRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateSummaryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateVersionDto;
 import com.truereport.templates.config.PlatformTemplateDtos.UpdateTemplateRequest;
@@ -98,6 +99,18 @@ public class PlatformTemplateController {
                                            @RequestBody TemplateItemsRequest request) {
         List<TemplateItemRequest> items = request == null ? List.of() : request.items();
         return service.replaceItems(currentUserService.require(authentication), id, versionId, items);
+    }
+
+    /** TPL4-01: optional stage configuration of a draft version. */
+    @PutMapping("/{id}/versions/{versionId}/stages")
+    public TemplateVersionDto replaceStages(JwtAuthenticationToken authentication,
+                                            @PathVariable String id,
+                                            @PathVariable String versionId,
+                                            @RequestBody TemplateStagesRequest request) {
+        List<com.truereport.templates.TemplateStageRequest> stages =
+                request == null || request.stages() == null ? List.of() : request.stages();
+        return service.replaceStages(
+                currentUserService.require(authentication), id, versionId, stages);
     }
 
     /** JC-03: technician self-service opt-in for this template version. */

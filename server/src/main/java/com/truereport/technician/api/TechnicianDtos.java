@@ -75,6 +75,15 @@ public final class TechnicianDtos {
             String code, String nameEn, String nameAr, String iconCode, int sortOrder) {
     }
 
+    /**
+     * TPL4-01: one ordered stage of the pinned checklist. {@code itemCodes}
+     * are the checklist items assigned to it; stages are optional, so an empty
+     * list means the template was never staged (pre-TPL4 behaviour).
+     */
+    public record ChecklistStageDto(
+            String code, String nameEn, String nameAr, int sortOrder, List<String> itemCodes) {
+    }
+
     public record ScoreBandDto(
             String resultCode, int minScore, int maxScore, int defaultScore,
             String criteriaEn, String criteriaAr) {
@@ -139,7 +148,10 @@ public final class TechnicianDtos {
             List<String> resultOptions, List<ScoreBandDto> scoreBands,
             List<EvidenceRuleDto> evidenceRules, List<IssueFieldDto> issueFields,
             List<MeasurementBandDto> measurementBands, AssessmentDto assessment,
-            String label, String instruction, String standardSpec) {
+            String label, String instruction, String standardSpec,
+            // TPL4-01: stage grouping (null/0 when the pinned template has no
+            // stages). stageName is resolved in the active request language.
+            String stageCode, String stageName, int stageOrder) {
     }
 
     public record ReviewCommentDto(
@@ -155,7 +167,8 @@ public final class TechnicianDtos {
             List<ChecklistItemDto> items,
             ProgressDto progress,
             Long serverRevision,
-            List<ReviewCommentDto> reviewComments) {}
+            List<ReviewCommentDto> reviewComments,
+            List<ChecklistStageDto> stages) {}
 
     public record AssessmentRequest(
             Integer baseVersion, Long clientRevision, String resultCode, Integer score,

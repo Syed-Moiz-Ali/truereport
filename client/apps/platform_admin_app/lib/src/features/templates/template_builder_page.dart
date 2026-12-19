@@ -21,6 +21,7 @@ import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'template_diff.dart';
 import 'template_editor_mapping.dart';
+import 'template_stage_section.dart';
 
 /// Template builder at `/checklist/templates/:id`.
 class TemplateBuilderPage extends ConsumerStatefulWidget {
@@ -141,6 +142,17 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       }
     }
     _editor.setItems(items);
+    _editor.setStages([
+      for (final stage in version.stages)
+        TemplateEditorStage(
+          id: stage.id,
+          code: stage.code,
+          name: stage.nameEn,
+          nameAr: stage.nameAr,
+          sortOrder: stage.sortOrder,
+          itemVersionIds: stage.itemVersionIds,
+        ),
+    ]);
   }
 
   Future<void> _saveDetails(
@@ -205,6 +217,36 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
         versionId,
         itemPayload,
       );
+      _hydratedVersionId = null;
+      if (mounted) {
+        _toast(strings(PlatformAdminKeys.activityActionTemplateItemsReplaced));
+      }
+    });
+  }
+
+  /// TPL4-01: persists the optional stage configuration of the selected
+  /// draft version. Stage ids round-trip so a rename keeps the stage (and its
+  /// generated code); new stages send no id and get one from the server.
+  Future<void> _saveStages(
+    UiStrings strings,
+    String templateId,
+    String versionId,
+  ) async {
+    final payload = <Map<String, dynamic>>[
+      for (var i = 0; i < _editor.stages.length; i++)
+        {
+          if (_editor.stages[i].id != null) 'id': _editor.stages[i].id,
+          'nameEn': _editor.stages[i].name,
+          if (_editor.stages[i].nameAr != null)
+            'nameAr': _editor.stages[i].nameAr,
+          'sortOrder': i,
+          'itemVersionIds': _editor.stages[i].itemVersionIds,
+        },
+    ];
+    await _runAction(strings, () async {
+      await ref
+          .read(platformConfigActionsProvider)
+          .replaceMasterTemplateStages(templateId, versionId, payload);
       _hydratedVersionId = null;
       if (mounted) {
         _toast(strings(PlatformAdminKeys.activityActionTemplateItemsReplaced));
@@ -1130,19 +1172,42 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             ),
     );
 
+    final stageSection = version.stagesEnabled || version.stages.isNotEmpty
+        ? TemplateStageSection(
+            controller: _editor,
+            editable: editable,
+            saving: _saving,
+            onSave: () => _saveStages(strings, template.id, version.id),
+          )
+        : null;
+
     if (!isDesktop) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [categoriesCard, const SizedBox(height: 16), itemsCard],
+        children: [
+          categoriesCard,
+          const SizedBox(height: 16),
+          itemsCard,
+          if (stageSection != null) ...[
+            const SizedBox(height: 16),
+            stageSection,
+          ],
+        ],
       );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(width: 340, child: categoriesCard),
-        const SizedBox(width: 16),
-        Expanded(child: itemsCard),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 340, child: categoriesCard),
+            const SizedBox(width: 16),
+            Expanded(child: itemsCard),
+          ],
+        ),
+        if (stageSection != null) ...[const SizedBox(height: 16), stageSection],
       ],
     );
   }

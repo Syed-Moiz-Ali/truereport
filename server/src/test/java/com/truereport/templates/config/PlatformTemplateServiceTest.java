@@ -9,6 +9,8 @@ import com.truereport.shared.error.ApiException;
 import com.truereport.shared.i18n.ContentAuthoring;
 import com.truereport.shared.i18n.TranslationReviewGate;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.templates.TemplateStageSettings;
+import com.truereport.templates.TemplateStageStore;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto;
@@ -50,6 +52,8 @@ class PlatformTemplateServiceTest {
                 audit,
                 translationGate,
                 translations,
+                mock(TemplateStageStore.class),
+                new TemplateStageSettings(true),
                 authoring,
                 reviewGate,
                 masterContent);
@@ -183,7 +187,7 @@ class PlatformTemplateServiceTest {
                 .thenReturn(publishedItem(ITEM_VERSION, null));
         when(repository.findVersion("t1", "v1")).thenReturn(Optional.of(
                 new PlatformTemplateDtos.TemplateVersionDto("v1", "t1", 1, "DRAFT", null, null,
-                        false, 1, 1, List.of())));
+                        false, 1, 1, List.of(), List.of(), true)));
 
         service().replaceItems(actor, "t1", "v1",
                 List.of(new TemplateItemRequest("cat-1", ITEM_VERSION.toString(), true, 0)));

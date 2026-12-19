@@ -53,19 +53,25 @@ public class WorkshopTemplateService {
     private final FieldAuditService auditService;
     private final TranslationReviewGate reviewGate;
     private final RequestLanguageContext languageContext;
+    private final TemplateStageStore stages;
+    private final TemplateStageSettings stageSettings;
 
     public WorkshopTemplateService(JdbcTemplate jdbc,
                                    MasterContentService masterContent,
                                    DynamicContentTranslations translations,
                                    FieldAuditService auditService,
                                    TranslationReviewGate reviewGate,
-                                   RequestLanguageContext languageContext) {
+                                   RequestLanguageContext languageContext,
+                                   TemplateStageStore stages,
+                                   TemplateStageSettings stageSettings) {
         this.jdbc = jdbc;
         this.masterContent = masterContent;
         this.translations = translations;
         this.auditService = auditService;
         this.reviewGate = reviewGate;
         this.languageContext = languageContext;
+        this.stages = stages;
+        this.stageSettings = stageSettings;
     }
 
     @Transactional(readOnly = true)
@@ -396,6 +402,27 @@ public class WorkshopTemplateService {
             }
         }
 
+        // TPL4-01: validate stages against the NEW item set before any
+        // mutation. Null stages keeps the stored configuration (old clients
+        // never wipe it); an explicit list replaces it.
+        List<TemplateStageValidator.PlannedStage> plannedStages = null;
+        Map<String, String> preservedStages = Map.of();
+        if (request.stages() != null) {
+            stageSettings.requireEnabledFor(request.stages());
+            Map<String, String> existingCodeById = new LinkedHashMap<>();
+            for (TemplateStageView stage : stages.stages(draft.id())) {
+                existingCodeById.put(stage.id(), stage.code());
+            }
+            Set<String> newItemVersionIds = new HashSet<>();
+            for (PreparedItem item : preparedItems) {
+                newItemVersionIds.add(item.published().versionId().toString());
+            }
+            plannedStages = TemplateStageValidator.plan(request.stages(),
+                    existingCodeById, newItemVersionIds);
+        } else {
+            preservedStages = stages.stageIdByItemVersion(draft.id());
+        }
+
         jdbc.update("DELETE FROM platform_template_items WHERE template_version_id = ?", draft.id());
         jdbc.update("DELETE FROM platform_template_categories WHERE template_version_id = ?", draft.id());
 
@@ -415,6 +442,11 @@ public class WorkshopTemplateService {
                     """, UuidV7.generate().toString(), draft.id(),
                     item.published().versionId().toString(),
                     item.published().categoryId().toString(), item.sortOrder());
+        }
+        if (plannedStages != null) {
+            stages.replaceStages(draft.id(), plannedStages);
+        } else {
+            stages.restoreItemStages(draft.id(), preservedStages);
         }
 
         audit(caller, owner, "TEMPLATE_DRAFT_SAVED", UUID.fromString(draft.id()),
@@ -456,6 +488,7 @@ public class WorkshopTemplateService {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_EMPTY",
                     "error.template.empty", "A template must contain at least one item");
         }
+        TemplateStageValidator.requireCompleteForPublish(stages.stages(draft.id()), itemVersionIds);
         reviewGate.assertTemplatePublish(itemVersionIds);
         for (String itemVersionId : itemVersionIds) {
             try {
@@ -762,7 +795,8 @@ public class WorkshopTemplateService {
                 version.status(),
                 version.publishedAt() == null ? "" : version.publishedAt(),
                 categories,
-                itemViews);
+                itemViews,
+                stages.stages(version.id()));
     }
 
     private void copyVersionStructure(String fromVersionId, String toVersionId) {
@@ -780,6 +814,7 @@ public class WorkshopTemplateService {
                 FROM platform_template_items
                 WHERE template_version_id = ?
                 """, toVersionId, fromVersionId);
+        stages.copyStages(fromVersionId, toVersionId);
     }
 
     private TemplateRow requireOwnedTemplate(Owner owner, String templateId) {

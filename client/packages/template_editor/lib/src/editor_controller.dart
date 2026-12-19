@@ -10,6 +10,7 @@ import 'editor_models.dart';
 class TemplateEditorController extends ChangeNotifier {
   final List<TemplateEditorCategory> _categories = <TemplateEditorCategory>[];
   final List<TemplateEditorItem> _items = <TemplateEditorItem>[];
+  final List<TemplateEditorStage> _stages = <TemplateEditorStage>[];
 
   bool _hydrated = false;
 
@@ -22,12 +23,17 @@ class TemplateEditorController extends ChangeNotifier {
   List<TemplateEditorItem> get items =>
       List<TemplateEditorItem>.unmodifiable(_items);
 
+  /// TPL4-01: optional ordered stages (empty = no stage configuration).
+  List<TemplateEditorStage> get stages =>
+      List<TemplateEditorStage>.unmodifiable(_stages);
+
   bool get isHydrated => _hydrated;
 
   /// Replaces the whole editor state.
   void hydrate({
     required Iterable<TemplateEditorCategory> categories,
     required Iterable<TemplateEditorItem> items,
+    Iterable<TemplateEditorStage> stages = const <TemplateEditorStage>[],
   }) {
     _categories
       ..clear()
@@ -35,7 +41,19 @@ class TemplateEditorController extends ChangeNotifier {
     _items
       ..clear()
       ..addAll(items);
+    _stages
+      ..clear()
+      ..addAll(stages);
     _hydrated = true;
+    notifyListeners();
+  }
+
+  /// TPL4-01: replaces the stage list (kept separate from category hydration,
+  /// which both apps call on their own schedule).
+  void setStages(Iterable<TemplateEditorStage> stages) {
+    _stages
+      ..clear()
+      ..addAll(stages);
     notifyListeners();
   }
 
@@ -118,13 +136,113 @@ class TemplateEditorController extends ChangeNotifier {
   void removeItem(String itemVersionId) {
     final before = _items.length;
     _items.removeWhere((e) => e.itemVersionId == itemVersionId);
+    _unassignItem(itemVersionId);
     if (_items.length != before) notifyListeners();
   }
 
   void removeItemsInCategory(String categoryId) {
+    final removed = <String>[
+      for (final item in _items)
+        if (item.categoryId == categoryId) item.itemVersionId,
+    ];
     final before = _items.length;
     _items.removeWhere((e) => e.categoryId == categoryId);
+    for (final itemVersionId in removed) {
+      _unassignItem(itemVersionId);
+    }
     if (_items.length != before) notifyListeners();
+  }
+
+  // ------------------------------------------------------------------ stages
+
+  /// Adds an empty stage at the end. Blank names are ignored.
+  bool addStage(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return false;
+    _stages.add(
+      TemplateEditorStage(code: '', name: trimmed, sortOrder: _stages.length),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  void renameStage(int index, String name) {
+    if (index < 0 || index >= _stages.length) return;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed == _stages[index].name) return;
+    _stages[index] = _stages[index].copyWith(name: trimmed);
+    notifyListeners();
+  }
+
+  /// Removes a stage; its item assignments disappear with it.
+  void removeStage(int index) {
+    if (index < 0 || index >= _stages.length) return;
+    _stages.removeAt(index);
+    _reindexStages();
+    notifyListeners();
+  }
+
+  /// Moves a stage by [delta] positions, clamped at the list edges.
+  void moveStage(int index, int delta) {
+    if (index < 0 || index >= _stages.length) return;
+    final target = index + delta;
+    if (target < 0 || target >= _stages.length) return;
+    final stage = _stages.removeAt(index);
+    _stages.insert(target, stage);
+    _reindexStages();
+    notifyListeners();
+  }
+
+  /// Assigns [itemVersionId] to the stage at [stageIndex], removing it from
+  /// any other stage first (an item belongs to at most one stage).
+  void assignItemToStage(int stageIndex, String itemVersionId) {
+    if (stageIndex < 0 || stageIndex >= _stages.length) return;
+    _unassignItem(itemVersionId);
+    final stage = _stages[stageIndex];
+    _stages[stageIndex] = stage.copyWith(
+      itemVersionIds: [...stage.itemVersionIds, itemVersionId],
+    );
+    notifyListeners();
+  }
+
+  void unassignItem(String itemVersionId) {
+    if (_unassignItem(itemVersionId)) notifyListeners();
+  }
+
+  bool _unassignItem(String itemVersionId) {
+    var changed = false;
+    for (var i = 0; i < _stages.length; i++) {
+      final stage = _stages[i];
+      if (stage.itemVersionIds.contains(itemVersionId)) {
+        _stages[i] = stage.copyWith(
+          itemVersionIds: stage.itemVersionIds
+              .where((id) => id != itemVersionId)
+              .toList(),
+        );
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  /// Index of the stage holding [itemVersionId], or null when unassigned.
+  int? stageIndexOfItem(String itemVersionId) {
+    for (var i = 0; i < _stages.length; i++) {
+      if (_stages[i].itemVersionIds.contains(itemVersionId)) return i;
+    }
+    return null;
+  }
+
+  /// Item versions selected in the editor that no stage holds yet.
+  List<TemplateEditorItem> get unassignedItems => [
+    for (final item in _items)
+      if (stageIndexOfItem(item.itemVersionId) == null) item,
+  ];
+
+  void _reindexStages() {
+    for (var i = 0; i < _stages.length; i++) {
+      _stages[i] = _stages[i].copyWith(sortOrder: i);
+    }
   }
 
   /// Swaps an item with the previous/next item of the same category.

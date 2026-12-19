@@ -269,4 +269,88 @@ void main() {
       expect(idsFor('missing'), isEmpty);
     });
   });
+
+  group('stages', () {
+    TemplateEditorStage stage(
+      String name, {
+      String? id,
+      List<String> items = const [],
+    }) => TemplateEditorStage(
+      id: id,
+      code: id ?? '',
+      name: name,
+      itemVersionIds: items,
+    );
+
+    test('add ignores blank names and keeps list order', () {
+      final controller = TemplateEditorController();
+      expect(controller.addStage('   '), isFalse);
+      expect(controller.addStage(' Pre-drive '), isTrue);
+      controller.addStage('Road');
+      expect(controller.stages.map((s) => s.name), ['Pre-drive', 'Road']);
+      expect(controller.stages.map((s) => s.sortOrder), [0, 1]);
+      expect(controller.stages.first.code, isEmpty);
+    });
+
+    test('rename keeps identity and ignores blanks', () {
+      final controller = TemplateEditorController()
+        ..setStages([stage('Pre-drive', id: 'stage-1')]);
+      controller.renameStage(0, 'Road');
+      controller.renameStage(0, '  ');
+      expect(controller.stages.single.name, 'Road');
+      expect(controller.stages.single.id, 'stage-1');
+    });
+
+    test('move clamps at edges and reindexes', () {
+      final controller = TemplateEditorController()
+        ..setStages([stage('A'), stage('B'), stage('C')]);
+      controller.moveStage(0, 1);
+      expect(controller.stages.map((s) => s.name), ['B', 'A', 'C']);
+      expect(controller.stages.map((s) => s.sortOrder), [0, 1, 2]);
+      controller.moveStage(0, -1); // clamped
+      expect(controller.stages.map((s) => s.name), ['B', 'A', 'C']);
+    });
+
+    test('remove drops the stage and its assignments', () {
+      final controller = TemplateEditorController()
+        ..setStages([
+          stage('A', items: ['iv-1']),
+          stage('B'),
+        ]);
+      controller.removeStage(0);
+      expect(controller.stages.map((s) => s.name), ['B']);
+      expect(controller.stageIndexOfItem('iv-1'), isNull);
+    });
+
+    test('an item belongs to at most one stage', () {
+      final controller = TemplateEditorController()
+        ..setItems([_item('iv-1', 'a')])
+        ..setStages([stage('A'), stage('B')]);
+      controller.assignItemToStage(0, 'iv-1');
+      controller.assignItemToStage(1, 'iv-1');
+      expect(controller.stages[0].itemVersionIds, isEmpty);
+      expect(controller.stages[1].itemVersionIds, ['iv-1']);
+      expect(controller.stageIndexOfItem('iv-1'), 1);
+      expect(controller.unassignedItems, isEmpty);
+    });
+
+    test('removing an item unassigns it from its stage', () {
+      final controller = TemplateEditorController()
+        ..setItems([_item('iv-1', 'a'), _item('iv-2', 'a')])
+        ..setStages([stage('A')]);
+      controller.assignItemToStage(0, 'iv-1');
+      controller.assignItemToStage(0, 'iv-2');
+      controller.removeItem('iv-1');
+      expect(controller.stages.single.itemVersionIds, ['iv-2']);
+      expect(controller.unassignedItems, isEmpty);
+    });
+
+    test('hydrate accepts stages and setStages replaces them', () {
+      final controller = TemplateEditorController()
+        ..hydrate(categories: [], items: [], stages: [stage('A')]);
+      expect(controller.stages.single.name, 'A');
+      controller.setStages([stage('B'), stage('C')]);
+      expect(controller.stages.map((s) => s.name), ['B', 'C']);
+    });
+  });
 }

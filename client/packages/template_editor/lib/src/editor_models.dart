@@ -127,3 +127,74 @@ class TemplateEditorCategoryGroup<T> {
   final String name;
   final List<T> items;
 }
+
+/// TPL4-01: one optional stage inside the template editor.
+///
+/// [id] is the server id once the stage exists (rename/reorder keep it and the
+/// generated [code]); it is null for a stage added in this session. [code] is
+/// server-generated, so a new stage starts with an empty code. [itemVersionIds]
+/// are the assigned master item versions - an item belongs to at most one
+/// stage, enforced by [TemplateEditorController].
+@immutable
+class TemplateEditorStage {
+  const TemplateEditorStage({
+    this.id,
+    required this.code,
+    required this.name,
+    this.nameAr,
+    this.sortOrder = 0,
+    this.itemVersionIds = const <String>[],
+  });
+
+  final String? id;
+  final String code;
+  final String name;
+
+  /// Arabic display name; edited by the platform builder in a later card
+  /// (the stage UI edits the English name only) but kept so a save never
+  /// drops it.
+  final String? nameAr;
+  final int sortOrder;
+  final List<String> itemVersionIds;
+
+  TemplateEditorStage copyWith({
+    String? name,
+    int? sortOrder,
+    List<String>? itemVersionIds,
+  }) => TemplateEditorStage(
+    id: id,
+    code: code,
+    name: name ?? this.name,
+    nameAr: nameAr,
+    sortOrder: sortOrder ?? this.sortOrder,
+    itemVersionIds: itemVersionIds ?? this.itemVersionIds,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TemplateEditorStage &&
+      other.id == id &&
+      other.code == code &&
+      other.name == name &&
+      other.nameAr == nameAr &&
+      other.sortOrder == sortOrder &&
+      _listEquals(other.itemVersionIds, itemVersionIds);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    code,
+    name,
+    nameAr,
+    sortOrder,
+    Object.hashAll(itemVersionIds),
+  );
+}
+
+bool _listEquals(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

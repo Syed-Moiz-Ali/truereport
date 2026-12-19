@@ -11,6 +11,11 @@ import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import com.truereport.shared.taxonomy.TemplateStatuses;
 import com.truereport.templates.TemplatePublishGovernance;
+import com.truereport.templates.TemplateStageRequest;
+import com.truereport.templates.TemplateStageSettings;
+import com.truereport.templates.TemplateStageStore;
+import com.truereport.templates.TemplateStageValidator;
+import com.truereport.templates.TemplateStageView;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
@@ -26,9 +31,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -38,6 +46,8 @@ public class PlatformTemplateService {
     private final FieldAuditService audit;
     private final TranslationGate translationGate;
     private final DynamicContentTranslations translations;
+    private final TemplateStageStore stages;
+    private final TemplateStageSettings stageSettings;
 
     private final com.truereport.shared.i18n.ContentAuthoring authoring;
     private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
@@ -48,6 +58,8 @@ public class PlatformTemplateService {
             FieldAuditService audit,
             TranslationGate translationGate,
             DynamicContentTranslations translations,
+            TemplateStageStore stages,
+            TemplateStageSettings stageSettings,
             com.truereport.shared.i18n.ContentAuthoring authoring,
             com.truereport.shared.i18n.TranslationReviewGate reviewGate,
             MasterContentService masterContent) {
@@ -56,6 +68,8 @@ public class PlatformTemplateService {
 
         this.translationGate = translationGate;
         this.translations = translations;
+        this.stages = stages;
+        this.stageSettings = stageSettings;
         this.authoring = authoring;
         this.reviewGate = reviewGate;
         this.masterContent = masterContent;
@@ -181,7 +195,10 @@ public class PlatformTemplateService {
         }
         int versionNo = latest.map(VersionRow::versionNo).orElse(0) + 1;
         String versionId = templates.insertVersion(templateId, versionNo, "DRAFT");
-        latest.ifPresent(version -> templates.copyItems(version.id(), versionId));
+        latest.ifPresent(version -> {
+            templates.copyItems(version.id(), versionId);
+            stages.copyStages(version.id(), versionId);
+        });
         audit.record(actor, "TEMPLATE_DRAFT_CREATED", "TEMPLATE_VERSION", versionId, null,
                 Map.of("templateId", templateId, "versionNo", versionNo), null, null);
         return detail(templateId);
@@ -220,6 +237,43 @@ public class PlatformTemplateService {
         templates.replaceItems(versionId, requests);
         audit.record(actor, "TEMPLATE_ITEMS_REPLACED", "TEMPLATE_VERSION", versionId, null,
                 Map.of("itemCount", requests.size()), null, null);
+        return templates.findVersion(templateId, versionId)
+                .orElseThrow(PlatformTemplateService::notFound);
+    }
+
+    /**
+     * TPL4-01: replaces the optional stage configuration of a draft version.
+     * Only draft versions are editable (a published version freezes its
+     * stages like everything else). Empty list clears stages - the version
+     * then behaves exactly as before the feature. The deployment flag gates
+     * NEW writes only (Q141); existing stages can always be read and cleared
+     * by replacement.
+     */
+    @Transactional
+    public TemplateVersionDto replaceStages(CurrentUser actor, String templateId, String versionId,
+                                            List<TemplateStageRequest> stageRequests) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        VersionRow version = requireVersion(templateId, versionId);
+        if (!"DRAFT".equals(version.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "VERSION_IMMUTABLE",
+                    "error.template.versionImmutable",
+                    "Only draft versions can be edited");
+        }
+        stageSettings.requireEnabledFor(stageRequests == null ? List.of() : stageRequests);
+        List<TemplateStageRequest> requests = stageRequests == null ? List.of() : stageRequests;
+        Map<String, String> existingCodeById = new LinkedHashMap<>();
+        for (TemplateStageView stage : stages.stages(versionId)) {
+            existingCodeById.put(stage.id(), stage.code());
+        }
+        Set<String> versionItemVersionIds = new HashSet<>();
+        for (TemplateItemDto item : templates.items(versionId)) {
+            versionItemVersionIds.add(item.itemVersionId());
+        }
+        List<TemplateStageValidator.PlannedStage> planned = TemplateStageValidator.plan(
+                requests, existingCodeById, versionItemVersionIds);
+        stages.replaceStages(versionId, planned);
+        audit.record(actor, "TEMPLATE_STAGES_REPLACED", "TEMPLATE_VERSION", versionId, null,
+                Map.of("stageCount", planned.size()), null, null);
         return templates.findVersion(templateId, versionId)
                 .orElseThrow(PlatformTemplateService::notFound);
     }
@@ -271,6 +325,8 @@ public class PlatformTemplateService {
                     "The proposer of a change cannot approve it");
         }
         requireEligibleStoredItems(actor, executableItems(versionId));
+        TemplateStageValidator.requireCompleteForPublish(stages.stages(versionId),
+                executableItems(versionId).stream().map(TemplateItemDto::itemVersionId).toList());
         requireTemplateAndItemTranslations(templateId, versionId);
         publishVersion(actor, templateId, versionId, "PENDING_APPROVAL");
         templates.approveChangeRequest(request.id(), actorId);
@@ -288,6 +344,8 @@ public class PlatformTemplateService {
             throw itemsRequired();
         }
         requireEligibleStoredItems(actor, executableItems);
+        TemplateStageValidator.requireCompleteForPublish(stages.stages(versionId),
+                executableItems.stream().map(TemplateItemDto::itemVersionId).toList());
         if (isBlank(template.name())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NAME_REQUIRED",
                     "error.template.nameRequired",

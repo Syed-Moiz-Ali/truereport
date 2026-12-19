@@ -39,6 +39,7 @@ import com.truereport.technician.TechnicianStore.MeasurementRow;
 import com.truereport.technician.TechnicianStore.OptionRow;
 import com.truereport.technician.TechnicianStore.ScoreBandRow;
 import com.truereport.technician.TechnicianStore.ScoringRuleRow;
+import com.truereport.technician.TechnicianStore.StageRow;
 import com.truereport.technician.TechnicianStore.TemplateRow;
 import com.truereport.technician.api.TechnicianDtos.AssessmentDto;
 import com.truereport.technician.api.TechnicianDtos.AssessmentRequest;
@@ -46,6 +47,7 @@ import com.truereport.technician.api.TechnicianDtos.BlockerDto;
 import com.truereport.technician.api.TechnicianDtos.CategoryDto;
 import com.truereport.technician.api.TechnicianDtos.ChecklistDto;
 import com.truereport.technician.api.TechnicianDtos.ChecklistItemDto;
+import com.truereport.technician.api.TechnicianDtos.ChecklistStageDto;
 import com.truereport.technician.api.TechnicianDtos.CompleteDto;
 import com.truereport.technician.api.TechnicianDtos.CompleteRequest;
 import com.truereport.technician.api.TechnicianDtos.ConflictDetailDto;
@@ -312,10 +314,13 @@ public class TechnicianInspectionService {
         List<CategoryDto> categories = localizeCategories(pinned.categories(), items, lang);
         ChecklistLocalization localization =
                 checklistLocalization(items, configs, lang);
+        Map<String, StageAssignment> stageByItemCode =
+                stageAssignments(pinned.stages(), lang);
         List<ChecklistItemDto> checklistItems = new ArrayList<>();
         for (ItemRow item : items) {
             checklistItems.add(checklistItem(item, assessments.get(item.itemCode()),
-                    configs.get(item.itemCode()), lang, localization));
+                    configs.get(item.itemCode()), lang, localization,
+                    stageByItemCode.get(item.itemCode())));
         }
         int completed = (int) assessments.values().stream()
                 .filter(value -> value.resultCode() != null)
@@ -337,7 +342,38 @@ public class TechnicianInspectionService {
                                         row.comment(),
                                         row.revision(),
                                         InstantTimes.formatUtc(row.createdAt())))
-                        .toList());
+                        .toList(),
+                checklistStages(pinned.stages()));
+    }
+
+    /** TPL4-01: stage fields for one item, resolved from the frozen pin. */
+    private record StageAssignment(String code, String name, int order) {
+    }
+
+    private static List<ChecklistStageDto> checklistStages(List<StageRow> stages) {
+        return stages.stream().map(stage -> new ChecklistStageDto(
+                stage.code(), stage.nameEn(), stage.nameAr(), stage.sortOrder(),
+                stage.itemCodes())).toList();
+    }
+
+    private static Map<String, StageAssignment> stageAssignments(List<StageRow> stages,
+                                                                 String lang) {
+        Map<String, StageAssignment> byItemCode = new LinkedHashMap<>();
+        for (StageRow stage : stages) {
+            String name = stageName(stage.nameEn(), stage.nameAr(), lang);
+            for (String itemCode : stage.itemCodes()) {
+                byItemCode.putIfAbsent(itemCode,
+                        new StageAssignment(stage.code(), name, stage.sortOrder()));
+            }
+        }
+        return byItemCode;
+    }
+
+    private static String stageName(String nameEn, String nameAr, String lang) {
+        if ("ar".equals(lang) && nameAr != null && !nameAr.isBlank()) {
+            return nameAr;
+        }
+        return nameEn == null ? "" : nameEn;
     }
 
     // ----------------------------------------------------------- assessments
@@ -1156,12 +1192,14 @@ public class TechnicianInspectionService {
     }
 
     private record PinnedChecklist(List<CategoryDto> categories, List<ItemRow> items,
-                                   Map<String, ItemConfig> configs, String snapshotHash) {
+                                   Map<String, ItemConfig> configs, String snapshotHash,
+                                   List<StageRow> stages) {
     }
 
     private record PinnedSnapshotPayload(int schemaVersion, String templateVersionId,
                                          List<CategoryDto> categories,
-                                         List<ItemConfig> itemConfigs) {
+                                         List<ItemConfig> itemConfigs,
+                                         List<StageRow> stages) {
     }
 
     private JobRow requireJob(CurrentUser caller, String jobId) {
@@ -1192,18 +1230,20 @@ public class TechnicianInspectionService {
             List<ItemRow> liveItems = store.items(job.templateVersionId());
             Map<String, ItemConfig> configs = buildConfigs(liveItems);
             return new PinnedChecklist(categories(liveItems), liveItems, configs,
-                    stored.get().snapshotHash());
+                    stored.get().snapshotHash(), store.stages(job.templateVersionId()));
         }
         List<ItemRow> liveItems = store.items(job.templateVersionId());
         Map<String, ItemConfig> configs = buildConfigs(liveItems);
         List<CategoryDto> categories = categories(liveItems);
+        List<StageRow> stages = store.stages(job.templateVersionId());
         String snapshotJson = json(new PinnedSnapshotPayload(
-                2, job.templateVersionId(), categories, new ArrayList<>(configs.values())));
+                2, job.templateVersionId(), categories, new ArrayList<>(configs.values()),
+                stages));
         String hash = sha256(snapshotJson);
         if (persistIfMissing) {
             store.insertChecklist(job.id(), job.templateVersionId(), snapshotJson, hash);
         }
-        return new PinnedChecklist(categories, liveItems, configs, hash);
+        return new PinnedChecklist(categories, liveItems, configs, hash, stages);
     }
 
     private PinnedChecklist parsePinnedChecklist(ChecklistRow row) {
@@ -1224,7 +1264,11 @@ public class TechnicianInspectionService {
             }
             List<CategoryDto> categories = payload.categories() == null
                     ? categories(items) : payload.categories();
-            return new PinnedChecklist(categories, items, configs, row.snapshotHash());
+            // TPL4-01: stages are frozen in the pin exactly like categories and
+            // item configs; a pre-stage snapshot simply has none.
+            List<StageRow> stages = payload.stages() == null
+                    ? List.of() : payload.stages();
+            return new PinnedChecklist(categories, items, configs, row.snapshotHash(), stages);
         } catch (JsonProcessingException ignored) {
             return null;
         }
@@ -1415,7 +1459,8 @@ public class TechnicianInspectionService {
 
     private ChecklistItemDto checklistItem(ItemRow item, AssessmentRow assessment,
                                            ItemConfig config, String language,
-                                           ChecklistLocalization localization) {
+                                           ChecklistLocalization localization,
+                                           StageAssignment stage) {
         List<String> resultOptions = resultOptions(item.resultOptionsJson());
         List<ScoreBandDto> scoreBands = config.scoreBands().stream()
                 .map(band -> new ScoreBandDto(band.resultCode(), band.minScore(),
@@ -1444,7 +1489,10 @@ public class TechnicianInspectionService {
                         : assessmentDtoForItem(item, assessment, config, language, localization),
                 localization.label(item.itemVersionId(), item.labelEn()),
                 localization.instruction(item.itemVersionId(), item.instructionEn()),
-                localization.standardSpec(item.itemVersionId(), item.standardSpecEn()));
+                localization.standardSpec(item.itemVersionId(), item.standardSpecEn()),
+                stage == null ? null : stage.code(),
+                stage == null ? null : stage.name(),
+                stage == null ? 0 : stage.order());
     }
 
     private IssueFieldDto issueFieldDto(IssueFieldDef definition,

@@ -644,6 +644,21 @@ class PlatformConfigActions {
     return result;
   }
 
+  /// TPL4-01: replaces the optional stage configuration of a draft version.
+  Future<PlatformTemplateVersion> replaceMasterTemplateStages(
+    String templateId,
+    String versionId,
+    List<Map<String, dynamic>> stages,
+  ) async {
+    final result = await _api.replaceMasterTemplateStages(
+      templateId,
+      versionId,
+      stages,
+    );
+    _invalidateAll();
+    return result;
+  }
+
   /// JC-03: technician self-service opt-in for one template version.
   Future<PlatformTemplateVersion> updateMasterTemplateSelfService(
     String templateId,

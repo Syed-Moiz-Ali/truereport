@@ -2,6 +2,8 @@ package com.truereport.templates.config;
 
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.shared.error.ApiException;
+import com.truereport.templates.TemplateStageSettings;
+import com.truereport.templates.TemplateStageStore;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,7 +115,11 @@ class TemplateRepositoryTest {
         translations = Mockito.mock(DynamicContentTranslations.class);
         Mockito.when(translations.view(anyString(), anyString(), any(Map.class)))
                 .thenAnswer(invocation -> invocation.getArgument(2));
-        repository = new TemplateRepository(jdbc, translations);
+        TemplateStageStore stageStore = Mockito.mock(TemplateStageStore.class);
+        Mockito.when(stageStore.stages(anyString())).thenReturn(List.of());
+        Mockito.when(stageStore.stageIdByItemVersion(anyString())).thenReturn(Map.of());
+        repository = new TemplateRepository(jdbc, translations, stageStore,
+                new TemplateStageSettings(false));
 
         Mockito.when(jdbc.query(anyString(), any(RowMapper.class), any(Object[].class))).thenAnswer(invocation -> {
             String sql = invocation.getArgument(0);

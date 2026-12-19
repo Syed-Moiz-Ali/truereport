@@ -6,6 +6,8 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.jdbc.JdbcTime;
 import com.truereport.shared.taxonomy.JobStatuses;
 import com.truereport.shared.uuid.UuidV7;
+import com.truereport.templates.TemplateStageSettings;
+import com.truereport.templates.TemplateStageStore;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequest;
@@ -36,10 +38,15 @@ public class TemplateRepository {
 
     private final JdbcTemplate jdbc;
     private final DynamicContentTranslations translations;
+    private final TemplateStageStore stages;
+    private final TemplateStageSettings stageSettings;
 
-    public TemplateRepository(JdbcTemplate jdbc, DynamicContentTranslations translations) {
+    public TemplateRepository(JdbcTemplate jdbc, DynamicContentTranslations translations,
+                              TemplateStageStore stages, TemplateStageSettings stageSettings) {
         this.jdbc = jdbc;
         this.translations = translations;
+        this.stages = stages;
+        this.stageSettings = stageSettings;
     }
 
     // --------------------------------------------------------------- templates
@@ -287,7 +294,8 @@ public class TemplateRepository {
         int itemCount = categories.stream().mapToInt(TemplateCategoryDto::includedCount).sum();
         return Optional.of(new TemplateVersionDto(row.id(), row.templateId(), row.versionNo(),
                 row.status(), row.publishedAt(), row.publishedBy(), row.selfServiceEnabled(),
-                categories.size(), itemCount, categories));
+                categories.size(), itemCount, categories, stages.stages(row.id()),
+                stageSettings.enabled()));
     }
 
     public Optional<VersionRow> findVersionRow(String versionId) {
@@ -523,6 +531,10 @@ public class TemplateRepository {
             itemCategories.put(itemVersionId, categoryId);
         }
 
+        // TPL4-01: item rows are replaced wholesale, so stage assignments are
+        // captured by pinned item version and restored for survivors - a
+        // structure save must not silently drop the stage configuration.
+        Map<String, String> stageByItemVersion = stages.stageIdByItemVersion(templateVersionId);
         jdbc.update("DELETE FROM platform_template_items WHERE template_version_id = ?",
                 templateVersionId);
         int index = 0;
@@ -538,6 +550,7 @@ public class TemplateRepository {
                     itemCategories.get(itemVersionId), sortOrder, included);
             index++;
         }
+        stages.restoreItemStages(templateVersionId, stageByItemVersion);
     }
 
     public void copyItems(String fromVersionId, String toVersionId) {

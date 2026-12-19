@@ -10,6 +10,8 @@ import com.truereport.shared.i18n.ContentAuthoring;
 import com.truereport.shared.i18n.TranslationReviewGate;
 import com.truereport.shared.i18n.TranslationReviewRequiredException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.templates.TemplateStageSettings;
+import com.truereport.templates.TemplateStageStore;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryDto;
@@ -70,7 +72,8 @@ class PlatformTemplateServiceBranchesTest {
     }
 
     private static TemplateVersionDto versionDto(String status) {
-        return new TemplateVersionDto("v1", "t1", 2, status, null, null, false, 1, 1, List.of());
+        return new TemplateVersionDto("v1", "t1", 2, status, null, null, false, 1, 1,
+                List.of(), List.of(), false);
     }
 
     private static ChangeRequestDto publishRequest(String proposedBy) {
@@ -101,7 +104,9 @@ class PlatformTemplateServiceBranchesTest {
                         UUID.randomUUID(), "Brakes", "Brakes AR", "Brake pads", "",
                         "Brake pads", "", false, null, null));
         service = new PlatformTemplateService(templates, audit, translationGate,
-                translations, authoring, reviewGate, masterContent);
+                translations, Mockito.mock(TemplateStageStore.class),
+                new TemplateStageSettings(true),
+                authoring, reviewGate, masterContent);
     }
 
     @Test

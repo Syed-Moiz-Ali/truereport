@@ -239,6 +239,12 @@ truereport:
     # JC-01: technician job-create limit per user per rolling hour (M1 §G.9).
     # Exceeding it returns 429 JOB_CREATE_RATE_LIMITED. Admin creates are not limited.
     create-rate-per-user-per-hour: ${JOB_CREATE_RATE_PER_USER_PER_HOUR:20}
+  templates:
+    stages:
+      # TPL4-01 / Q141: optional stage configuration is post-pilot by
+      # default. OFF hides the builder section and rejects new stage writes;
+      # versions that already have stages keep serving/publishing them.
+      enabled: ${TEMPLATE_STAGES_ENABLED:false}
   leases:
     # M6-05 (B-G6): per-worker DB leases (worker_leases, V185) so two API
     # instances never run the same @Scheduled worker tick at once. The TTL
