@@ -111,7 +111,7 @@ table and the code cannot drift.
 | `truereport.whatsapp.failed` | `truereport_whatsapp_failed_total` | counter | `reason` |
 | `truereport.webhook.deliveries` | `truereport_webhook_deliveries_total` | counter | `status` (PENDING, SENT, FAILED, DEAD) |
 | `truereport.report.generation` | `truereport_report_generation_total` | counter | `status` (ready, failed) |
-| `truereport.report.generation.documents` | `truereport_report_generation_documents_total` | counter | `documents` (active document type count per generation) - R0-01 |
+| `truereport.report.generation.documents` | `truereport_report_generation_documents_total` | counter | `documents` (documents generated per generation; `1` since R1-01 single primary) - R0-01 |
 | `truereport.push.sent` | `truereport_push_sent_total` | counter | `platform` |
 | `truereport.push.failed` | `truereport_push_failed_total` | counter | `reason` |
 | `truereport.push.skipped` | `truereport_push_skipped_total` | counter | `reason` |

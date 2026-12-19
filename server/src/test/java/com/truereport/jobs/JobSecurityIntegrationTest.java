@@ -1241,6 +1241,8 @@ class JobSecurityIntegrationTest {
         var docs = admin.documents(workshopAdmin, jobId);
         assertFalse(docs.isEmpty());
         assertTrue(docs.stream().allMatch(doc -> "READY".equals(doc.status())));
+        assertEquals(1, docs.size(),
+                "R1-01: one primary document per published version, not one per type");
         byte[] pdf = admin.documentContent(workshopAdmin, jobId, docs.getFirst().id()).bytes();
         assertTrue(
                 new String(pdf, java.nio.charset.StandardCharsets.ISO_8859_1).startsWith("%PDF-"));
@@ -1383,12 +1385,13 @@ class JobSecurityIntegrationTest {
     }
 
     /**
-     * R0-01: document types define no distinct content, so N type rows render
-     * the same snapshot N times. Two extra ACTIVE types are seeded - the code
-     * column is UNIQUE, so a true duplicate row is impossible; a "duplicate
-     * type" is a second type with no content of its own - and every generated
-     * document must hash identically while exactly one report version (one
-     * snapshot hash) exists.
+     * R0-01 + R1-01: document types define no distinct content, so N type rows
+     * used to render the same snapshot N times. Two extra ACTIVE types are
+     * seeded - the code column is UNIQUE, so a true duplicate row is impossible;
+     * a "duplicate type" is a second type with no content of its own - and one
+     * generation must produce exactly ONE primary row whose type code is the
+     * first active type (the PRIMARY type/code kept for storage compat), while
+     * exactly one report version (one snapshot hash) exists.
      */
     @Test
     void duplicateDocumentTypesRenderIdenticalContentFromOneSnapshot() throws Exception {
@@ -1411,48 +1414,53 @@ class JobSecurityIntegrationTest {
         row = jobs.findJob(workshopAdmin.workshopId().toString(), jobId).orElseThrow();
         var version = jobs.latestReportVersion(jobId).orElseThrow();
         int activeTypes = jobs.activeDocumentTypes().size();
+        String primaryCode = jobs.activeDocumentTypes().getFirst().code();
         assertTrue(activeTypes >= 2, "the seeded duplicate types plus the platform set");
         publicEvidence.prepare(jobId);
 
         double readyBefore =
                 meters.counter("truereport.report.generation", "status", "ready").count();
-        double snapshotsBefore =
+        double generatedBefore =
                 meters.counter(
                                 "truereport.report.generation.documents",
                                 "documents",
-                                Integer.toString(activeTypes))
+                                "1")
                         .count();
         documents.generateForVersion(row, version.id());
 
         assertEquals(
-                readyBefore + activeTypes,
+                readyBefore + 1,
                 meters.counter("truereport.report.generation", "status", "ready").count(),
                 0.0,
-                "the ready counter advances once per document type");
+                "ONE generation happens, not one per document type");
         assertEquals(
-                snapshotsBefore + 1,
+                generatedBefore + 1,
                 meters.counter(
                                 "truereport.report.generation.documents",
                                 "documents",
-                                Integer.toString(activeTypes))
+                                "1")
                         .count(),
                 0.0,
-                "the snapshot counter records the type count once per generation");
+                "the snapshot counter records the single generated document");
 
         var generated = jobs.documents(version.id());
-        assertEquals(activeTypes, generated.size(), "one document row per active type");
-        java.util.Set<String> contentHashes = new java.util.HashSet<>();
-        for (var document : generated) {
-            assertEquals("READY", document.status(), String.valueOf(document.error()));
-            contentHashes.add(
-                    java.util.HexFormat.of()
-                            .formatHex(
-                                    java.security.MessageDigest.getInstance("SHA-256")
-                                            .digest(storage.get(document.storageKey()))));
-        }
-        assertEquals(
-                1,
-                contentHashes.size(),
+        assertEquals(1, generated.size(), "exactly one primary document per snapshot");
+        var primary = generated.getFirst();
+        assertEquals(primaryCode, primary.documentTypeCode(),
+                "the PRIMARY type/code is preserved on the row");
+        assertEquals("READY", primary.status(), String.valueOf(primary.error()));
+        assertTrue(
+                generated.stream().noneMatch(doc -> doc.documentTypeCode().startsWith("R0DUP")),
+                "the extra active types are never rendered");
+        String contentHash = contentHash(primary.storageKey());
+
+        // Regenerating the same version+language keeps the same row and bytes:
+        // the extra types cannot change the content hash.
+        documents.generateForVersion(row, version.id());
+        var regenerated = jobs.documents(version.id());
+        assertEquals(1, regenerated.size(), "regeneration never inserts a duplicate row");
+        assertEquals(primary.id(), regenerated.getFirst().id(), "the same primary row");
+        assertEquals(contentHash, contentHash(regenerated.getFirst().storageKey()),
                 "duplicate document types must render identical content for one snapshot");
 
         assertEquals(
@@ -1469,6 +1477,12 @@ class JobSecurityIntegrationTest {
                         String.class,
                         version.id()),
                 "the pinned snapshot hash is unchanged");
+    }
+
+    private String contentHash(String storageKey) throws Exception {
+        byte[] stored = storage.get(storageKey);
+        return java.util.HexFormat.of()
+                .formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(stored));
     }
 
     void seedDocumentType(String code, int sortOrder) {

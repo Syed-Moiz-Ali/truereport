@@ -72,9 +72,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * languages (en/ar/es/fr); Arabic is asserted RTL with the pinned Arabic stage
  * name. The harness captures print HTML (no Chromium, no PDF golden files).
  *
- * <p>R1-01 (Reports initiative: single primary generation) is not DONE in this
- * repo, so the fixture asserts against the current multi-type generation
- * stack; the single-primary-generation rows remain blocked on R1-01.
+ * <p>R1-01 (Reports initiative: single primary generation) is implemented here:
+ * N active document types still produce exactly ONE primary document row per
+ * report version snapshot, and that row keeps the PRIMARY type/code.
  *
  * <p>Every row is rolled back with the test transaction; storage files written
  * by the signature/evidence paths are deleted afterwards.
@@ -110,6 +110,10 @@ class StagedReportIntegrationTest {
     private TechnicianStore technicianStore;
     @Autowired
     private PlatformJobStore jobStore;
+    @Autowired
+    private com.truereport.jobs.PlatformJobDocumentService documents;
+    @Autowired
+    private io.micrometer.core.instrument.MeterRegistry meters;
     @Autowired
     private TranslationGate translationGate;
     @Autowired
@@ -414,6 +418,29 @@ class StagedReportIntegrationTest {
         assertEquals(version.snapshotJson(),
                 jobStore.latestReportVersion(jobId).orElseThrow().snapshotJson(),
                 "the stored report snapshot is unchanged by a live template edit");
+
+        // R1-01: one primary document per snapshot - the per-type loop is gone,
+        // and the row keeps the PRIMARY type/code for storage compatibility.
+        row = jobStore.findJob(branch.workshopId(), jobId).orElseThrow();
+        int activeTypes = jobStore.activeDocumentTypes().size();
+        String primaryCode = jobStore.activeDocumentTypes().getFirst().code();
+        assertTrue(activeTypes >= 2, "the platform document type set is multi-type");
+        double readyBefore =
+                meters.counter("truereport.report.generation", "status", "ready").count();
+        documents.generateForVersion(row, version.id());
+        var generated = jobStore.documents(version.id());
+        assertEquals(1, generated.size(),
+                "exactly one primary document per report version snapshot");
+        assertEquals(primaryCode, generated.getFirst().documentTypeCode(),
+                "the PRIMARY type/code is preserved on the row");
+        assertEquals("READY", generated.getFirst().status(),
+                String.valueOf(generated.getFirst().error()));
+        storageKeys.add(generated.getFirst().storageKey());
+        assertEquals(readyBefore + 1,
+                meters.counter("truereport.report.generation", "status", "ready").count(),
+                0.0, "one generation per snapshot, no per-type loop");
+        assertEquals(1, workshopJobs.documents(workshopAdmin(branch), jobId).size(),
+                "the documents list keeps its shape with the one primary row");
 
         for (String language : List.of("en", "ar", "es", "fr")) {
             Map<String, Object> page = printPage(version, language);

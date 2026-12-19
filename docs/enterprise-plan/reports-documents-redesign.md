@@ -116,4 +116,8 @@ Legacy `ReportGenerationService` JPA path retires with M2-03 hybrid split (alrea
 
 - Q130 Job-level attachments: defer until a requirement can't be per-item (default).
 - Q135 DOCUMENT default visibility: hidden from customers until shared (default above) — founder confirm. (Renumbered from Q131 on 2026-12-16 to resolve collision with signature-policy Q131.)
-- Q136 Primary document type code naming for storage compat (keep first active type's code vs new `PRIMARY`): architect decides in R1-01 (default: keep existing first type code to avoid key churn). (Renumbered from Q132.)
+- Q136 Primary document type code naming for storage compat: **DECIDED in R1-01
+  (2026-12-19): keep the first active type's code** - existing
+  `platform_report_documents` rows and their storage keys stay valid and no new
+  `PRIMARY` code is introduced (creates are frozen, R0-01); reordering or
+  retiring types only affects future generations. (Renumbered from Q132.)

@@ -21,9 +21,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Generates the report documents after publish in the job's preferred language.
+ * Generates the report document after publish in the job's preferred language.
  * Generation uses the same immutable report snapshot and Chromium print renderer
- * as public downloads. Publication requires all configured documents to be ready.
+ * as public downloads. Publication requires the primary document to be ready.
+ *
+ * <p>R1-01: exactly ONE primary document is generated per report version
+ * snapshot - the per-document-type loop is gone. The document type system and
+ * its rows are kept for storage/display compatibility (creates are frozen,
+ * R0-01) and rows generated before R1-01 stay readable.
  */
 @Service
 public class PlatformJobDocumentService {
@@ -55,41 +60,47 @@ public class PlatformJobDocumentService {
 
     @Transactional
     public void generateForVersion(JobRow job, String reportVersionId) {
-        String language = jobLanguage(job);
-        List<DocumentRow> existing = store.documents(reportVersionId);
-        List<DocumentTypeRow> types = store.activeDocumentTypes();
-        for (DocumentTypeRow type : types) {
-            // One document per type in the job language. Re-publishing finds the
-            // existing row and regenerates it instead of inserting a duplicate.
-            DocumentRow row = existing.stream()
-                    .filter(document -> document.documentTypeCode().equals(type.code())
-                            && language.equals(document.language()))
-                    .findFirst()
-                    .orElse(null);
-            if (row == null) {
-                String id = store.insertDocument(reportVersionId, type.code(), language);
-                row = store.document(id).orElse(null);
-            }
-            boolean ready = row != null && generateOne(job, row, type, language);
-            meters.counter("truereport.report.generation",
-                    "status", ready ? "ready" : "failed").increment();
+        DocumentTypeRow primary = primaryDocumentType();
+        if (primary == null) {
+            // Nothing to name the row after; assertReady reports the failure.
+            return;
         }
-        // One snapshot is rendered once per document type; this records how many
-        // duplicate renders the frozen type set produced for that snapshot.
+        String language = jobLanguage(job);
+        // One primary document per version+language. Re-publishing finds the
+        // existing row and regenerates it instead of inserting a duplicate.
+        DocumentRow row = store.documents(reportVersionId).stream()
+                .filter(document -> document.documentTypeCode().equals(primary.code())
+                        && language.equals(document.language()))
+                .findFirst()
+                .orElse(null);
+        if (row == null) {
+            String id = store.insertDocument(reportVersionId, primary.code(), language);
+            row = store.document(id).orElse(null);
+        }
+        boolean ready = row != null && generateOne(job, row, primary, language);
+        meters.counter("truereport.report.generation",
+                "status", ready ? "ready" : "failed").increment();
+        // One snapshot is rendered once (R1-01); the tag stays for dashboards.
         meters.counter("truereport.report.generation.documents",
-                "documents", Integer.toString(types.size())).increment();
+                "documents", "1").increment();
+    }
+
+    /**
+     * The primary document type (R1-01, Q136): the first active type by sort
+     * order. Its code is kept on the row instead of a new {@code PRIMARY} code,
+     * so existing document rows and their storage keys stay valid; the type
+     * table is retained for storage and display compatibility.
+     */
+    private DocumentTypeRow primaryDocumentType() {
+        return store.activeDocumentTypes().stream().findFirst().orElse(null);
     }
 
     public void assertReady(String reportVersionId) {
-        var types = store.activeDocumentTypes();
-        var generated = store.documents(reportVersionId);
-        if (types.isEmpty()
-                || types.stream()
-                        .anyMatch(type ->
-                                generated.stream()
-                                        .noneMatch(row ->
-                                                row.documentTypeCode().equals(type.code())
-                                                        && "READY".equals(row.status())))) {
+        DocumentTypeRow primary = primaryDocumentType();
+        boolean ready = primary != null && store.documents(reportVersionId).stream()
+                .anyMatch(row -> row.documentTypeCode().equals(primary.code())
+                        && "READY".equals(row.status()));
+        if (!ready) {
             throw ApiException.conflict(
                     "DOCUMENT_GENERATION_FAILED",
                     "The report documents could not be generated; publication was rolled back. Retry after correcting the document error.");

@@ -596,6 +596,57 @@ void main() {
     expect(copiedUrl, 'https://truereport.app/docs/summary.pdf');
   });
 
+  testWidgets('a single primary document renders one row', (tester) async {
+    // R1-01: the server now returns one primary document per version; the list
+    // must render it like any other row (no divider, no empty state).
+    const docs = <JobDocument>[
+      JobDocument(
+        id: 'doc-primary',
+        documentTypeCode: 'ELECTRICAL_DIAGNOSTICS',
+        nameEn: 'Electrical Diagnostics Report',
+        nameAr: 'تقرير التشخيص الكهربائي',
+        language: 'en',
+        status: 'READY',
+        bytes: 120400,
+        generatedAt: '2026-12-08T10:01:00Z',
+        error: null,
+        downloadUrl: 'https://truereport.app/docs/primary.pdf',
+      ),
+    ];
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _publishOverrides(
+        job: fixturePendingJobs.items.first.copyWith(status: 'PUBLISHED'),
+        checklist: _checklist(ready: true),
+        link: _activeLink,
+        docs: docs,
+      ),
+      messages: _messages,
+      child: const Scaffold(body: JobPublishPage(jobId: 'job-1')),
+    );
+
+    expect(find.text('Electrical Diagnostics Report'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('publish-documents-surface')),
+        matching: find.byType(WsRowTile),
+      ),
+      findsOneWidget,
+      reason: 'one document row, no duplicate type rows',
+    );
+    expect(
+      find.byKey(const Key('jobs-document-status-doc-primary')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('jobs-copy-document-doc-primary')),
+      findsOneWidget,
+    );
+    expect(find.text('No documents yet'), findsNothing);
+  });
+
   testWidgets('route tests: record -> publish -> back, cold load, refresh', (
     tester,
   ) async {
