@@ -109,6 +109,14 @@ void main() {
       expect(report.errors.single.actualDecimals, 2);
     });
 
+    test('a bound exactly at the field decimalPlaces is allowed', () {
+      final report = analyze(
+        [band(field: 'PAD', min: 2.5, max: 4.5)],
+        fields: [numberField(code: 'PAD', decimals: 1)],
+      );
+      expect(report.hasIssues, isFalse);
+    });
+
     test('the DB scale caps the allowed decimals', () {
       final report = analyze(
         [band(field: 'PAD', min: 2.5555, max: 4.5)],

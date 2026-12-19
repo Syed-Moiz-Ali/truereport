@@ -140,6 +140,20 @@ void main() {
     await expectShot(tester, 'goldens/item_new_preset_visual_390_rtl.png');
   });
 
+  testWidgets('item_new_preset_functional_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides,
+      messages: itemCreateTestMessages,
+      child: const ItemCreatePage(),
+    );
+    await tester.tap(find.byKey(const Key('item-new-preset-functional')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_new_preset_functional_1440.png');
+  });
+
   testWidgets('item_new_advanced_open', (tester) async {
     await pumpShot(
       tester,

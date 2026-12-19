@@ -368,7 +368,23 @@ class EvidenceRuleMinimumsTest {
             assertTrue(body.contains("More video evidence is required"), body);
         }
 
-        // Adding the video satisfies the published rule.
+        // minPhotos=3 with 2 photos -> 422 with a photos-field issue: the photo
+        // gate blocks the save exactly like the video gate above (still the
+        // same unsaved revision, so no sync conflict).
+        rewriteRule("ENG-OIL-01", "DEFECT_FOUND", 3, 0, true);
+        try {
+            putAssessment(techTok, eng, "DEFECT_FOUND", 2.0);
+            fail("missing required photos must be rejected");
+        } catch (HttpClientErrorException e) {
+            assertEquals(422, e.getStatusCode().value());
+            String body = e.getResponseBodyAsString();
+            assertTrue(body.contains("\"photos\""), body);
+            assertTrue(body.contains("More photo evidence is required"), body);
+        }
+
+        // Adding the missing photo and video satisfies the published rule.
+        addEvidence(techTok, "ENG-OIL-01", jpeg(24), "image/jpeg", "PHOTO", 640, 480, null);
+        rewriteRule("ENG-OIL-01", "DEFECT_FOUND", 2, 1, false);
         addEvidence(techTok, "ENG-OIL-01", mp4(23), "video/mp4", "VIDEO", 320, 240, 6000);
         JsonNode savedEng = putAssessment(techTok, eng, "DEFECT_FOUND", 2.0);
         assertEquals("DEFECT_FOUND", savedEng.get("resultCode").asText());

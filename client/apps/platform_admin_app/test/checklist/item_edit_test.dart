@@ -1926,6 +1926,48 @@ void main() {
     expect(find.byKey(const Key('item-edit-conflict-banner')), findsNothing);
   });
 
+  testWidgets('a failed save keeps the edits and the retry saves them', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(
+      config: w4fBandsConfig,
+      assembledError: const ApiFailure(
+        statusCode: 500,
+        code: 'INTERNAL_ERROR',
+        messageKey: 'error.unexpected',
+      ),
+    );
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+
+    await tester.tap(find.byKey(const Key('item-unit-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('mm').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+    expect(api.assembledCalls.length, 1);
+
+    // The interruption keeps the form as it was: the chosen unit is still
+    // selected and nothing was silently reset, so a retry can save it.
+    expect(find.text('mm'), findsWidgets);
+
+    api.assembledError = null;
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+    expect(api.assembledCalls.length, 2);
+    expect(
+      (api.assembledCalls.last['metadata']
+          as Map<String, dynamic>)['measurementUnit'],
+      'mm',
+    );
+  });
+
   testWidgets('server field issues map back to their owning steps', (
     tester,
   ) async {
