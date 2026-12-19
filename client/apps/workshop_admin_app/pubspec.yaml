@@ -36,6 +36,8 @@ dependencies:
     path: ../../packages/l10n
   reference_data:
     path: ../../packages/reference_data
+  template_editor:
+    path: ../../packages/template_editor
   shared_preferences: 2.5.6
 
 dev_dependencies:

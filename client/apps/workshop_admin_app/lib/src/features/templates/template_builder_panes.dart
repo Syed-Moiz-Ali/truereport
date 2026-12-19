@@ -1,66 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:template_editor/template_editor.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
 import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
-
-/// Mutable category entry ordered inside the template builder.
-class BuilderCategoryEntry {
-  const BuilderCategoryEntry({
-    required this.categoryId,
-    required this.code,
-    required this.name,
-  });
-
-  final String categoryId;
-  final String code;
-  final String name;
-}
-
-/// Ordered checklist item held in the template builder state.
-class BuilderSelectedItem {
-  const BuilderSelectedItem({
-    required this.masterItemVersionId,
-    required this.categoryId,
-    required this.categoryLabel,
-    required this.label,
-    required this.versionNo,
-    required this.stableCode,
-  });
-
-  final String masterItemVersionId;
-  final String categoryId;
-  final String categoryLabel;
-  final String label;
-  final int versionNo;
-  final String stableCode;
-
-  factory BuilderSelectedItem.fromView(TemplateItemView item) =>
-      BuilderSelectedItem(
-        masterItemVersionId: item.masterItemVersionId,
-        categoryId: item.categoryId,
-        categoryLabel: item.categoryLabel,
-        label: item.label,
-        versionNo: item.versionNo,
-        stableCode: item.stableCode,
-      );
-
-  factory BuilderSelectedItem.fromPublished(PublishedItem item) {
-    final en = item.version.translation('en');
-    final resolvedLabel = en.label.isNotEmpty ? en.label : item.labelEn;
-    return BuilderSelectedItem(
-      masterItemVersionId: item.versionId,
-      categoryId: item.categoryId,
-      categoryLabel: item.categoryLabelEn,
-      label: resolvedLabel,
-      versionNo: item.version.versionNo,
-      stableCode: item.stableCode,
-    );
-  }
-}
 
 /// Formats an item's evidence requirement without exposing raw backend enums.
 String formatBuilderEvidence(
@@ -72,9 +18,8 @@ String formatBuilderEvidence(
     case 'REQUIRED':
     case 'PHOTO':
       return minPhotos > 0
-          ? t(
-              WorkshopAdminKeys.templatesRequirementMinPhotos,
-            ).replaceAll('{count}', wsLtr('$minPhotos'))
+          ? t(WorkshopAdminKeys.templatesRequirementMinPhotos)
+                .replaceAll('{count}', wsLtr('$minPhotos'))
           : t(WorkshopAdminKeys.templatesRequirementRequired);
     case 'OPTIONAL':
       return t(WorkshopAdminKeys.templatesRequirementOptional);
@@ -102,7 +47,7 @@ class BuilderCategoriesPane extends StatelessWidget {
     super.key,
   });
 
-  final List<BuilderCategoryEntry> categories;
+  final List<TemplateEditorCategory> categories;
   final String focusedCategoryId;
   final Map<String, int> selectedCounts;
   final Map<String, int> totalCounts;
@@ -164,8 +109,9 @@ class BuilderCategoriesPane extends StatelessWidget {
               editable: editable,
               onTap: () => onSelectCategory(categories[i].categoryId),
               onMoveUp: i == 0 ? null : () => onMoveCategory(i, -1),
-              onMoveDown:
-                  i == categories.length - 1 ? null : () => onMoveCategory(i, 1),
+              onMoveDown: i == categories.length - 1
+                  ? null
+                  : () => onMoveCategory(i, 1),
               onSelectAll: () => onSelectAllCategory(categories[i].categoryId),
               onClear: () => onClearCategory(categories[i].categoryId),
             ),
@@ -190,7 +136,7 @@ class _CategoryRow extends StatelessWidget {
     required this.onClear,
   });
 
-  final BuilderCategoryEntry category;
+  final TemplateEditorCategory category;
   final int index;
   final int count;
   final int selectedCount;
@@ -265,7 +211,8 @@ class _CategoryRow extends StatelessWidget {
                       size: 16,
                       color: WsPalette.muted,
                     ),
-                    tooltip: MaterialLocalizations.of(context).selectAllButtonLabel,
+                    tooltip: MaterialLocalizations.of(context)
+                        .selectAllButtonLabel,
                     onPressed: onSelectAll,
                   )
                 else if (selectedCount > 0)
@@ -302,7 +249,9 @@ class _CategoryRow extends StatelessWidget {
                   icon: Icon(
                     Icons.arrow_upward_rounded,
                     size: 15,
-                    color: onMoveUp == null ? WsPalette.border : WsPalette.muted,
+                    color: onMoveUp == null
+                        ? WsPalette.border
+                        : WsPalette.muted,
                   ),
                   tooltip: t(WorkshopAdminKeys.moveUp),
                   onPressed: onMoveUp,
@@ -321,8 +270,9 @@ class _CategoryRow extends StatelessWidget {
                   icon: Icon(
                     Icons.arrow_downward_rounded,
                     size: 15,
-                    color:
-                        onMoveDown == null ? WsPalette.border : WsPalette.muted,
+                    color: onMoveDown == null
+                        ? WsPalette.border
+                        : WsPalette.muted,
                   ),
                   tooltip: t(WorkshopAdminKeys.moveDown),
                   onPressed: onMoveDown,
@@ -352,7 +302,7 @@ class BuilderItemsPane extends StatelessWidget {
     super.key,
   });
 
-  final BuilderCategoryEntry? activeCategory;
+  final TemplateEditorCategory? activeCategory;
   final List<PublishedItem> categoryItems;
   final List<PublishedItem> filteredItems;
   final Set<String> selectedIds;
@@ -408,9 +358,8 @@ class BuilderItemsPane extends StatelessWidget {
                     if (selectedInCat < categoryItems.length)
                       WsButton(
                         key: const Key('builder-items-select-all'),
-                        label: MaterialLocalizations.of(
-                          context,
-                        ).selectAllButtonLabel,
+                        label: MaterialLocalizations.of(context)
+                            .selectAllButtonLabel,
                         variant: WsButtonVariant.tonal,
                         onPressed: onSelectAll,
                       ),
@@ -488,10 +437,11 @@ class _ItemRow extends StatelessWidget {
       item.version.minPhotos,
     );
     final resultCount = item.version.resultOptions.length;
-    final resultText = (resultCount == 1
-            ? t(WorkshopAdminKeys.templatesResultOne)
-            : t(WorkshopAdminKeys.templatesResultMany))
-        .replaceAll('{count}', wsLtr('$resultCount'));
+    final resultText =
+        (resultCount == 1
+                ? t(WorkshopAdminKeys.templatesResultOne)
+                : t(WorkshopAdminKeys.templatesResultMany))
+            .replaceAll('{count}', wsLtr('$resultCount'));
 
     return Container(
       decoration: BoxDecoration(
@@ -564,7 +514,7 @@ class BuilderSelectedPane extends StatelessWidget {
     super.key,
   });
 
-  final List<BuilderSelectedItem> selected;
+  final List<TemplateEditorItem> selected;
   final bool editable;
   final void Function(int index, int delta) onMoveItem;
   final ValueChanged<String> onRemoveItem;
@@ -599,21 +549,25 @@ class BuilderSelectedPane extends StatelessWidget {
           if (selected.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: WsEmpty(title: t(WorkshopAdminKeys.templateBuilderNoItems)),
+              child: WsEmpty(
+                title: t(WorkshopAdminKeys.templateBuilderNoItems),
+              ),
             )
           else
             for (var i = 0; i < selected.length; i++)
               _SelectedRow(
                 index: i,
                 item: selected[i],
-                canMoveUp: i > 0 &&
+                canMoveUp:
+                    i > 0 &&
                     selected[i - 1].categoryId == selected[i].categoryId,
-                canMoveDown: i < selected.length - 1 &&
+                canMoveDown:
+                    i < selected.length - 1 &&
                     selected[i + 1].categoryId == selected[i].categoryId,
                 editable: editable,
                 onMoveUp: () => onMoveItem(i, -1),
                 onMoveDown: () => onMoveItem(i, 1),
-                onRemove: () => onRemoveItem(selected[i].masterItemVersionId),
+                onRemove: () => onRemoveItem(selected[i].itemVersionId),
               ),
         ],
       ),
@@ -634,7 +588,7 @@ class _SelectedRow extends StatelessWidget {
   });
 
   final int index;
-  final BuilderSelectedItem item;
+  final TemplateEditorItem item;
   final bool canMoveUp;
   final bool canMoveDown;
   final bool editable;
@@ -689,7 +643,7 @@ class _SelectedRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${wsLtr(item.stableCode)} · ${item.categoryLabel}',
+                  '${wsLtr(item.code)} · ${item.categoryLabel}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: type.micro.copyWith(color: WsPalette.muted),
@@ -699,7 +653,7 @@ class _SelectedRow extends StatelessWidget {
           ),
           if (editable) ...[
             IconButton(
-              key: Key('builder-selected-up-${item.masterItemVersionId}'),
+              key: Key('builder-selected-up-${item.itemVersionId}'),
               visualDensity: VisualDensity.compact,
               constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
               padding: EdgeInsets.zero,
@@ -712,7 +666,7 @@ class _SelectedRow extends StatelessWidget {
               onPressed: canMoveUp ? onMoveUp : null,
             ),
             IconButton(
-              key: Key('builder-selected-down-${item.masterItemVersionId}'),
+              key: Key('builder-selected-down-${item.itemVersionId}'),
               visualDensity: VisualDensity.compact,
               constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
               padding: EdgeInsets.zero,
@@ -725,7 +679,7 @@ class _SelectedRow extends StatelessWidget {
               onPressed: canMoveDown ? onMoveDown : null,
             ),
             IconButton(
-              key: Key('builder-selected-remove-${item.masterItemVersionId}'),
+              key: Key('builder-selected-remove-${item.itemVersionId}'),
               visualDensity: VisualDensity.compact,
               constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
               padding: EdgeInsets.zero,

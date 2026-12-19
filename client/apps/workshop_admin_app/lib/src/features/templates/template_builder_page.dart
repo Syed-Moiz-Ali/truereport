@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:template_editor/template_editor.dart';
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_mapping.dart';
 import 'package:workshop_admin_app/src/features/templates/template_builder_panes.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/shared/translation_issue_dialog.dart';
@@ -49,8 +51,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
   String _focusedCategoryId = '';
   _BuilderSegment _segment = _BuilderSegment.checklist;
 
-  final List<BuilderCategoryEntry> _categories = <BuilderCategoryEntry>[];
-  final List<BuilderSelectedItem> _selected = <BuilderSelectedItem>[];
+  final TemplateEditorController _editor = TemplateEditorController();
 
   bool _initialized = false;
   bool _categoriesInitialized = false;
@@ -80,6 +81,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     _name.dispose();
     _description.dispose();
     _search.dispose();
+    _editor.dispose();
     super.dispose();
   }
 
@@ -113,40 +115,40 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       return Material(
         type: MaterialType.transparency,
         child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: context.gutter.add(
-              const EdgeInsetsDirectional.symmetric(vertical: 24),
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                key: const Key('template-builder-loading'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _BuilderHeader(
-                    title: templateId == null
-                        ? t(WorkshopAdminKeys.templateBuilderNew)
-                        : t(WorkshopAdminKeys.templateBuilder),
-                    template: null,
-                    templateStatuses: templateStatuses,
-                    primaryLabel: null,
-                    onPrimary: null,
-                    busy: false,
-                    showPrimaryInHeader: !isPhone,
-                    onBack: _back,
-                    overflowItems: const <PopupMenuEntry<String>>[],
-                    onOverflowSelected: (_) {},
-                  ),
-                  const SizedBox(height: 20),
-                  const WsSkeleton(lines: 4),
-                  const SizedBox(height: 16),
-                  const WsSkeleton(lines: 6),
-                ],
+          slivers: [
+            SliverPadding(
+              padding: context.gutter.add(
+                const EdgeInsetsDirectional.symmetric(vertical: 24),
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  key: const Key('template-builder-loading'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _BuilderHeader(
+                      title: templateId == null
+                          ? t(WorkshopAdminKeys.templateBuilderNew)
+                          : t(WorkshopAdminKeys.templateBuilder),
+                      template: null,
+                      templateStatuses: templateStatuses,
+                      primaryLabel: null,
+                      onPrimary: null,
+                      busy: false,
+                      showPrimaryInHeader: !isPhone,
+                      onBack: _back,
+                      overflowItems: const <PopupMenuEntry<String>>[],
+                      onOverflowSelected: (_) {},
+                    ),
+                    const SizedBox(height: 20),
+                    const WsSkeleton(lines: 4),
+                    const SizedBox(height: 16),
+                    const WsSkeleton(lines: 6),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       );
     }
 
@@ -156,45 +158,45 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       return Material(
         type: MaterialType.transparency,
         child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: context.gutter.add(
-              const EdgeInsetsDirectional.symmetric(vertical: 24),
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _BuilderHeader(
-                    title: t(WorkshopAdminKeys.templateBuilder),
-                    template: null,
-                    templateStatuses: templateStatuses,
-                    primaryLabel: null,
-                    onPrimary: null,
-                    busy: false,
-                    showPrimaryInHeader: !isPhone,
-                    onBack: _back,
-                    overflowItems: const <PopupMenuEntry<String>>[],
-                    onOverflowSelected: (_) {},
-                  ),
-                  const SizedBox(height: 20),
-                  WsError(
-                    message: t(WorkshopAdminKeys.genericError),
-                    retryLabel: t(WorkshopAdminKeys.retryAction),
-                    onRetry: () {
-                      if (templateId != null) {
-                        ref.invalidate(templateDetailProvider(templateId));
-                      }
-                      ref.invalidate(workshopCategoriesProvider);
-                      ref.invalidate(publishedItemsProvider('\u0001'));
-                    },
-                  ),
-                ],
+          slivers: [
+            SliverPadding(
+              padding: context.gutter.add(
+                const EdgeInsetsDirectional.symmetric(vertical: 24),
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _BuilderHeader(
+                      title: t(WorkshopAdminKeys.templateBuilder),
+                      template: null,
+                      templateStatuses: templateStatuses,
+                      primaryLabel: null,
+                      onPrimary: null,
+                      busy: false,
+                      showPrimaryInHeader: !isPhone,
+                      onBack: _back,
+                      overflowItems: const <PopupMenuEntry<String>>[],
+                      onOverflowSelected: (_) {},
+                    ),
+                    const SizedBox(height: 20),
+                    WsError(
+                      message: t(WorkshopAdminKeys.genericError),
+                      retryLabel: t(WorkshopAdminKeys.retryAction),
+                      onRetry: () {
+                        if (templateId != null) {
+                          ref.invalidate(templateDetailProvider(templateId));
+                        }
+                        ref.invalidate(workshopCategoriesProvider);
+                        ref.invalidate(publishedItemsProvider('\u0001'));
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       );
     }
 
@@ -220,7 +222,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     final isNew = template == null;
     final isPlatform = template?.isPlatform ?? false;
     final isRetired = template?.status == 'RETIRED';
-    final editable = isNew || (template.draft != null && !isPlatform && !isRetired);
+    final editable =
+        isNew || (template.draft != null && !isPlatform && !isRetired);
     final title = isNew
         ? t(WorkshopAdminKeys.templateBuilderNew)
         : template.name;
@@ -377,7 +380,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       items.add(
         PopupMenuItem<String>(
           value: 'publish',
-          enabled: !_busy && _selected.isNotEmpty,
+          enabled: !_busy && _editor.items.isNotEmpty,
           child: Text(t(WorkshopAdminKeys.publishTemplate)),
         ),
       );
@@ -573,35 +576,32 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     required bool editable,
     required List<PublishedItem> catalogItems,
   }) {
-    final selectedCounts = <String, int>{};
-    for (final item in _selected) {
-      selectedCounts[item.categoryId] =
-          (selectedCounts[item.categoryId] ?? 0) + 1;
-    }
+    final categories = _editor.categories;
+    final selectedCounts = _editor.selectedCountByCategory;
     final totalCounts = <String, int>{};
     for (final item in catalogItems) {
       totalCounts[item.categoryId] = (totalCounts[item.categoryId] ?? 0) + 1;
     }
 
-    final activeCategory = _categories.cast<BuilderCategoryEntry?>().firstWhere(
-      (c) => c!.categoryId == _focusedCategoryId,
-      orElse: () => _categories.isEmpty ? null : _categories.first,
-    );
+    final activeCategory = categories
+        .cast<TemplateEditorCategory?>()
+        .firstWhere(
+          (c) => c!.categoryId == _focusedCategoryId,
+          orElse: () => categories.isEmpty ? null : categories.first,
+        );
     final effectiveCategoryId = activeCategory?.categoryId ?? '';
     final categoryItems = catalogItems
         .where((item) => item.categoryId == effectiveCategoryId)
         .toList(growable: false);
-    final selectedIds = _selected.map((e) => e.masterItemVersionId).toSet();
-    final query = _search.text.trim().toLowerCase();
-    final filteredItems = categoryItems.where((item) {
-      if (query.isEmpty) return true;
-      return item.labelEn.toLowerCase().contains(query) ||
-          item.labelAr.toLowerCase().contains(query) ||
-          item.stableCode.toLowerCase().contains(query);
-    }).toList(growable: false);
+    final selectedIds = _editor.items.map((e) => e.itemVersionId).toSet();
+    final filteredItems = filterItemsBySearch(
+      items: categoryItems,
+      query: _search.text,
+      searchTextOf: (item) => [item.labelEn, item.labelAr, item.stableCode],
+    );
 
     final categoriesPane = BuilderCategoriesPane(
-      categories: _categories,
+      categories: categories,
       focusedCategoryId: effectiveCategoryId,
       selectedCounts: selectedCounts,
       totalCounts: totalCounts,
@@ -635,7 +635,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     );
 
     final selectedPane = BuilderSelectedPane(
-      selected: _selected,
+      selected: _editor.items,
       editable: editable,
       onMoveItem: _moveItem,
       onRemoveItem: _removeSelectedItem,
@@ -667,11 +667,11 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_categories.isNotEmpty) ...[
+            if (categories.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: _CompactCategorySelector(
-                  categories: _categories,
+                  categories: categories,
                   focusedCategoryId: effectiveCategoryId,
                   selectedCounts: selectedCounts,
                   totalCounts: totalCounts,
@@ -680,16 +680,16 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                     if (id != null) setState(() => _focusedCategoryId = id);
                   },
                   onMoveUp: () {
-                    final idx = _categories.indexWhere(
+                    final idx = categories.indexWhere(
                       (c) => c.categoryId == effectiveCategoryId,
                     );
                     if (idx > 0) _moveCategory(idx, -1);
                   },
                   onMoveDown: () {
-                    final idx = _categories.indexWhere(
+                    final idx = categories.indexWhere(
                       (c) => c.categoryId == effectiveCategoryId,
                     );
-                    if (idx >= 0 && idx < _categories.length - 1) {
+                    if (idx >= 0 && idx < categories.length - 1) {
                       _moveCategory(idx, 1);
                     }
                   },
@@ -728,7 +728,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                   value: _BuilderSegment.selected,
                   label:
                       '${t(WorkshopAdminKeys.templateBuilderSelected)} '
-                      '(${wsLtr('${_selected.length}')})',
+                      '(${wsLtr('${_editor.items.length}')})',
                 ),
               ],
               onChanged: (value) => setState(() => _segment = value),
@@ -800,13 +800,11 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     _vehicleType = (template.vehicleType ?? '').isNotEmpty
         ? template.vehicleType!
         : standardVehicleTypes.first;
-    _selected
-      ..clear()
-      ..addAll(
-        (template.draft?.items ?? const <TemplateItemView>[]).map(
-          BuilderSelectedItem.fromView,
-        ),
-      );
+    _editor.setItems(
+      (template.draft?.items ?? const <TemplateItemView>[]).map(
+        templateEditorItemFromView,
+      ),
+    );
   }
 
   void _hydrateCategories(
@@ -817,101 +815,78 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     _categoriesInitialized = true;
     final draftCats =
         template?.draft?.categories ?? const <TemplateCategoryView>[];
-    final byId = {for (final c in draftCats) c.categoryId: c};
-    final ordered = <BuilderCategoryEntry>[
-      for (final c in draftCats)
-        BuilderCategoryEntry(
-          categoryId: c.categoryId,
-          code: c.categoryCode,
-          name: c.name.isNotEmpty ? c.name : c.categoryCode,
-        ),
-      for (final c in catalogCategories)
-        if (!byId.containsKey(c.id))
-          BuilderCategoryEntry(
+    _editor.hydrateCategories(
+      versionCategories: [
+        for (final c in draftCats)
+          TemplateEditorCategory(
+            categoryId: c.categoryId,
+            code: c.categoryCode,
+            name: c.name.isNotEmpty ? c.name : c.categoryCode,
+            included: c.included,
+          ),
+      ],
+      catalogCategories: [
+        for (final c in catalogCategories)
+          TemplateEditorCategory(
             categoryId: c.id,
             code: c.slug,
             name: c.labelEn.isNotEmpty ? c.labelEn : c.slug,
           ),
-    ];
-    _categories
-      ..clear()
-      ..addAll(ordered);
-    if (_focusedCategoryId.isEmpty && _categories.isNotEmpty) {
-      _focusedCategoryId = _categories.first.categoryId;
+      ],
+    );
+    final categories = _editor.categories;
+    if (_focusedCategoryId.isEmpty && categories.isNotEmpty) {
+      _focusedCategoryId = categories.first.categoryId;
     }
-    _sortSelectedByCategories();
-  }
-
-  void _sortSelectedByCategories() {
-    if (_categories.isEmpty) return;
-    final catOrder = {
-      for (var i = 0; i < _categories.length; i++) _categories[i].categoryId: i,
-    };
-    final indexed = _selected.asMap().entries.toList();
-    indexed.sort((a, b) {
-      final orderA = catOrder[a.value.categoryId] ?? 999999;
-      final orderB = catOrder[b.value.categoryId] ?? 999999;
-      if (orderA != orderB) return orderA.compareTo(orderB);
-      return a.key.compareTo(b.key);
-    });
-    _selected
-      ..clear()
-      ..addAll(indexed.map((e) => e.value));
+    _editor.sortItemsByCategoryOrder();
   }
 
   void _toggleItem(PublishedItem item, bool checked) {
     setState(() {
       if (checked) {
-        if (!_selected.any((s) => s.masterItemVersionId == item.versionId)) {
-          _selected.add(BuilderSelectedItem.fromPublished(item));
-          _sortSelectedByCategories();
+        if (_editor.addItem(templateEditorItemFromPublished(item))) {
+          _editor.sortItemsByCategoryOrder();
         }
       } else {
-        _selected.removeWhere((s) => s.masterItemVersionId == item.versionId);
+        _editor.removeItem(item.versionId);
       }
     });
   }
 
   void _selectAllInCategory(String categoryId, List<PublishedItem> items) {
     setState(() {
-      for (final item in items) {
-        if (!_selected.any((s) => s.masterItemVersionId == item.versionId)) {
-          _selected.add(BuilderSelectedItem.fromPublished(item));
-        }
-      }
-      _sortSelectedByCategories();
+      _editor.selectAllInCategory(
+        categoryId,
+        items.map(templateEditorItemFromPublished),
+      );
+      _editor.sortItemsByCategoryOrder();
     });
   }
 
   void _clearCategory(String categoryId) {
     setState(() {
-      _selected.removeWhere((s) => s.categoryId == categoryId);
+      _editor.removeItemsInCategory(categoryId);
     });
   }
 
   void _moveCategory(int index, int delta) {
     final target = index + delta;
-    if (target < 0 || target >= _categories.length) return;
+    if (target < 0 || target >= _editor.categories.length) return;
     setState(() {
-      final entry = _categories.removeAt(index);
-      _categories.insert(target, entry);
-      _sortSelectedByCategories();
+      _editor.moveCategory(index, delta);
+      _editor.sortItemsByCategoryOrder();
     });
   }
 
   void _moveItem(int index, int delta) {
-    final target = index + delta;
-    if (target < 0 || target >= _selected.length) return;
-    if (_selected[target].categoryId != _selected[index].categoryId) return;
     setState(() {
-      final entry = _selected.removeAt(index);
-      _selected.insert(target, entry);
+      _editor.moveSelected(index, delta);
     });
   }
 
   void _removeSelectedItem(String versionId) {
     setState(() {
-      _selected.removeWhere((s) => s.masterItemVersionId == versionId);
+      _editor.removeItem(versionId);
     });
   }
 
@@ -935,14 +910,14 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       wasCreated = true;
     }
 
-    final selectedCats = _selected.map((s) => s.categoryId).toSet();
+    final selectedCats = _editor.items.map((s) => s.categoryId).toSet();
     await api.saveTemplateDraft(
       id: id,
       name: _name.text.trim(),
       description: _description.text.trim(),
       serviceType: _serviceType,
       vehicleType: _vehicleType,
-      categories: _categories
+      categories: _editor.categories
           .asMap()
           .entries
           .map(
@@ -953,12 +928,12 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             ),
           )
           .toList(growable: false),
-      items: _selected
+      items: _editor.items
           .asMap()
           .entries
           .map(
             (entry) => TemplateItemDraft(
-              masterItemVersionId: entry.value.masterItemVersionId,
+              masterItemVersionId: entry.value.itemVersionId,
               sortOrder: entry.key,
             ),
           )
@@ -1003,7 +978,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     if (_busy) return;
     final t = UiStrings.of(context);
     if (!_validateMetadata(t)) return;
-    if (_selected.isEmpty) {
+    if (_editor.items.isEmpty) {
       _notify(t(WorkshopAdminKeys.templateBuilderNoItems));
       return;
     }
@@ -1095,9 +1070,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       final cloned = await ref.read(adminApiProvider).cloneTemplate(id);
       ref.invalidate(templatesProvider);
       if (!mounted) return;
-      GoRouter.maybeOf(
-        context,
-      )?.go('/workshop/templates/${cloned.id}?autoDraft=true');
+      GoRouter.maybeOf(context)
+          ?.go('/workshop/templates/${cloned.id}?autoDraft=true');
     } on Object {
       if (mounted) _notify(t(WorkshopAdminKeys.actionFailed));
     } finally {
@@ -1156,9 +1130,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
   }
 
   void _openVersion(String templateId, String versionId) {
-    GoRouter.maybeOf(
-      context,
-    )?.go('/workshop/templates/$templateId/versions/$versionId');
+    GoRouter.maybeOf(context)
+        ?.go('/workshop/templates/$templateId/versions/$versionId');
   }
 
   void _notify(String message) {
@@ -1374,7 +1347,7 @@ class _CompactCategorySelector extends StatelessWidget {
     required this.onMoveDown,
   });
 
-  final List<BuilderCategoryEntry> categories;
+  final List<TemplateEditorCategory> categories;
   final String focusedCategoryId;
   final Map<String, int> selectedCounts;
   final Map<String, int> totalCounts;
@@ -1480,10 +1453,11 @@ class _VersionSummaryRow extends StatelessWidget {
             hours: t(WorkshopAdminKeys.dashAgoHours),
             days: t(WorkshopAdminKeys.dashAgoDays),
           );
-    final itemCountLabel = (version.itemCount == 1
-            ? t(WorkshopAdminKeys.templatesItemOne)
-            : t(WorkshopAdminKeys.templatesItemMany))
-        .replaceAll('{count}', wsLtr('${version.itemCount}'));
+    final itemCountLabel =
+        (version.itemCount == 1
+                ? t(WorkshopAdminKeys.templatesItemOne)
+                : t(WorkshopAdminKeys.templatesItemMany))
+            .replaceAll('{count}', wsLtr('${version.itemCount}'));
     final statusBadge = _resolveStatus(t, templateStatuses, version.status);
 
     return WsRowTile(
@@ -1526,10 +1500,7 @@ class _VersionSummaryRow extends StatelessWidget {
             ),
         ],
       ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        color: WsPalette.muted,
-      ),
+      trailing: const Icon(Icons.chevron_right_rounded, color: WsPalette.muted),
     );
   }
 }

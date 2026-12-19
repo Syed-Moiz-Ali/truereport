@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:template_editor/template_editor.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/models.dart';
@@ -48,9 +49,7 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
   }
 
   Future<void> _switchLanguage(String code) async {
-    await ref
-        .read(workshopBundledLocaleProvider.notifier)
-        .setLanguage(code);
+    await ref.read(workshopBundledLocaleProvider.notifier).setLanguage(code);
     if (!mounted) return;
     ref.invalidate(templateVersionProvider(_key));
     ref.invalidate(templateDetailProvider(widget.templateId));
@@ -60,7 +59,10 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final versionAsync = ref.watch(templateVersionProvider(_key));
-    final detail = ref.watch(templateDetailProvider(widget.templateId)).asData?.value;
+    final detail = ref
+        .watch(templateDetailProvider(widget.templateId))
+        .asData
+        ?.value;
     final templateStatuses =
         ref.watch(statusesProvider('template')).value ??
         const <ReferenceRecord>[];
@@ -99,7 +101,8 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _VersionHeader(
-                      title: detail?.name ?? t(WorkshopAdminKeys.readOnlyVersion),
+                      title:
+                          detail?.name ?? t(WorkshopAdminKeys.readOnlyVersion),
                       versionNo: null,
                       statusPill: null,
                       publishedAt: '',
@@ -135,13 +138,17 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
                   templateStatuses,
                   version.status,
                 );
-                final groups = _groupByCategory(version);
+                final groups = groupItemsByCategory<TemplateItemView>(
+                  categories: version.categories.map(_editorCategory),
+                  items: version.items,
+                  categoryIdOf: (item) => item.categoryId,
+                  categoryLabelOf: (item) => item.categoryLabel,
+                );
                 final title = (detail?.name ?? '').trim().isNotEmpty
                     ? detail!.name
-                    : t(WorkshopAdminKeys.templatesVersionTitle).replaceAll(
-                        '{version}',
-                        wsLtr('${version.versionNo}'),
-                      );
+                    : t(
+                        WorkshopAdminKeys.templatesVersionTitle,
+                      ).replaceAll('{version}', wsLtr('${version.versionNo}'));
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -187,7 +194,11 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              for (var i = 0; i < groups[g].items.length; i++) ...[
+                              for (
+                                var i = 0;
+                                i < groups[g].items.length;
+                                i++
+                              ) ...[
                                 if (i > 0) ...[
                                   const SizedBox(height: 12),
                                   const Divider(
@@ -490,11 +501,7 @@ String _formatRequirement(UiStrings t, String raw, {int minPhotos = 0}) {
   }
 }
 
-String _reasonLabel(
-  List<Reason>? catalog,
-  String code, {
-  required bool isAr,
-}) {
+String _reasonLabel(List<Reason>? catalog, String code, {required bool isAr}) {
   if (catalog != null) {
     for (final r in catalog) {
       if (r.code == code) {
@@ -536,40 +543,14 @@ class _GuideImageThumb extends ConsumerWidget {
   }
 }
 
-List<({String name, List<TemplateItemView> items})> _groupByCategory(
-  TemplateVersionView version,
-) {
-  final byId = <String, List<TemplateItemView>>{};
-  for (final item in version.items) {
-    final key = item.categoryId.isNotEmpty ? item.categoryId : item.categoryLabel;
-    byId.putIfAbsent(key, () => <TemplateItemView>[]).add(item);
-  }
-
-  final out = <({String name, List<TemplateItemView> items})>[];
-  final usedKeys = <String>{};
-  final sortedCats = [...version.categories]
-    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-
-  for (final cat in sortedCats) {
-    if (!cat.included) continue;
-    final items = byId[cat.categoryId] ?? byId[cat.name];
-    if (items != null && items.isNotEmpty) {
-      usedKeys.add(cat.categoryId);
-      usedKeys.add(cat.name);
-      out.add((name: cat.name, items: items));
-    }
-  }
-
-  for (final entry in byId.entries) {
-    if (!usedKeys.contains(entry.key)) {
-      final label = entry.value.first.categoryLabel.isNotEmpty
-          ? entry.value.first.categoryLabel
-          : '—';
-      out.add((name: label, items: entry.value));
-    }
-  }
-  return out;
-}
+TemplateEditorCategory _editorCategory(TemplateCategoryView category) =>
+    TemplateEditorCategory(
+      categoryId: category.categoryId,
+      code: category.categoryCode,
+      name: category.name,
+      included: category.included,
+      sortOrder: category.sortOrder,
+    );
 
 ({String label, WsTone tone}) _resolveStatus(
   UiStrings t,

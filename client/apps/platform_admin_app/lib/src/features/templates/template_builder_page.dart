@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:l10n/l10n.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:template_editor/template_editor.dart';
 
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
@@ -19,6 +20,7 @@ import '../localization/inline_translation_models.dart';
 import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'template_diff.dart';
+import 'template_editor_mapping.dart';
 
 /// Template builder at `/checklist/templates/:id`.
 class TemplateBuilderPage extends ConsumerStatefulWidget {
@@ -49,8 +51,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
   Map<String, Map<String, String>> _dirtyTranslations =
       const <String, Map<String, String>>{};
 
-  List<_EditableCategory> _categories = <_EditableCategory>[];
-  List<_EditableItem> _items = <_EditableItem>[];
+  final TemplateEditorController _editor = TemplateEditorController();
   final Map<String, String> _resolvedVersionIds = <String, String>{};
 
   @override
@@ -72,6 +73,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     _nameController.dispose();
     _descController.dispose();
     _nameFocus.dispose();
+    _editor.dispose();
     super.dispose();
   }
 
@@ -119,42 +121,26 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     if (_hydratedVersionId == versionKey) return;
     _hydratedVersionId = versionKey;
 
-    final existingById = {for (final c in version.categories) c.categoryId: c};
-    _categories = <_EditableCategory>[
-      for (final c in version.categories)
-        _EditableCategory(
-          categoryId: c.categoryId,
-          code: c.categoryCode,
-          name: c.name,
-          included: c.included,
-        ),
-      for (final c in allCategories)
-        if (c.status != 'RETIRED' && !existingById.containsKey(c.id))
-          _EditableCategory(
-            categoryId: c.id,
-            code: c.code,
-            name: c.name,
-            included: false,
-          ),
-    ];
+    _editor.hydrateCategories(
+      versionCategories: [
+        for (final c in version.categories) templateEditorCategoryFromView(c),
+      ],
+      catalogCategories: [
+        for (final c in allCategories)
+          if (c.status != 'RETIRED') templateEditorCategoryFromCatalog(c),
+      ],
+    );
 
-    final items = <_EditableItem>[];
+    final items = <TemplateEditorItem>[];
     for (final cat in version.categories) {
       for (final item in cat.items) {
         if (item.itemId.isNotEmpty) {
           _resolvedVersionIds[item.itemId] = item.itemVersionId;
         }
-        items.add(
-          _EditableItem(
-            itemVersionId: item.itemVersionId,
-            categoryId: cat.categoryId,
-            code: item.itemCode,
-            label: item.label,
-          ),
-        );
+        items.add(templateEditorItemFromView(item, cat.categoryId));
       }
     }
-    _items = items;
+    _editor.setItems(items);
   }
 
   Future<void> _saveDetails(
@@ -187,12 +173,12 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     String templateId,
     String versionId,
   ) async {
-    final selected = _categories.where((c) => c.included).toList();
+    final selected = _editor.categories.where((c) => c.included).toList();
     final includedIds = selected.map((c) => c.categoryId).toSet();
     final itemPayload = <Map<String, dynamic>>[];
     for (final cat in selected) {
       var order = 1;
-      for (final item in _items) {
+      for (final item in _editor.items) {
         if (item.categoryId == cat.categoryId &&
             includedIds.contains(item.categoryId)) {
           itemPayload.add({
@@ -228,55 +214,41 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
 
   Future<void> _addItem(
     UiStrings strings,
-    PlatformItem item,
+    TemplateEditorItemOption option,
     String categoryId,
   ) async {
-    var versionId = _resolvedVersionIds[item.id];
+    var versionId = _resolvedVersionIds[option.itemId];
     if (versionId == null) {
       await _runAction(strings, () async {
         final detail = await ref
             .read(platformConfigApiProvider)
-            .itemDetail(item.id);
+            .itemDetail(option.itemId);
         final resolved = detail.publishedVersion?.id;
         if (resolved == null || resolved.isEmpty) {
           if (mounted) _toast(strings(CommonKeys.stateError), error: true);
           return;
         }
-        _resolvedVersionIds[item.id] = resolved;
+        _resolvedVersionIds[option.itemId] = resolved;
         versionId = resolved;
       });
     }
     final resolvedId = versionId;
     if (resolvedId == null || !mounted) return;
-    if (_items.any((e) => e.itemVersionId == resolvedId)) return;
     setState(() {
-      _items.add(
-        _EditableItem(
+      _editor.addItem(
+        TemplateEditorItem(
           itemVersionId: resolvedId,
           categoryId: categoryId,
-          code: item.code,
-          label: item.label,
+          code: option.code,
+          label: option.label,
         ),
       );
     });
   }
 
   void _moveItemInCategory(String categoryId, String itemVersionId, int delta) {
-    final inCat = _items
-        .asMap()
-        .entries
-        .where((e) => e.value.categoryId == categoryId)
-        .toList();
-    final pos = inCat.indexWhere((e) => e.value.itemVersionId == itemVersionId);
-    if (pos < 0) return;
-    final targetPos = pos + delta;
-    if (targetPos < 0 || targetPos >= inCat.length) return;
     setState(() {
-      final fromIdx = inCat[pos].key;
-      final toIdx = inCat[targetPos].key;
-      final temp = _items[fromIdx];
-      _items[fromIdx] = _items[toIdx];
-      _items[toIdx] = temp;
+      _editor.moveItemInCategory(categoryId, itemVersionId, delta);
     });
   }
 
@@ -488,10 +460,10 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
 
   Future<void> _openAddItemPicker(
     UiStrings strings,
-    _EditableCategory category,
-    List<PlatformItem> available,
+    TemplateEditorCategory category,
+    List<TemplateEditorItemOption> available,
   ) async {
-    final picked = await showPtModal<PlatformItem>(
+    final picked = await showPtModal<TemplateEditorItemOption>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1080,11 +1052,12 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
   }) {
     final type = context.ptType;
     final editable = version.isDraft && !template.isRetired && !_saving;
-    final includedCategories = _categories
+    final includedCategories = _editor.categories
         .where((c) => c.included)
         .toList(growable: false);
-    final selectedCodes = _items.map((e) => e.code).toSet();
-    final selectedVersionIds = _items.map((e) => e.itemVersionId).toSet();
+    final catalogOptions = <TemplateEditorItemOption>[
+      for (final item in catalogItems) templateEditorOptionFromCatalog(item),
+    ];
 
     final categoriesCard = PtSurface(
       key: const Key('template-builder-categories'),
@@ -1095,7 +1068,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < _categories.length; i++) ...[
+          for (var i = 0; i < _editor.categories.length; i++) ...[
             if (i > 0) const Divider(height: 1),
             _buildCategoryRow(strings, type, i, editable),
           ],
@@ -1143,27 +1116,13 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                     strings,
                     type,
                     includedCategories[c],
-                    _items
-                        .where(
-                          (item) =>
-                              item.categoryId ==
-                              includedCategories[c].categoryId,
-                        )
-                        .toList(growable: false),
-                    catalogItems
-                        .where((item) {
-                          if (item.categoryId !=
-                                  includedCategories[c].categoryId ||
-                              (item.currentVersion == null &&
-                                  item.status.toUpperCase() != 'PUBLISHED') ||
-                              selectedCodes.contains(item.code)) {
-                            return false;
-                          }
-                          final cached = _resolvedVersionIds[item.id];
-                          return cached == null ||
-                              !selectedVersionIds.contains(cached);
-                        })
-                        .toList(growable: false),
+                    _editor.itemsInCategory(includedCategories[c].categoryId),
+                    availableItemOptions(
+                      categoryId: includedCategories[c].categoryId,
+                      catalog: catalogOptions,
+                      selected: _editor.items,
+                      resolvedVersionIds: _resolvedVersionIds,
+                    ),
                     editable: editable,
                   ),
                 ],
@@ -1194,8 +1153,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     int index,
     bool editable,
   ) {
-    final cat = _categories[index];
-    final count = _items.where((e) => e.categoryId == cat.categoryId).length;
+    final cat = _editor.categories[index];
+    final count = _editor.itemsInCategory(cat.categoryId).length;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -1205,8 +1164,10 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             value: cat.included,
             onChanged: editable
                 ? (v) => setState(
-                    () =>
-                        _categories[index] = cat.copyWith(included: v ?? false),
+                    () => _editor.toggleCategoryIncluded(
+                      cat.categoryId,
+                      v ?? false,
+                    ),
                   )
                 : null,
           ),
@@ -1232,8 +1193,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
               semanticLabel: strings(CommonKeys.buttonMoveUp),
               onPressed: index > 0
                   ? () => setState(() {
-                      final moved = _categories.removeAt(index);
-                      _categories.insert(index - 1, moved);
+                      _editor.moveCategory(index, -1);
                     })
                   : null,
             ),
@@ -1241,10 +1201,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
               key: Key('template-cat-down-${cat.code}'),
               icon: Icons.arrow_downward_rounded,
               semanticLabel: strings(CommonKeys.buttonMoveDown),
-              onPressed: index < _categories.length - 1
+              onPressed: index < _editor.categories.length - 1
                   ? () => setState(() {
-                      final moved = _categories.removeAt(index);
-                      _categories.insert(index + 1, moved);
+                      _editor.moveCategory(index, 1);
                     })
                   : null,
             ),
@@ -1258,9 +1217,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     BuildContext context,
     UiStrings strings,
     PtType type,
-    _EditableCategory category,
-    List<_EditableItem> items,
-    List<PlatformItem> available, {
+    TemplateEditorCategory category,
+    List<TemplateEditorItem> items,
+    List<TemplateEditorItemOption> available, {
     required bool editable,
   }) {
     return Column(
@@ -1343,9 +1302,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                       icon: Icons.delete_outline_rounded,
                       semanticLabel: strings(CommonKeys.buttonDelete),
                       onPressed: () => setState(
-                        () => _items.removeWhere(
-                          (e) => e.itemVersionId == items[i].itemVersionId,
-                        ),
+                        () => _editor.removeItem(items[i].itemVersionId),
                       ),
                     ),
                   ],
@@ -1440,7 +1397,7 @@ class _ItemPickerSheet extends ConsumerWidget {
   const _ItemPickerSheet({required this.categoryName, required this.available});
 
   final String categoryName;
-  final List<PlatformItem> available;
+  final List<TemplateEditorItemOption> available;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1481,39 +1438,4 @@ class _ItemPickerSheet extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _EditableCategory {
-  const _EditableCategory({
-    required this.categoryId,
-    required this.code,
-    required this.name,
-    required this.included,
-  });
-
-  final String categoryId;
-  final String code;
-  final String name;
-  final bool included;
-
-  _EditableCategory copyWith({bool? included}) => _EditableCategory(
-    categoryId: categoryId,
-    code: code,
-    name: name,
-    included: included ?? this.included,
-  );
-}
-
-class _EditableItem {
-  const _EditableItem({
-    required this.itemVersionId,
-    required this.categoryId,
-    required this.code,
-    required this.label,
-  });
-
-  final String itemVersionId;
-  final String categoryId;
-  final String code;
-  final String label;
 }

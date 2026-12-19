@@ -7,8 +7,8 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_mapping.dart';
 import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
-import 'package:workshop_admin_app/src/features/templates/template_builder_panes.dart';
 import 'package:workshop_admin_app/src/models.dart';
 
 class _StubTemplateAdminApi implements AdminApi {
@@ -207,28 +207,50 @@ void main() {
         categoryLabel: 'Brakes',
         labelEn: 'Front Brake Pads',
       );
-      final selected = BuilderSelectedItem.fromPublished(item);
+      final selected = templateEditorItemFromPublished(item);
       expect(selected.label, 'Front Brake Pads');
       expect(selected.categoryId, 'cat-1');
+      expect(selected.itemVersionId, 'iv-1');
+      expect(selected.code, 'BRK-PAD-01');
     });
 
-    test('TemplateSummary and TemplateDetail parse PLATFORM vs WORKSHOP scope', () {
-      final summary = TemplateSummary.fromJson(const <String, dynamic>{
-        'id': 'tpl-1',
-        'code': 'STD-FULL',
-        'scope': 'PLATFORM',
-        'name': 'Platform Standard',
-        'serviceType': 'FULL',
-        'vehicleType': 'CAR',
-        'status': 'PUBLISHED',
-        'currentVersion': 2,
-        'itemCount': 12,
-        'updatedAt': '2026-12-01T10:00:00Z',
+    test('TemplateItemView maps into shared editor state', () {
+      final view = TemplateItemView.fromJson(<String, dynamic>{
+        'masterItemVersionId': 'iv-9',
+        'categoryId': 'cat-9',
+        'categoryLabel': 'Engine',
+        'stableCode': 'ENG-09',
+        'label': 'Oil level',
+        'versionNo': 3,
       });
-      expect(summary.isPlatform, isTrue);
-      expect(summary.scope, TemplateScope.platform);
-      expect(summary.code, 'STD-FULL');
+      final mapped = templateEditorItemFromView(view);
+      expect(mapped.itemVersionId, 'iv-9');
+      expect(mapped.categoryId, 'cat-9');
+      expect(mapped.categoryLabel, 'Engine');
+      expect(mapped.code, 'ENG-09');
+      expect(mapped.versionNo, 3);
     });
+
+    test(
+      'TemplateSummary and TemplateDetail parse PLATFORM vs WORKSHOP scope',
+      () {
+        final summary = TemplateSummary.fromJson(const <String, dynamic>{
+          'id': 'tpl-1',
+          'code': 'STD-FULL',
+          'scope': 'PLATFORM',
+          'name': 'Platform Standard',
+          'serviceType': 'FULL',
+          'vehicleType': 'CAR',
+          'status': 'PUBLISHED',
+          'currentVersion': 2,
+          'itemCount': 12,
+          'updatedAt': '2026-12-01T10:00:00Z',
+        });
+        expect(summary.isPlatform, isTrue);
+        expect(summary.scope, TemplateScope.platform);
+        expect(summary.code, 'STD-FULL');
+      },
+    );
   });
 
   testWidgets(
@@ -260,7 +282,9 @@ void main() {
         ProviderScope(
           overrides: [
             adminApiProvider.overrideWithValue(stubApi),
-            templateDetailProvider.overrideWith((ref, id) async => stubApi.created!),
+            templateDetailProvider.overrideWith(
+              (ref, id) async => stubApi.created!,
+            ),
             workshopCategoriesProvider.overrideWith(
               (ref) async => const <Category>[
                 Category(
@@ -283,7 +307,9 @@ void main() {
                 ),
               ],
             ),
-            publishedItemsProvider.overrideWith((ref, key) async => catalogItems),
+            publishedItemsProvider.overrideWith(
+              (ref, key) async => catalogItems,
+            ),
             statusesProvider.overrideWith(
               (ref, code) async => const <ReferenceRecord>[],
             ),
