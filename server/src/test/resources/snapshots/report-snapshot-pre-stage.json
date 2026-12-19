@@ -1,0 +1,117 @@
+{
+  "reportNumber": "R5-HIST-001",
+  "reportVersion": 1,
+  "finalizedAt": "2025-11-04T08:15:00Z",
+  "publishedAt": "2025-11-04T08:30:00Z",
+  "vehicle": {
+    "make": "Toyota",
+    "model": "Land Cruiser",
+    "year": 2019,
+    "vinMasked": "****4321",
+    "odometerValue": 84500,
+    "odometerUnit": "KM",
+    "vehicleType": "SUV",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL"
+  },
+  "inspection": {
+    "scope": "FULL",
+    "templateVersionNo": 3,
+    "dateTime": "2025-11-04T08:00:00Z"
+  },
+  "workshop": {
+    "name": "Historical Workshop",
+    "branch": "Main"
+  },
+  "technician": {
+    "displayName": "Historical Technician"
+  },
+  "customerName": "Historical Customer",
+  "coverage": {
+    "total": 4,
+    "applicable": 4,
+    "completed": 4,
+    "notApplicable": 0,
+    "notChecked": 0,
+    "couldNotVerify": 0
+  },
+  "score": 82,
+  "gradeCode": "B",
+  "safetyCapApplied": false,
+  "safetyCapReason": null,
+  "keyFindings": [
+    {
+      "stableCode": "BRK-PAD-01",
+      "labelEn": "Brake pads",
+      "labelAr": "فحمات الفرامل",
+      "instructionEn": "Inspect the pads",
+      "instructionAr": "افحص الفحمات",
+      "label": "Brake pads",
+      "instruction": "Inspect the pads",
+      "standardSpec": ">= 3 mm",
+      "resultCode": "DEFECT_FOUND",
+      "severityCode": "SAFETY_CRITICAL",
+      "note": "Worn",
+      "noteLanguage": "en",
+      "reasonCode": null,
+      "reasonText": "Front pads worn",
+      "evidenceIds": [],
+      "measurements": [],
+      "score": 40
+    }
+  ],
+  "categories": [
+    {
+      "labelEn": "Brakes",
+      "labelAr": "الفرامل",
+      "label": "Brakes",
+      "items": [
+        {
+          "stableCode": "BRK-PAD-01",
+          "labelEn": "Brake pads",
+          "labelAr": "فحمات الفرامل",
+          "instructionEn": "Inspect the pads",
+          "instructionAr": "افحص الفحمات",
+          "label": "Brake pads",
+          "instruction": "Inspect the pads",
+          "standardSpec": ">= 3 mm",
+          "resultCode": "DEFECT_FOUND",
+          "severityCode": "SAFETY_CRITICAL",
+          "note": "Worn",
+          "noteLanguage": "en",
+          "reasonCode": null,
+          "reasonText": "Front pads worn",
+          "evidenceIds": [],
+          "measurements": [],
+          "score": 40
+        },
+        {
+          "stableCode": "ENG-OIL-01",
+          "labelEn": "Engine oil",
+          "labelAr": "زيت المحرك",
+          "instructionEn": "Check the level",
+          "instructionAr": "افحص المستوى",
+          "label": "Engine oil",
+          "instruction": "Check the level",
+          "standardSpec": null,
+          "resultCode": "NO_ISSUE_OBSERVED",
+          "severityCode": null,
+          "note": null,
+          "noteLanguage": null,
+          "reasonCode": null,
+          "reasonText": null,
+          "evidenceIds": [],
+          "measurements": [],
+          "score": 100
+        }
+      ]
+    }
+  ],
+  "notChecked": [],
+  "limitations": [
+    "Paint thickness was not measured."
+  ],
+  "disclaimer": "This report reflects the vehicle condition at inspection time.",
+  "verificationHash": "hist-verification-hash",
+  "language": "en"
+}
