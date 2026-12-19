@@ -584,13 +584,6 @@ public class WorkshopTemplateService {
         return preview(owner, caller, templateId, versionId);
     }
 
-    @Transactional(readOnly = true)
-    public TemplateVersionViewDto previewForOrg(CurrentUser caller, UUID templateId,
-                                                UUID versionId) {
-        Owner owner = requireOrgTemplateReader(caller);
-        return preview(owner, caller, templateId, versionId);
-    }
-
     private TemplateVersionViewDto preview(Owner owner, CurrentUser caller, UUID templateId,
                                            UUID versionId) {
         TemplateRow template = requireReadableTemplate(owner, templateId.toString());

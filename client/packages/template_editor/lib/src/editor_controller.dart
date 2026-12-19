@@ -87,13 +87,6 @@ class TemplateEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCategories(Iterable<TemplateEditorCategory> categories) {
-    _categories
-      ..clear()
-      ..addAll(categories);
-    notifyListeners();
-  }
-
   TemplateEditorCategory? categoryById(String categoryId) {
     for (final category in _categories) {
       if (category.categoryId == categoryId) return category;

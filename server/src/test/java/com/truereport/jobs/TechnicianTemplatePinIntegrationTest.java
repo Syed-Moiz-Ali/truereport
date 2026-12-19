@@ -572,6 +572,34 @@ class TechnicianTemplatePinIntegrationTest {
         assertEquals(404, notFound.status().value());
     }
 
+    @Test
+    void checklistServesExactlyTheIncludedCategoriesAndItems() {
+        Seeded seeded = seedPublishedTemplate(false);
+        Branch branch = branch();
+        String jobId = createAcceptedJob(branch, seeded.versionId());
+
+        // The pin is lazy (first checklist read). Excluding one category before
+        // that read must remove exactly its item: execution content is the
+        // included set, the same single inclusion model publish validates.
+        jdbc.update("""
+                UPDATE platform_template_categories SET included = FALSE
+                WHERE template_version_id = ?
+                  AND category_id = (SELECT i.category_id FROM platform_item_versions v
+                                     JOIN platform_items i ON i.id = v.item_id
+                                     WHERE v.id = ?)
+                """, seeded.versionId(), seeded.item2VersionId());
+
+        ChecklistDto checklist = technicianInspection.checklist(technician(branch), jobId);
+        assertTrue(checklist.items().stream()
+                        .anyMatch(row -> seeded.item1VersionId().equals(row.itemVersionId())),
+                "the included category is still served");
+        assertFalse(checklist.items().stream()
+                        .anyMatch(row -> seeded.item2VersionId().equals(row.itemVersionId())),
+                "an excluded category is never execution content");
+        assertFalse(pinnedSnapshot(jobId).contains(seeded.item2VersionId()),
+                "the pin freezes the filtered set, not the excluded row");
+    }
+
     // ------------------------------------------------------------ helpers
 
     private void mutateLiveTemplateAndMaster(Seeded seeded) {

@@ -541,10 +541,6 @@ public class PlatformTemplateService {
         return value.trim();
     }
 
-    private static String nullSafe(String value) {
-        return value == null ? "" : value;
-    }
-
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
     }

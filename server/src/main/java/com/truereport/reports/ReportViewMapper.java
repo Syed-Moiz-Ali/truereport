@@ -807,10 +807,6 @@ public class ReportViewMapper {
         return ReportMessages.disclaimer("en");
     }
 
-    private String blankIfNull(String value) {
-        return value == null ? "" : value;
-    }
-
     private String photoUrl(String token, Object derivativeId) {
         if (token == null || derivativeId == null) {
             return null;
