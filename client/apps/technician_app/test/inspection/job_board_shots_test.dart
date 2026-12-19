@@ -61,6 +61,7 @@ const _enBundle = <String, String>{
   'technicianEvidenceStateUploading': 'Uploading',
   'technicianEvidenceStateFailed': 'Failed',
   'technicianEvidenceStateQueued': 'Queued',
+  'blocked': 'Blocked',
   'rejected': 'Rejected',
   'resultPass': 'Pass',
   'resultWarn': 'Warning',
@@ -214,7 +215,58 @@ Checklist _makeChecklist({
   );
 }
 
-enum _ShotState { jobs, loading, empty, error, photoGate, complete }
+enum _ShotState { jobs, loading, empty, error, photoGate, complete, stages }
+
+/// T-10 stages: pre (0) = items 0-9, road (1, requires pre) = 10-19,
+/// post (2) = 20-29.
+List<ChecklistStage> _stages() {
+  final codes = [for (final item in fixtures.inspectionItems()) item.itemCode];
+  return [
+    ChecklistStage(
+      code: 'pre',
+      nameEn: 'Pre-drive',
+      nameAr: 'قبل القيادة',
+      sortOrder: 0,
+      itemCodes: codes.sublist(0, 10),
+    ),
+    ChecklistStage(
+      code: 'road',
+      nameEn: 'Road test',
+      nameAr: 'اختبار الطريق',
+      sortOrder: 1,
+      itemCodes: codes.sublist(10, 20),
+      prerequisiteStageCode: 'pre',
+    ),
+    ChecklistStage(
+      code: 'post',
+      nameEn: 'Post-drive',
+      nameAr: 'بعد القيادة',
+      sortOrder: 2,
+      itemCodes: codes.sublist(20),
+    ),
+  ];
+}
+
+/// Staged board shot: pre-drive complete, road selected with one recorded
+/// block (reason visible in the header and on the row).
+Checklist _makeStagedChecklist() {
+  final codes = [for (final item in fixtures.inspectionItems()) item.itemCode];
+  final assessments = <String, Assessment>{
+    for (final code in codes.sublist(0, 10))
+      code: fixtures.assessment(itemCode: code),
+    codes[10]: fixtures.assessment(
+      itemCode: codes[10],
+      resultCode: 'COULD_NOT_VERIFY',
+      reasonCode: 'VEHICLE_UNSAFE',
+    ),
+  };
+  return fixtures.checklist(
+    job: fixtures.jobSummary(status: 'IN_PROGRESS'),
+    stages: _stages(),
+    assessments: assessments,
+    completed: assessments.length,
+  );
+}
 
 Future<void> _shot(
   WidgetTester tester, {
@@ -223,6 +275,7 @@ Future<void> _shot(
   _ShotState state = _ShotState.jobs,
   bool rtl = false,
   double scale = 1,
+  double? scroll,
 }) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
@@ -234,14 +287,16 @@ Future<void> _shot(
   );
   addTearDown(store.close);
   final gate = Completer<Checklist>();
-  final checklist = _makeChecklist(
-    answeredCount: state == _ShotState.complete
-        ? 30
-        : state == _ShotState.photoGate
-        ? 0
-        : 12,
-    emptyChecklist: state == _ShotState.empty,
-  );
+  final checklist = state == _ShotState.stages
+      ? _makeStagedChecklist()
+      : _makeChecklist(
+          answeredCount: state == _ShotState.complete
+              ? 30
+              : state == _ShotState.photoGate
+              ? 0
+              : 12,
+          emptyChecklist: state == _ShotState.empty,
+        );
 
   await tester.pumpWidget(
     ProviderScope(
@@ -292,6 +347,13 @@ Future<void> _shot(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 150));
   if (state != _ShotState.loading) {
+    await tester.pumpAndSettle();
+  }
+  if (scroll != null) {
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    scrollable.position.jumpTo(scroll);
     await tester.pumpAndSettle();
   }
 
@@ -377,6 +439,37 @@ void main() {
       name: 'job_board_complete',
       size: const Size(390, 844),
       state: _ShotState.complete,
+    );
+  });
+
+  testWidgets('job_board_stages_390', (tester) async {
+    await _shot(
+      tester,
+      name: 'job_board_stages_390',
+      size: const Size(390, 844),
+      state: _ShotState.stages,
+    );
+  });
+
+  testWidgets('job_board_stages_390_rtl', (tester) async {
+    await _shot(
+      tester,
+      name: 'job_board_stages_390_rtl',
+      size: const Size(390, 844),
+      state: _ShotState.stages,
+      rtl: true,
+    );
+  });
+
+  testWidgets('job_board_stages_390_200', (tester) async {
+    await _shot(
+      tester,
+      name: 'job_board_stages_390_200',
+      size: const Size(390, 844),
+      state: _ShotState.stages,
+      scale: 2.0,
+      // The 200% shot reviews the stage header and rows, not the tile grid.
+      scroll: 480,
     );
   });
 }

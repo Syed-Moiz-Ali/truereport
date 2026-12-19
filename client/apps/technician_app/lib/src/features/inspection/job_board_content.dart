@@ -155,6 +155,7 @@ class JobBoardBody extends StatelessWidget {
     required this.onPrimary,
     required this.onSectionTap,
     required this.onItemTap,
+    this.itemsHeader,
     this.facts,
     super.key,
   });
@@ -172,6 +173,9 @@ class JobBoardBody extends StatelessWidget {
   final VoidCallback onPrimary;
   final ValueChanged<String> onSectionTap;
   final ValueChanged<ChecklistItem> onItemTap;
+
+  /// T-10: replaces the items section header (stage header in stage mode).
+  final Widget? itemsHeader;
 
   /// Tablet job-facts card data (shown under the sections grid at
   /// >= 768px only; null hides it).
@@ -221,11 +225,12 @@ class JobBoardBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        TorqueSectionHeader(
-          title: selectedSection?.title ?? '',
-          countText:
-              '${selectedSection?.done ?? 0}/${selectedSection?.total ?? 0}',
-        ),
+        itemsHeader ??
+            TorqueSectionHeader(
+              title: selectedSection?.title ?? '',
+              countText:
+                  '${selectedSection?.done ?? 0}/${selectedSection?.total ?? 0}',
+            ),
         const SizedBox(height: TorqueTokens.s12),
         if (boardItems.isEmpty)
           TorqueSurface(

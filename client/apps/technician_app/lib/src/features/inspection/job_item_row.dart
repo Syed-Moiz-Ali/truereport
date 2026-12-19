@@ -17,6 +17,8 @@ class JobBoardItem {
     this.safetyCritical = false,
     this.safetyLabel = '',
     this.syncState,
+    this.blockedLabel = '',
+    this.blockedReason,
   });
 
   final String itemCode;
@@ -38,6 +40,14 @@ class JobBoardItem {
 
   /// Local outbox state of this item (T-04), null when nothing is queued.
   final ItemSyncState? syncState;
+
+  /// T-10: localized `blocked` chip label, '' when not blocked. Rendered in
+  /// the row body because the trailing slot is too narrow for it.
+  final String blockedLabel;
+
+  /// T-10: why this item is blocked (prerequisite stage name or the recorded
+  /// block reason), null when not blocked. Only set on staged checklists.
+  final String? blockedReason;
 }
 
 /// Checklist item row on the shared [TorqueAgendaRow] compact variant
@@ -62,6 +72,7 @@ class JobItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = context.torque.type;
     final chipLabel = item.statusLabel.isNotEmpty
         ? item.statusLabel
         : (item.current ? nextLabel : null);
@@ -81,22 +92,44 @@ class JobItemRow extends StatelessWidget {
         ),
       ),
       title: item.title,
-      secondary: Wrap(
-        spacing: TorqueTokens.s8,
-        runSpacing: TorqueTokens.s4,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      secondary: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (item.safetyCritical)
-            Semantics(
-              label: item.safetyLabel,
-              child: const Icon(
-                Icons.warning_amber_outlined,
-                size: 14,
-                color: TorquePalette.danger,
-              ),
+          Wrap(
+            spacing: TorqueTokens.s8,
+            runSpacing: TorqueTokens.s4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (item.blockedLabel.isNotEmpty)
+                TorqueStatusChip(
+                  label: item.blockedLabel,
+                  tone: TorqueStatusTone.blocked,
+                ),
+              if (item.safetyCritical)
+                Semantics(
+                  label: item.safetyLabel,
+                  child: const Icon(
+                    Icons.warning_amber_outlined,
+                    size: 14,
+                    color: TorquePalette.danger,
+                  ),
+                ),
+              if (item.syncState != null)
+                ItemSyncBadge(state: item.syncState!, compact: true),
+            ],
+          ),
+          // T-10: blocked rows carry their reason (prerequisite stage or the
+          // recorded block) - never a silent blocked chip.
+          if (item.blockedReason != null) ...[
+            const SizedBox(height: TorqueTokens.s4),
+            Text(
+              item.blockedReason!,
+              style: type.meta.copyWith(color: TorquePalette.danger),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-          if (item.syncState != null)
-            ItemSyncBadge(state: item.syncState!, compact: true),
+          ],
         ],
       ),
       trailing: Row(

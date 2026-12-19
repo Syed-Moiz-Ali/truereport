@@ -19,7 +19,9 @@ import 'job_item_row.dart';
 import 'job_next_action.dart';
 import 'job_photo_gate.dart';
 import 'job_section_tile.dart';
+import 'job_stage_view.dart';
 import 'job_start_panel.dart';
+import 'stage_block_rules.dart';
 
 /// `/jobs/:id` board wired to the checklist and vehicle-photo providers.
 class TechnicianJobBoardPage extends ConsumerStatefulWidget {
@@ -34,7 +36,7 @@ class TechnicianJobBoardPage extends ConsumerStatefulWidget {
 
 class _TechnicianJobBoardPageState
     extends ConsumerState<TechnicianJobBoardPage> {
-  String? _selectedCategoryCode;
+  String? _selectedSectionCode;
   bool _photoPromptOpen = false;
 
   /// Explicit Start gate: a ready job stays locked until the technician
@@ -64,7 +66,8 @@ class _TechnicianJobBoardPageState
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final language = Localizations.localeOf(context).languageCode;
+    final isAr = language == 'ar';
     final checklistAsync = ref.watch(technicianChecklistProvider(widget.jobId));
     final photoAsync = ref.watch(vehiclePhotoProvider(widget.jobId));
     final pendingOpsAsync = ref.watch(pendingOperationsProvider);
@@ -171,86 +174,75 @@ class _TechnicianJobBoardPageState
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final allItems = [...checklist.items]
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final firstUnanswered = firstUnansweredIn(allItems);
 
-    ChecklistItem? firstUnanswered;
-    for (final item in allItems) {
-      if (item.assessment?.resultCode == null) {
-        firstUnanswered = item;
-        break;
-      }
-    }
+    // T-10: staged checklists group the board by stage in served order;
+    // un-staged ones keep the category sections exactly as before.
+    final stageBoard = buildJobStageBoard(
+      checklist: checklist,
+      language: language,
+      selectedCode: _selectedSectionCode,
+      t: t,
+      results: results,
+      syncStates: itemSyncStates,
+    );
 
     final validCodes = {for (final c in categories) c.code};
     final selectedCode =
-        (_selectedCategoryCode != null &&
-            validCodes.contains(_selectedCategoryCode))
-        ? _selectedCategoryCode!
-        : (firstUnanswered != null &&
-                  validCodes.contains(firstUnanswered.categoryCode)
-              ? firstUnanswered.categoryCode
-              : (categories.isNotEmpty ? categories.first.code : ''));
+        stageBoard?.selected.stage!.code ??
+        ((_selectedSectionCode != null &&
+                validCodes.contains(_selectedSectionCode))
+            ? _selectedSectionCode!
+            : (firstUnanswered != null &&
+                      validCodes.contains(firstUnanswered.categoryCode)
+                  ? firstUnanswered.categoryCode
+                  : (categories.isNotEmpty ? categories.first.code : '')));
 
-    final sections = <JobBoardSection>[
-      for (final cat in categories)
-        () {
-          final catItems = allItems.where((i) => i.categoryCode == cat.code);
-          return JobBoardSection(
-            code: cat.code,
-            title: jobSectionTitle(cat, isAr),
-            done: catItems
-                .where((i) => i.assessment?.resultCode != null)
-                .length,
-            total: catItems.length,
-            selected: cat.code == selectedCode,
-          );
-        }(),
-    ];
+    final sections =
+        stageBoard?.sections ??
+        <JobBoardSection>[
+          for (final cat in categories)
+            () {
+              final catItems = allItems.where(
+                (i) => i.categoryCode == cat.code,
+              );
+              return JobBoardSection(
+                code: cat.code,
+                title: jobSectionTitle(cat, isAr),
+                done: catItems
+                    .where((i) => i.assessment?.resultCode != null)
+                    .length,
+                total: catItems.length,
+                selected: cat.code == selectedCode,
+              );
+            }(),
+        ];
 
-    final sectionItems = allItems
-        .where((i) => i.categoryCode == selectedCode)
-        .toList();
+    final sectionItems =
+        stageBoard?.items ??
+        allItems.where((i) => i.categoryCode == selectedCode).toList();
     final selectedSection = sections
         .where((s) => s.code == selectedCode)
         .firstOrNull;
 
-    ChecklistItem? sectionNextUnanswered;
-    for (final item in sectionItems) {
-      if (item.assessment?.resultCode == null) {
-        sectionNextUnanswered = item;
-        break;
-      }
-    }
+    final sectionNextUnanswered = firstUnansweredIn(sectionItems);
     final currentHighlightCode =
         sectionNextUnanswered?.itemCode ?? firstUnanswered?.itemCode;
 
-    final boardItems = <JobBoardItem>[
-      for (var i = 0; i < sectionItems.length; i++)
-        () {
-          final item = sectionItems[i];
-          final code = item.assessment?.resultCode;
-          final isCurrent = item.itemCode == currentHighlightCode;
-          final tone = jobItemPresentation(
-            resultCode: code,
-            results: results,
-            isCurrent: isCurrent,
-          );
-          return JobBoardItem(
-            itemCode: item.itemCode,
-            index: i + 1,
-            title: jobItemTitle(item, isAr),
-            chipTone: tone.chipTone,
-            dotColor: tone.dotColor,
-            hollow: tone.hollow,
-            statusLabel: code == null ? '' : jobResultLabel(t, results, code),
-            current: isCurrent,
-            safetyCritical: item.safetyCritical,
-            safetyLabel: item.safetyCritical
-                ? t(TechnicianKeys.technicianSafetyCritical)
-                : '',
-            syncState: itemSyncStates[item.itemCode],
-          );
-        }(),
-    ];
+    final boardItems =
+        stageBoard?.boardItems ??
+        <JobBoardItem>[
+          for (var i = 0; i < sectionItems.length; i++)
+            jobBoardItem(
+              item: sectionItems[i],
+              index: i + 1,
+              highlightCode: currentHighlightCode,
+              isAr: isAr,
+              t: t,
+              results: results,
+              syncState: itemSyncStates[sectionItems[i].itemCode],
+            ),
+        ];
 
     final readOnly = verbFor(job) == QueueVerb.view;
     final allAnswered =
@@ -270,8 +262,11 @@ class _TechnicianJobBoardPageState
       firstUnanswered: firstUnanswered,
       onOpenSummary: _openSummary,
       onOpenItem: _openItem,
-      onJumpNext: () =>
-          setState(() => _selectedCategoryCode = firstUnanswered!.categoryCode),
+      onJumpNext: () => setState(
+        () => _selectedSectionCode = stageBoard != null
+            ? stageForItem(checklist, firstUnanswered!)?.code
+            : firstUnanswered!.categoryCode,
+      ),
     );
     final primaryLabel = primary.label;
     final onPrimary = primary.onPressed;
@@ -387,8 +382,9 @@ class _TechnicianJobBoardPageState
               primaryLabel: primaryLabel,
               onPrimary: onPrimary,
               onSectionTap: (code) =>
-                  setState(() => _selectedCategoryCode = code),
+                  setState(() => _selectedSectionCode = code),
               onItemTap: (item) => _openItem(item),
+              itemsHeader: stageBoard?.header,
               facts: facts,
             ),
           ),

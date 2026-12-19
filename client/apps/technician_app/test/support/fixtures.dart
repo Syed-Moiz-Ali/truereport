@@ -140,13 +140,31 @@ List<Category> inspectionCategories() => const <Category>[
   ),
 ];
 
-/// The 30 checklist items, in template order.
-List<ChecklistItem> inspectionItems() => <ChecklistItem>[
-  for (var index = 0; index < _seeds.length; index += 1)
-    _itemFromSeed(_seeds[index], index),
-];
+/// The 30 checklist items, in template order. When [stages] are given, each
+/// item carries its stage (code/name/order) exactly as the pinned checklist
+/// serves it.
+List<ChecklistItem> inspectionItems({List<ChecklistStage> stages = const []}) =>
+    <ChecklistItem>[
+      for (var index = 0; index < _seeds.length; index += 1)
+        _itemFromSeed(
+          _seeds[index],
+          index,
+          _servedStage(stages, _seeds[index].code),
+        ),
+    ];
 
-ChecklistItem _itemFromSeed(_ItemSeed seed, int index) {
+ChecklistStage? _servedStage(List<ChecklistStage> stages, String itemCode) {
+  for (final stage in stages) {
+    if (stage.itemCodes.contains(itemCode)) return stage;
+  }
+  return null;
+}
+
+ChecklistItem _itemFromSeed(
+  _ItemSeed seed,
+  int index, [
+  ChecklistStage? stage,
+]) {
   final code = seed.code;
   return ChecklistItem(
     itemCode: code,
@@ -174,6 +192,9 @@ ChecklistItem _itemFromSeed(_ItemSeed seed, int index) {
     issueFields: const <IssueField>[],
     measurementBands: const <MeasurementBand>[],
     assessment: null,
+    stageCode: stage?.code,
+    stageName: stage?.nameEn,
+    stageOrder: stage?.sortOrder ?? 0,
   );
 }
 
@@ -215,6 +236,7 @@ Assessment assessment({
   String resultCode = 'PASS',
   String? severityCode,
   int? score,
+  String? reasonCode,
   List<Evidence> evidence = const <Evidence>[],
 }) => Assessment(
   id: 'assess-$itemCode',
@@ -231,7 +253,7 @@ Assessment assessment({
   serverRevision: 12,
   notesEn: null,
   notesAr: null,
-  reasonCode: null,
+  reasonCode: reasonCode,
   version: 2,
   issueValues: const <IssueValue>[],
   measurements: const <Measurement>[],
@@ -267,18 +289,25 @@ ChecklistItem withAssessment(ChecklistItem item, Assessment? value) =>
       label: item.label,
       instruction: item.instruction,
       standardSpec: item.standardSpec,
+      stageCode: item.stageCode,
+      stageName: item.stageName,
+      stageOrder: item.stageOrder,
+      reasonCodes: item.reasonCodes,
     );
 
 /// Builds the checklist served for [job], defaulting to the 30-item template.
+/// [stages] are served as pinned stage groups and every item carries its
+/// stage, exactly like the server's pinned snapshot.
 Checklist checklist({
   JobSummary? job,
   int itemCount = 30,
   int completed = 0,
   int serverRevision = 7,
   Map<String, Assessment> assessments = const <String, Assessment>{},
+  List<ChecklistStage> stages = const <ChecklistStage>[],
 }) {
   final summary = job ?? jobSummary();
-  final all = inspectionItems();
+  final all = inspectionItems(stages: stages);
   final limited = itemCount < all.length ? all.sublist(0, itemCount) : all;
   final withAssessments = <ChecklistItem>[
     for (final item in limited)
@@ -300,6 +329,7 @@ Checklist checklist({
       total: withAssessments.length,
     ),
     serverRevision: serverRevision,
+    stages: stages,
   );
 }
 
