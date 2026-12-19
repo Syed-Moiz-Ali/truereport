@@ -146,6 +146,8 @@ class ApiEndpoints {
   String workshopCleanJobAssignments(String id) =>
       '$_root/workshop/jobs/$id/assignments';
   String workshopJobReview(String id) => '$_root/workshop/jobs/$id/review';
+  String workshopJobEvidenceVisibility(String id, String evidenceId) =>
+      '$_root/workshop/jobs/$id/evidence/$evidenceId/customer-visibility';
   String workshopJobPublishChecklist(String id) =>
       '$_root/workshop/jobs/$id/publish-checklist';
   String workshopJobApprove(String id) => '$_root/workshop/jobs/$id/approve';

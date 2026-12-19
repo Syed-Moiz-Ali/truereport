@@ -275,6 +275,11 @@ public final class WorkshopJobDtos {
             String reason,
             String endReason) {}
 
+    /**
+     * One authorized evidence row. {@code customerVisible} is the R2-02
+     * sharing state and is carried for DOCUMENT evidence only (null for
+     * PHOTO/VIDEO, whose public derivatives own that decision).
+     */
     public record ReviewEvidenceDto(
             String id,
             String type,
@@ -282,7 +287,11 @@ public final class WorkshopJobDtos {
             String mime,
             String contentUrl,
             String captionEn,
-            String captionAr) {}
+            String captionAr,
+            Boolean customerVisible) {}
+
+    /** R2-02: share or hide one DOCUMENT evidence file on the customer report. */
+    public record EvidenceVisibilityRequest(Boolean customerVisible) {}
 
     public record ReviewFindingDto(
             String itemVersionId,

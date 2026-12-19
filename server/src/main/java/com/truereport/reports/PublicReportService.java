@@ -47,6 +47,10 @@ public class PublicReportService {
     public record Photo(byte[] bytes, String mime) {
     }
 
+    /** One signed, customer-shared document served by the public report. */
+    public record DocumentContent(byte[] bytes, String mime, String filename) {
+    }
+
     private final PublicShareLinkRepository links;
     private final ReportRepository reports;
     private final ReportVersionRepository versions;
@@ -60,6 +64,7 @@ public class PublicReportService {
     private final InspectionJobRepository inspectionJobs;
     private final VehiclePhotoStore vehiclePhotos;
     private final BrandResolver brands;
+    private final DocumentLinkSigner documentSigner;
 
     public PublicReportService(PublicShareLinkRepository links,
                                ReportRepository reports,
@@ -73,7 +78,8 @@ public class PublicReportService {
                                CleanPublicReportReader cleanReports,
                                InspectionJobRepository inspectionJobs,
                                VehiclePhotoStore vehiclePhotos,
-                               BrandResolver brands) {
+                               BrandResolver brands,
+                               DocumentLinkSigner documentSigner) {
         this.links = links;
         this.reports = reports;
         this.versions = versions;
@@ -87,6 +93,7 @@ public class PublicReportService {
         this.inspectionJobs = inspectionJobs;
         this.vehiclePhotos = vehiclePhotos;
         this.brands = brands;
+        this.documentSigner = documentSigner;
     }
 
     @Transactional(readOnly = true)
@@ -189,6 +196,7 @@ public class PublicReportService {
                     language, row.pdfDownloadEnabled(), token, row.customerName(),
                     heroPhotoUrl(token, row.jobId()));
             page.put("brand", brands.forWorkshop(workshopId).templateModel());
+            addSupportingDocuments(page, token, row.jobId());
             page.put("publishedAt", row.publishedAt() == null ? "" :
                     ReportViewMapper.formatDate(
                             com.truereport.shared.time.InstantTimes.formatUtc(row.publishedAt()),
@@ -204,6 +212,85 @@ public class PublicReportService {
                     exception);
             return Resolution.unavailable();
         }
+    }
+
+    /**
+     * R2-02: the customer-facing document list. Only evidence the workshop
+     * explicitly shared is listed, and every entry carries its own signed,
+     * short-lived link (the public token alone never opens a document).
+     */
+    private void addSupportingDocuments(Map<String, Object> page, String token, String jobId) {
+        String language = String.valueOf(page.get("lang"));
+        boolean arabic = language.startsWith("ar");
+        Map<?, ?> labels = page.get("labels") instanceof Map<?, ?> map ? map : Map.of();
+        List<Map<String, Object>> documents = new java.util.ArrayList<>();
+        for (CleanPublicReportReader.DocumentRow document : cleanReports.publicDocuments(jobId)) {
+            Map<String, Object> entry = new java.util.LinkedHashMap<>();
+            entry.put("id", document.id());
+            String caption = arabic && notBlank(document.captionAr())
+                    ? document.captionAr() : document.captionEn();
+            Object fallback = labels.get("supportingDocument");
+            entry.put("label", notBlank(caption)
+                    ? caption : String.valueOf(fallback == null ? "" : fallback));
+            entry.put("mime", safeMime(document.mime()));
+            entry.put("url", documentSigner.path(token, document.id()));
+            documents.add(entry);
+        }
+        page.put("supportingDocuments", documents);
+    }
+
+    /**
+     * Fetches one customer-shared document. The signature is scoped to this
+     * public token, this evidence id and an expiry, and the row must still be
+     * shared and belong to the token's job - a valid signature for another
+     * job's document resolves to nothing.
+     */
+    @Transactional(readOnly = true)
+    public Optional<DocumentContent> document(String token, UUID documentId, String expires,
+                                              String signature) {
+        if (documentId == null) {
+            return Optional.empty();
+        }
+        Resolution resolution = resolve(token, "en");
+        if (resolution.status() != Status.ACTIVE) {
+            return Optional.empty();
+        }
+        String jobId = resolution.resolved().jobId();
+        if (jobId == null || jobId.isBlank()
+                || !documentSigner.verify(token, documentId.toString(), expires, signature)) {
+            return Optional.empty();
+        }
+        return cleanReports.document(jobId, documentId)
+                .map(document -> new DocumentContent(
+                        storage.get(document.storageKey()),
+                        safeMime(document.mime()),
+                        filename(document.id(), document.mime())));
+    }
+
+    /** Only renderable images and PDFs keep their type; everything else downloads as bytes. */
+    private static String safeMime(String mime) {
+        String value = mime == null ? "" : mime.toLowerCase(java.util.Locale.ROOT).trim();
+        if (value.startsWith("image/") && !"image/svg+xml".equals(value)) {
+            return value;
+        }
+        return "application/pdf".equals(value) ? value : "application/octet-stream";
+    }
+
+    private static String filename(String id, String mime) {
+        String extension = switch (safeMime(mime)) {
+            case "application/pdf" -> ".pdf";
+            case "image/jpeg" -> ".jpg";
+            case "image/png" -> ".png";
+            case "image/webp" -> ".webp";
+            case "image/heic" -> ".heic";
+            case "image/heif" -> ".heif";
+            default -> ".bin";
+        };
+        return "document-" + id.substring(0, Math.min(8, id.length())) + extension;
+    }
+
+    private static boolean notBlank(String value) {
+        return value != null && !value.isBlank();
     }
 
     private static byte[] hexToBytes(String hex) {

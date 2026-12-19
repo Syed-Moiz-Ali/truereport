@@ -118,6 +118,41 @@ public class PublicReportController {
                 .orElseGet(() -> emptyFor(token));
     }
 
+    /**
+     * R2-02: one customer-shared DOCUMENT evidence file. The document id is
+     * not enough on its own - {@code expires} and {@code sig} must verify for
+     * this token and this document, so a link can never be widened or replayed.
+     */
+    @GetMapping({"/r/{token}/documents/{documentId}", "/report/{token}/documents/{documentId}"})
+    public ResponseEntity<byte[]> document(@PathVariable String token,
+                                           @PathVariable UUID documentId,
+                                           @RequestParam(required = false) String expires,
+                                           @RequestParam(required = false) String sig) {
+        return service.document(token, documentId, expires, sig)
+                .map(document -> {
+                    MediaType type;
+                    try {
+                        type = MediaType.parseMediaType(document.mime());
+                    } catch (RuntimeException exception) {
+                        type = MediaType.APPLICATION_OCTET_STREAM;
+                    }
+                    ContentDisposition disposition = "image".equals(type.getType())
+                            ? ContentDisposition.inline()
+                                    .filename(document.filename(), java.nio.charset.StandardCharsets.UTF_8)
+                                    .build()
+                            : ContentDisposition.attachment()
+                                    .filename(document.filename(), java.nio.charset.StandardCharsets.UTF_8)
+                                    .build();
+                    return ResponseEntity.ok()
+                            .contentType(type)
+                            .cacheControl(CacheControl.noStore())
+                            .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                            .header("X-Content-Type-Options", "nosniff")
+                            .body(document.bytes());
+                })
+                .orElseGet(() -> emptyFor(token));
+    }
+
     @GetMapping({"/r/{token}/vehicle-photo", "/report/{token}/vehicle-photo"})
     public ResponseEntity<byte[]> vehiclePhoto(@PathVariable String token) {
         return service.vehiclePhoto(token)

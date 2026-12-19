@@ -998,20 +998,7 @@ public class WorkshopJobAdminService {
                             result == null ? null : result.issueValuesJson(),
                             evidence.stream()
                                     .filter(asset -> item.stableCode().equals(asset.itemCode()))
-                                    .map(asset ->
-                                            new com.truereport.jobs.api.WorkshopJobDtos
-                                                    .ReviewEvidenceDto(
-                                                    asset.id(),
-                                                    asset.type(),
-                                                    asset.status(),
-                                                    asset.mime(),
-                                                    "/api/v1/workshop/jobs/"
-                                                            + jobId
-                                                            + "/evidence/"
-                                                            + asset.id()
-                                                            + "/content",
-                                                    asset.captionEn(),
-                                                    asset.captionAr()))
+                                    .map(asset -> reviewEvidenceDto(jobId, asset))
                                     .toList(),
                             annotations.containsKey(item.itemVersionId())
                                     ? annotations.get(item.itemVersionId()).notesEn()
@@ -1024,6 +1011,55 @@ public class WorkshopJobAdminService {
         return new ReviewDto(job.id(), job.status(), results.size(), items.size(),
                 score.score(), score.grade(), score.capReason(), findings,
                 allowedActions(job, caller));
+    }
+
+    private com.truereport.jobs.api.WorkshopJobDtos.ReviewEvidenceDto reviewEvidenceDto(
+            String jobId, PlatformJobStore.ReviewEvidenceRow asset) {
+        return new com.truereport.jobs.api.WorkshopJobDtos.ReviewEvidenceDto(
+                asset.id(),
+                asset.type(),
+                asset.status(),
+                asset.mime(),
+                "/api/v1/workshop/jobs/" + jobId + "/evidence/" + asset.id() + "/content",
+                asset.captionEn(),
+                asset.captionAr(),
+                "DOCUMENT".equals(asset.type()) ? asset.customerVisible() : null);
+    }
+
+    /**
+     * R2-02: shares or hides one DOCUMENT evidence file on the customer public
+     * report (Q135: hidden by default). Scoped to the caller's branch and job;
+     * a foreign or non-document id is a neutral 404. The public page re-reads
+     * the flag on every request, so hiding takes effect immediately and any
+     * already-signed document link stops resolving.
+     */
+    @Transactional
+    public com.truereport.jobs.api.WorkshopJobDtos.ReviewEvidenceDto
+            setEvidenceCustomerVisibility(
+                    CurrentUser caller, String jobId, String evidenceId,
+                    com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest request) {
+        String workshopId = requireWorkshop(caller);
+        requireJob(workshopId, jobId);
+        if (request == null || request.customerVisible() == null) {
+            throw ApiException.validation(
+                    "CUSTOMER_VISIBILITY_REQUIRED",
+                    "customerVisible is required",
+                    List.of(field("customerVisible", "error.field.required")));
+        }
+        boolean visible = request.customerVisible();
+        if (store.setEvidenceCustomerVisible(jobId, evidenceId, visible) == 0) {
+            throw notFound("EVIDENCE_NOT_FOUND", "error.evidence.notFound", "Evidence not found");
+        }
+        audit.record(caller, "EVIDENCE_CUSTOMER_VISIBILITY_CHANGED", "JOB", jobId,
+                Map.of("evidenceId", evidenceId),
+                Map.of("evidenceId", evidenceId, "customerVisible", visible), null, null);
+        return store.reviewEvidence(jobId).stream()
+                .filter(row -> row.id().equals(evidenceId))
+                .findFirst()
+                .map(row -> reviewEvidenceDto(jobId, row))
+                .orElseThrow(() ->
+                        notFound("EVIDENCE_NOT_FOUND", "error.evidence.notFound",
+                                "Evidence not found"));
     }
 
     public record ReviewContent(byte[] bytes, String mime) {}

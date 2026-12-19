@@ -192,6 +192,9 @@ public class ReportViewMapper {
         root.put("notChecked", notChecked(snapshot.notChecked(), language));
         root.put("limitations", limitations());
         root.put("disclaimer", disclaimer());
+        // R2-02 fills the customer-shared documents (with signed links) after
+        // this mapping; legacy and PDF callers keep an empty, renderable list.
+        root.put("supportingDocuments", List.of());
         return root;
     }
 

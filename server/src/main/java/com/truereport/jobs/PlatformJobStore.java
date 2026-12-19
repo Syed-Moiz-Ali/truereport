@@ -1509,12 +1509,14 @@ public class PlatformJobStore {
             String mime,
             String storageKey,
             String captionEn,
-            String captionAr) {}
+            String captionAr,
+            boolean customerVisible) {}
 
     public List<ReviewEvidenceRow> reviewEvidence(String jobId) {
         return jdbc.query(
                 """
-                SELECT id, item_code, type, status, mime, storage_key, caption_en, caption_ar
+                SELECT id, item_code, type, status, mime, storage_key, caption_en, caption_ar,
+                       customer_visible
                 FROM platform_evidence_assets
                 WHERE job_id = ? AND status = 'VERIFIED' AND deleted_at IS NULL
                 ORDER BY captured_at, id
@@ -1528,7 +1530,27 @@ public class PlatformJobStore {
                                 rs.getString("mime"),
                                 rs.getString("storage_key"),
                                 rs.getString("caption_en"),
-                                rs.getString("caption_ar")),
+                                rs.getString("caption_ar"),
+                                rs.getBoolean("customer_visible")),
+                jobId);
+    }
+
+    /**
+     * R2-02: flips the customer sharing flag of one DOCUMENT evidence row.
+     * Scoped by job so a caller with another tenant's evidence id updates
+     * nothing; PHOTO/VIDEO are not shareable this way (their derivatives own
+     * that decision). Returns the number of updated rows.
+     */
+    public int setEvidenceCustomerVisible(String jobId, String evidenceId, boolean visible) {
+        return jdbc.update(
+                """
+                UPDATE platform_evidence_assets
+                SET customer_visible = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE id = ? AND job_id = ? AND type = 'DOCUMENT' AND status = 'VERIFIED'
+                  AND deleted_at IS NULL
+                """,
+                visible,
+                evidenceId,
                 jobId);
     }
 

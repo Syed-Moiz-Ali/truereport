@@ -300,6 +300,13 @@ abstract class AdminApi {
 
   Future<List<int>> reviewEvidenceBytes(String jobId, String evidenceId);
 
+  /// R2-02: shares or hides one DOCUMENT evidence file on the customer report.
+  Future<void> setEvidenceCustomerVisibility(
+    String jobId,
+    String evidenceId, {
+    required bool customerVisible,
+  });
+
   Future<List<int>> jobSignatureBytes(String jobId);
 
   Future<PublishChecklist> publishChecklist(String jobId);
@@ -1379,6 +1386,18 @@ class HttpAdminApi implements AdminApi {
   ) => _api.getBytes(
     '${_endpoints.workshopJobReview(jobId).replaceFirst('/review', '')}/evidence/$evidenceId/content',
   );
+
+  @override
+  Future<void> setEvidenceCustomerVisibility(
+    String jobId,
+    String evidenceId, {
+    required bool customerVisible,
+  }) async {
+    await _api.putDynamic(
+      _endpoints.workshopJobEvidenceVisibility(jobId, evidenceId),
+      body: {'customerVisible': customerVisible},
+    );
+  }
 
   @override
   Future<List<int>> jobSignatureBytes(String jobId) => _api.getBytes(

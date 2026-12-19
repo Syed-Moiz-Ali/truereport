@@ -98,6 +98,21 @@ class _RecordingReviewApi implements AdminApi {
     String evidenceId,
   ) async => const <int>[37, 80, 68, 70];
 
+  int visibilityCalls = 0;
+  String? lastVisibilityEvidence;
+  bool? lastCustomerVisible;
+
+  @override
+  Future<void> setEvidenceCustomerVisibility(
+    String jobId,
+    String evidenceId, {
+    required bool customerVisible,
+  }) async {
+    visibilityCalls++;
+    lastVisibilityEvidence = evidenceId;
+    lastCustomerVisible = customerVisible;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
     'AdminApi.${invocation.memberName} must not be called in this test',
@@ -189,6 +204,7 @@ const Map<String, String> _messages = <String, String>{
   'technicianPhoto': 'Photo',
   'technicianVideo': 'Video',
   'technicianDocument': 'Document',
+  'jobsShare': 'Share',
 };
 
 const JobReview _defaultReview = JobReview(
@@ -679,9 +695,10 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('DOCUMENT evidence renders and opens the document dialog', (
+  testWidgets('DOCUMENT evidence renders, shares, and opens the document dialog', (
     tester,
   ) async {
+    final api = _RecordingReviewApi();
     const review = JobReview(
       jobId: 'job-1',
       status: 'PENDING_REVIEW',
@@ -718,7 +735,7 @@ void main() {
       overrides: _reviewOverrides(
         job: fixturePendingJobs.items.first,
         review: review,
-        api: _RecordingReviewApi(),
+        api: api,
       ),
       messages: _messages,
       child: const Scaffold(body: JobReviewPage(jobId: 'job-1')),
@@ -728,6 +745,16 @@ void main() {
 
     await tester.tap(find.byKey(const Key('review-finding-BRAKE_PAD_FRONT')));
     await tester.pumpAndSettle();
+
+    // R2-02: documents start hidden and the toggle sends the share request.
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    await tester.tap(find.byKey(const Key('evidence-share-ev-doc-1234')));
+    await tester.pumpAndSettle();
+    expect(api.visibilityCalls, 1);
+    expect(api.lastVisibilityEvidence, 'ev-doc-1234');
+    expect(api.lastCustomerVisible, isTrue);
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+
     await tester.tap(find.textContaining('ev-doc-1'));
     await tester.pumpAndSettle();
 

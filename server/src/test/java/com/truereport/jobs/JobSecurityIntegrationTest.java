@@ -1561,6 +1561,83 @@ class JobSecurityIntegrationTest {
                         () -> admin.reviewEvidenceContent(foreign, jobId, documentId)).code());
     }
 
+    /**
+     * R2-02: the customer sharing flag is per DOCUMENT evidence, hidden by
+     * default (Q135), persisted by the workshop toggle and audited; the
+     * workshop review listing keeps serving the same evidence/content URL while
+     * exposing the sharing state, and the public document listing follows it.
+     */
+    @Test
+    void documentCustomerSharingIsHiddenByDefaultPersistsAndIsTenantScoped() {
+        prepareSubmission();
+        String documentId = jdbc.queryForObject(
+                "SELECT id FROM platform_evidence_assets WHERE job_id=? AND type='DOCUMENT' ORDER BY captured_at, id LIMIT 1",
+                String.class, jobId);
+        assertNotNull(documentId);
+
+        assertEquals(Boolean.FALSE, jdbc.queryForObject(
+                        "SELECT customer_visible FROM platform_evidence_assets WHERE id=?",
+                        Boolean.class, documentId),
+                "Q135: documents start hidden");
+        assertTrue(reader.publicDocuments(jobId).isEmpty(),
+                "no document reaches the customer list until shared");
+
+        // The workshop listing is unchanged and now carries the sharing state.
+        var listed = admin.review(workshopAdmin, jobId).findings().stream()
+                .flatMap(finding -> finding.evidence().stream())
+                .filter(evidence -> evidence.id().equals(documentId))
+                .findFirst().orElseThrow();
+        assertEquals("DOCUMENT", listed.type());
+        assertEquals("/api/v1/workshop/jobs/" + jobId + "/evidence/" + documentId + "/content",
+                listed.contentUrl());
+        assertEquals(Boolean.FALSE, listed.customerVisible());
+        assertEquals("image/jpeg", admin.reviewEvidenceContent(
+                workshopAdmin, jobId, documentId).mime(),
+                "authorized workshop content is unchanged");
+
+        var shared = admin.setEvidenceCustomerVisibility(workshopAdmin, jobId, documentId,
+                new com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest(true));
+        assertEquals(Boolean.TRUE, shared.customerVisible());
+        assertEquals(Boolean.TRUE, jdbc.queryForObject(
+                "SELECT customer_visible FROM platform_evidence_assets WHERE id=?",
+                Boolean.class, documentId), "the toggle persists");
+        assertEquals(1, reader.publicDocuments(jobId).size(),
+                "only the shared document is listed");
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code=? AND entity_id=?",
+                Integer.class, "EVIDENCE_CUSTOMER_VISIBILITY_CHANGED", jobId),
+                "the sharing change is audited");
+
+        var hidden = admin.setEvidenceCustomerVisibility(workshopAdmin, jobId, documentId,
+                new com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest(false));
+        assertEquals(Boolean.FALSE, hidden.customerVisible());
+        assertTrue(reader.publicDocuments(jobId).isEmpty(), "hiding takes effect immediately");
+
+        var missingFlag = new com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest(null);
+        assertEquals("CUSTOMER_VISIBILITY_REQUIRED",
+                assertThrows(ApiException.class, () -> admin.setEvidenceCustomerVisibility(
+                        workshopAdmin, jobId, documentId, missingFlag)).code());
+
+        // Tenant scope: a foreign workshop admin never sees or toggles this job.
+        var foreign = new CurrentUser(UUID.randomUUID(), "intruder@test", "WORKSHOP_ADMIN",
+                UUID.randomUUID(), null);
+        assertEquals("JOB_NOT_FOUND",
+                assertThrows(ApiException.class, () -> admin.setEvidenceCustomerVisibility(
+                        foreign, jobId, documentId,
+                        new com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest(true)))
+                        .code());
+
+        // Only DOCUMENT evidence is shareable through this control.
+        String photoId = jdbc.queryForObject(
+                "SELECT id FROM platform_evidence_assets WHERE job_id=? AND type='PHOTO' LIMIT 1",
+                String.class, jobId);
+        assertEquals("EVIDENCE_NOT_FOUND",
+                assertThrows(ApiException.class, () -> admin.setEvidenceCustomerVisibility(
+                        workshopAdmin, jobId, photoId,
+                        new com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest(true)))
+                        .code());
+    }
+
     private String contentHash(String storageKey) throws Exception {
         byte[] stored = storage.get(storageKey);
         return java.util.HexFormat.of()

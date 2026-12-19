@@ -42,6 +42,25 @@ public class CleanPublicReportReader {
     public record Photo(byte[] bytes, String mime) {
     }
 
+    /** One customer-shared DOCUMENT evidence row (R2-02). */
+    public record DocumentRow(
+            String id,
+            String storageKey,
+            String mime,
+            String captionEn,
+            String captionAr,
+            long bytes) {
+    }
+
+    private static final org.springframework.jdbc.core.RowMapper<DocumentRow> DOCUMENT_MAPPER =
+            (rs, i) -> new DocumentRow(
+                    rs.getString("id"),
+                    rs.getString("storage_key"),
+                    rs.getString("mime"),
+                    rs.getString("caption_en"),
+                    rs.getString("caption_ar"),
+                    rs.getLong("bytes"));
+
     private final JdbcTemplate jdbc;
     private final ObjectStorage storage;
     private final PiiCipher piiCipher;
@@ -124,6 +143,34 @@ public class CleanPublicReportReader {
                     rs.getString("normalized_key"), null, mime,
                     rs.getLong("bytes"), nullableInt(rs, "width"), nullableInt(rs, "height"));
         }, jobId);
+    }
+
+    /**
+     * Every DOCUMENT evidence row the workshop explicitly shared with the
+     * customer (Q135 default stays hidden). Non-visible documents are never
+     * listed - the caller cannot tell they exist.
+     */
+    public java.util.List<DocumentRow> publicDocuments(String jobId) {
+        return jdbc.query("""
+                SELECT id, storage_key, mime, caption_en, caption_ar, bytes
+                FROM platform_evidence_assets
+                WHERE job_id = ? AND type = 'DOCUMENT' AND status = 'VERIFIED'
+                  AND deleted_at IS NULL AND customer_visible = TRUE
+                  AND storage_key IS NOT NULL AND storage_key <> ''
+                ORDER BY captured_at, id
+                """, DOCUMENT_MAPPER, jobId);
+    }
+
+    /** One shared document, scoped to the job the public token resolved to. */
+    public Optional<DocumentRow> document(String jobId, java.util.UUID documentId) {
+        return jdbc.query("""
+                SELECT id, storage_key, mime, caption_en, caption_ar, bytes
+                FROM platform_evidence_assets
+                WHERE job_id = ? AND id = ? AND type = 'DOCUMENT' AND status = 'VERIFIED'
+                  AND deleted_at IS NULL AND customer_visible = TRUE
+                  AND storage_key IS NOT NULL AND storage_key <> ''
+                """, DOCUMENT_MAPPER, jobId, documentId.toString())
+                .stream().findFirst();
     }
 
     public Optional<Photo> video(String token, java.util.UUID assetId) {

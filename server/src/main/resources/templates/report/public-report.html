@@ -186,6 +186,7 @@
         <li><a href="#photos"><span>06</span><span th:text="${r.labels.photos}"></span></a></li>
         <li><a href="#videos"><span>07</span><span th:text="${r.labels.inspectionVideos}"></span></a></li>
         <li><a href="#verification"><span>08</span><span th:text="${r.labels.verification}"></span></a></li>
+        <li th:if="${!#lists.isEmpty(r.supportingDocuments)}"><a href="#documents"><span>09</span><span th:text="${r.labels.supportingDocuments}"></span></a></li>
       </ol>
     </nav>
 
@@ -583,6 +584,24 @@
           <span th:text="${r.labels.downloadPdf}"></span>
         </a>
       </div>
+    </section>
+
+    <!-- 09 Supporting documents (only what the workshop explicitly shared) -->
+    <section class="chapter" id="documents" th:if="${!#lists.isEmpty(r.supportingDocuments)}" aria-labelledby="documents-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">09</span>
+        <h2 id="documents-title" th:text="${r.labels.supportingDocuments}"></h2>
+        <p class="chapter__lede" th:text="${r.labels.supportingDocumentsSubtitle}"></p>
+      </header>
+      <ul class="not-checked">
+        <li th:each="doc : ${r.supportingDocuments}">
+          <span class="not-checked__title">
+            <strong th:text="${doc.label}"></strong>
+            <span class="chip chip--quiet" th:text="${doc.mime}"></span>
+          </span>
+          <a class="btn btn--ghost" th:href="${doc.url}" th:text="${r.labels.documentDownload}"></a>
+        </li>
+      </ul>
     </section>
 
     <!-- Appendix -->

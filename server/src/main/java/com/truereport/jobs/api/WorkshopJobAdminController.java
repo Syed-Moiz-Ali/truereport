@@ -10,6 +10,8 @@ import com.truereport.jobs.api.WorkshopJobDtos.AssignmentDto;
 import com.truereport.jobs.api.WorkshopJobDtos.AvailableTemplateDto;
 import com.truereport.jobs.api.WorkshopJobDtos.CancelJobRequest;
 import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
+import com.truereport.jobs.api.WorkshopJobDtos.EvidenceVisibilityRequest;
+import com.truereport.jobs.api.WorkshopJobDtos.ReviewEvidenceDto;
 import com.truereport.jobs.api.WorkshopJobDtos.JobConsentRequest;
 import com.truereport.jobs.api.WorkshopJobDtos.JobDto;
 import com.truereport.jobs.api.WorkshopJobDtos.JobPageDto;
@@ -204,6 +206,17 @@ public class WorkshopJobAdminController {
                 .contentType(MediaType.parseMediaType(content.mime()))
                 .cacheControl(CacheControl.noStore())
                 .body(content.bytes());
+    }
+
+    /** R2-02: shares or hides one DOCUMENT evidence file on the customer report. */
+    @PutMapping("/jobs/{id}/evidence/{evidenceId}/customer-visibility")
+    public ReviewEvidenceDto evidenceCustomerVisibility(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @PathVariable String evidenceId,
+            @RequestBody(required = false) EvidenceVisibilityRequest request) {
+        return service.setEvidenceCustomerVisibility(
+                currentUserService.require(authentication), id, evidenceId, request);
     }
 
     @GetMapping("/jobs/{id}/signature/content")

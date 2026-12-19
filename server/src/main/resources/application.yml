@@ -390,6 +390,12 @@ truereport:
     public-base-url: ${PUBLIC_BASE_URL:}
     chrome-path: ${CHROME_PATH:}
     worker-delay-ms: ${REPORT_WORKER_DELAY_MS:2000}
+    # R2-02: signed per-document links on the public report. The secret is
+    # env-only; when blank a purpose-derived key from JWT_SECRET is used, so
+    # no deployment needs a new mandatory secret. Rotating it invalidates
+    # every outstanding document link (they are short-lived anyway).
+    document-link-secret: ${PUBLIC_DOCUMENT_LINK_SECRET:}
+    document-link-ttl: ${PUBLIC_DOCUMENT_LINK_TTL:PT15M}
   dev:
     seed-enabled: ${DEV_SEED_ENABLED:false}
     seed-password: ${DEV_SEED_PASSWORD:}

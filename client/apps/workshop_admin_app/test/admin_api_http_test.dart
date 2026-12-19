@@ -658,6 +658,15 @@ void main() {
         fake.bytesResponse = [9, 9];
         expect(await api.reviewEvidenceBytes('j1', 'ev1'), [9, 9]);
         expect(fake.last.path, contains('/evidence/ev1/content'));
+
+        await api.setEvidenceCustomerVisibility(
+          'j1',
+          'ev1',
+          customerVisible: true,
+        );
+        expect(fake.last.method, 'PUT');
+        expect(fake.last.path, contains('/evidence/ev1/customer-visibility'));
+        expect((fake.last.body as Map)['customerVisible'], isTrue);
         expect(await api.jobSignatureBytes('j1'), [9, 9]);
         expect(fake.last.path, contains('/signature/content'));
 

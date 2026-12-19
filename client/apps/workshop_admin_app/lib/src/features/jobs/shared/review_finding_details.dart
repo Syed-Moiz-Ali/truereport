@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
 import 'review_video_dialog.dart';
 
@@ -65,12 +66,21 @@ class ReviewFindingDetails extends ConsumerWidget {
               ...finding.evidenceDocuments,
             ])
               if (raw is Map && raw['id'] is String)
-                TextButton.icon(
-                  icon: Icon(_evidenceIcon(raw['type'])),
-                  label: Text(
-                    '${t(_evidenceLabelKey(raw['type']))} · ${raw['id'].toString().substring(0, 8)}',
-                  ),
-                  onPressed: () => _openEvidence(context, ref, raw),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton.icon(
+                      icon: Icon(_evidenceIcon(raw['type'])),
+                      label: Text(
+                        '${t(_evidenceLabelKey(raw['type']))} · ${raw['id'].toString().substring(0, 8)}',
+                      ),
+                      onPressed: () => _openEvidence(context, ref, raw),
+                    ),
+                    // R2-02: DOCUMENT evidence only appears on the customer
+                    // report when shared - the switch starts hidden (Q135).
+                    if (raw['type'] == 'DOCUMENT')
+                      _EvidenceVisibilityAction(jobId: jobId, evidence: raw),
+                  ],
                 ),
           ],
         ),
@@ -162,5 +172,66 @@ class ReviewFindingDetails extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+/// Per-document customer sharing toggle. The server owns the flag; the local
+/// state only mirrors the last accepted answer so the icon flips immediately
+/// inside the open sheet.
+class _EvidenceVisibilityAction extends ConsumerStatefulWidget {
+  const _EvidenceVisibilityAction({
+    required this.jobId,
+    required this.evidence,
+  });
+
+  final String jobId;
+  final Map evidence;
+
+  @override
+  ConsumerState<_EvidenceVisibilityAction> createState() =>
+      _EvidenceVisibilityActionState();
+}
+
+class _EvidenceVisibilityActionState
+    extends ConsumerState<_EvidenceVisibilityAction> {
+  late bool _visible = widget.evidence['customerVisible'] == true;
+  bool _busy = false;
+
+  Future<void> _toggle() async {
+    final t = UiStrings.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(adminApiProvider)
+          .setEvidenceCustomerVisibility(
+            widget.jobId,
+            widget.evidence['id'] as String,
+            customerVisible: !_visible,
+          );
+      if (!mounted) return;
+      setState(() => _visible = !_visible);
+      ref.invalidate(jobReviewProvider(widget.jobId));
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(t(WorkshopAdminKeys.commonLoadFailed))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    return IconButton(
+      key: Key('evidence-share-${widget.evidence['id']}'),
+      tooltip: t(WorkshopAdminKeys.jobsShare),
+      icon: Icon(
+        _visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      ),
+      onPressed: _busy ? null : _toggle,
+    );
   }
 }

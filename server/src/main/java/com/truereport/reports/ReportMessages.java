@@ -253,7 +253,11 @@ public final class ReportMessages {
                     "signedVerifiedBy",
                     "issued",
                     "specsOrigin",
-                    "signature");
+                    "signature",
+                    "supportingDocuments",
+                    "supportingDocumentsSubtitle",
+                    "supportingDocument",
+                    "documentDownload");
 
     private ReportMessages() {
     }
