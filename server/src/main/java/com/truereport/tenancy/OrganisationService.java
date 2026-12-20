@@ -276,6 +276,31 @@ public class OrganisationService {
                 .toList();
     }
 
+    /**
+     * M2-06: branches a manager may act on (the transfer target picker).
+     * Organisation from the session only; ORG_OWNER/ORG_ADMIN see every
+     * branch, AREA_MANAGER only the assigned ones, WORKSHOP_ADMIN the branches
+     * of its organisation (the transfer source stays limited to its own
+     * branch in the transfer service).
+     */
+    @Transactional(readOnly = true)
+    public List<BranchDto> managementBranches(CurrentUser caller) {
+        UUID organisationId = caller.requireOrg();
+        String orgRole = caller.effectiveOrgRole();
+        boolean branchManager = caller.isWorkshopAdmin() && caller.workshopId() != null;
+        if (orgRole == null && !branchManager) {
+            throw ApiException.forbidden();
+        }
+        return workshops.findByOrganisationId(organisationId).stream()
+                .filter(workshop -> "ACTIVE".equals(workshop.getStatus()))
+                .filter(workshop -> !"AREA_MANAGER".equals(orgRole)
+                        || caller.authorisedBranchIds().contains(workshop.getId()))
+                .sorted(Comparator.comparing(Workshop::getName, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(w -> w.getId().toString()))
+                .map(this::toDto)
+                .toList();
+    }
+
     private void requirePlatform(CurrentUser caller) {
         if (caller == null || !caller.isPlatformAdmin()) {
             throw ApiException.forbidden();

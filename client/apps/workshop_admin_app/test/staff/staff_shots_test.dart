@@ -54,6 +54,8 @@ const Map<String, String> _enMessages = <String, String>{
   'staffAccess': 'Access',
   'staffCredentials': 'Credentials',
   'staffLifecycle': 'Lifecycle',
+  'transfer': 'Transfer',
+  'wsBranch': 'Branch',
   'staffSelfNote': 'You cannot deactivate your own account.',
   'roleTechnician': 'Technician',
   'roleWorkshopAdmin': 'Workshop Admin',
@@ -76,6 +78,8 @@ const Map<String, String> _arMessages = <String, String>{
   'staffTitle': 'الفريق',
   'staffCountSummary': '{count} أعضاء · {active} نشط',
   'staffAdd': 'إضافة عضو',
+  'transfer': 'التحويل',
+  'wsBranch': 'الفرع',
   'roleTechnician': 'فني',
   'roleWorkshopAdmin': 'مدير الورشة',
   'statusActive': 'نشط',
@@ -390,7 +394,9 @@ void main() {
         location: '/workshop/staff/tech-1',
       ),
     );
-    await tester.ensureVisible(find.byKey(const Key('staff-deactivate-button')));
+    await tester.ensureVisible(
+      find.byKey(const Key('staff-deactivate-button')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('staff-deactivate-button')));
     await tester.pumpAndSettle();

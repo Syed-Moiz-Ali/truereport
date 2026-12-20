@@ -15,6 +15,8 @@ import com.truereport.identity.api.HierarchyResponse;
 import com.truereport.identity.api.HierarchyWorkshopDto;
 import com.truereport.identity.api.PlatformAccountDto;
 import com.truereport.identity.api.PlatformAdminDto;
+import com.truereport.identity.api.TransferSummaryDto;
+import com.truereport.shared.taxonomy.JobStatuses;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -425,8 +427,80 @@ public class HierarchyService {
         return account(user, primary);
     }
 
+    /**
+     * M2-06: pre-transfer review of the server-visible outstanding work of a
+     * manageable account, scoped to the branch the account leaves. Unsynced
+     * offline work is invisible to the server (M1-11), hence the always-true
+     * {@code offlineWorkMayExist} flag; the client shows that warning and the
+     * transfer is never blocked on it (Q137 default).
+     */
+    @Transactional(readOnly = true)
+    public TransferSummaryDto transferSummary(CurrentUser actor, UUID userId) {
+        User user = requireUser(userId);
+        if (user.isPlatformAdmin()) {
+            throw ApiException.conflict("PLATFORM_ADMIN_TRANSFER",
+                    "Platform Admin accounts do not belong to a workshop");
+        }
+        WorkshopMembership membership = memberships
+                .findFirstByUserIdAndStatusAndPrimaryTrue(userId, "ACTIVE")
+                .orElseThrow(() -> ApiException.conflict("NO_ACTIVE_MEMBERSHIP",
+                        "Account has no active workshop"));
+        Workshop source = workshops.findById(membership.getWorkshopId())
+                .orElseThrow(ApiException::notFound);
+        authorizeTransferSource(actor, source);
+
+        long open = 0;
+        long inProgress = 0;
+        long pendingReview = 0;
+        LocalDateTime lastActivity = null;
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT status, COUNT(*) AS job_count, MAX(updated_at) AS last_activity
+                FROM platform_jobs
+                WHERE workshop_id = ? AND assigned_technician_id = ?
+                GROUP BY status
+                """, source.getId().toString(), userId.toString());
+        for (Map<String, Object> row : rows) {
+            String status = (String) row.get("status");
+            long count = ((Number) row.get("job_count")).longValue();
+            if (JobStatuses.OPEN.contains(status)) {
+                open += count;
+            }
+            if (JobStatuses.IN_PROGRESS.equals(status)) {
+                inProgress = count;
+            }
+            if (JobStatuses.PENDING_REVIEW.equals(status)) {
+                pendingReview = count;
+            }
+            Object raw = row.get("last_activity");
+            LocalDateTime at = raw instanceof java.sql.Timestamp timestamp
+                    ? timestamp.toLocalDateTime()
+                    : (LocalDateTime) raw;
+            if (at != null && (lastActivity == null || at.isAfter(lastActivity))) {
+                lastActivity = at;
+            }
+        }
+        return new TransferSummaryDto(user.getId(), user.getDisplayName(),
+                source.getOrganisationId(), source.getId(), source.getName(),
+                open, inProgress, pendingReview,
+                lastActivity == null ? null : lastActivity.toString(), true);
+    }
+
+    /**
+     * M2-06 management transfer over the existing mechanism (no new transfer
+     * path): in-organisation transfers by ORG_OWNER/ORG_ADMIN (any branch),
+     * AREA_MANAGER (assigned branches only) or WORKSHOP_ADMIN (source branch
+     * only); cross-organisation transfers stay Platform Admin-only (Q138
+     * default - dual-tenant approval is an open founder decision).
+     *
+     * <p>Outstanding work never moves: jobs keep their branch and the
+     * technician's unsynchronised offline work stays on the device bound to
+     * the old user/org/workshop (M1-11). The transfer is therefore allowed
+     * with a warning, not blocked (Q137 default), and the audit entry records
+     * the outstanding-job count so management can run recovery.
+     */
     @Transactional
     public PlatformAccountDto transferUser(CurrentUser actor, UUID userId, UUID targetWorkshopId, String reason) {
+        String checkedReason = requireTransferReason(reason);
         User user = requireUser(userId);
         if (user.isPlatformAdmin()) {
             throw ApiException.conflict("PLATFORM_ADMIN_TRANSFER", "Platform Admin accounts do not belong to a workshop");
@@ -438,6 +512,9 @@ public class HierarchyService {
         if (oldWorkshopId.equals(target.getId())) {
             throw ApiException.conflict("ALREADY_IN_WORKSHOP", "Account already belongs to this workshop");
         }
+        Workshop source = workshops.findById(oldWorkshopId).orElseThrow(ApiException::notFound);
+        authorizeTransferSource(actor, source);
+        authorizeTransferTarget(actor, target);
         if (membership.getRole() == WorkshopRole.WORKSHOP_ADMIN
                 && memberships.countByWorkshopIdAndRoleAndStatus(oldWorkshopId,
                 WorkshopRole.WORKSHOP_ADMIN, "ACTIVE") <= 1) {
@@ -446,14 +523,80 @@ public class HierarchyService {
         if (memberships.findByWorkshopIdAndUserId(target.getId(), userId).isPresent()) {
             throw ApiException.conflict("MEMBERSHIP_EXISTS", "Account already has a membership in the target workshop");
         }
+        Long outstanding = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_jobs
+                WHERE workshop_id = ? AND assigned_technician_id = ?
+                  AND status IN ('DRAFT','SCHEDULED','ASSIGNED','IN_PROGRESS','PENDING_REVIEW')
+                """, Long.class, source.getId().toString(), userId.toString());
         membership.setWorkshopId(target.getId());
         membership.setPrimary(true);
         memberships.save(membership);
         revokeSessions(userId);
-        audit(actor, target.getId(), userId, "ACCOUNT_TRANSFERRED", reason,
-                Map.of("fromWorkshopId", oldWorkshopId.toString(),
-                        "toWorkshopId", target.getId().toString()));
+        Map<String, String> after = new java.util.LinkedHashMap<>();
+        after.put("fromWorkshopId", oldWorkshopId.toString());
+        after.put("toWorkshopId", target.getId().toString());
+        after.put("fromOrganisationId", String.valueOf(source.getOrganisationId()));
+        after.put("toOrganisationId", String.valueOf(target.getOrganisationId()));
+        after.put("role", membership.getRole().name());
+        after.put("outstandingJobs", String.valueOf(outstanding));
+        audit(actor, target.getId(), userId, "ACCOUNT_TRANSFERRED", checkedReason, after);
         return account(user, membership);
+    }
+
+    private String requireTransferReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REASON_REQUIRED",
+                    null, "A reason is required");
+        }
+        String trimmed = reason.trim();
+        if (trimmed.length() > 255) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REASON_TOO_LONG",
+                    null, "The reason must be at most 255 characters");
+        }
+        return trimmed;
+    }
+
+    /** Who may act on the source branch's membership. Neutral 404 on scope denial. */
+    private void authorizeTransferSource(CurrentUser actor, Workshop source) {
+        if (actor == null) {
+            throw ApiException.forbidden();
+        }
+        if (actor.isPlatformAdmin()) {
+            return;
+        }
+        if (actor.organisationId() == null
+                || !actor.organisationId().equals(source.getOrganisationId())) {
+            throw ApiException.notFound();
+        }
+        String orgRole = actor.effectiveOrgRole();
+        if ("ORG_OWNER".equals(orgRole) || "ORG_ADMIN".equals(orgRole)) {
+            return;
+        }
+        if ("AREA_MANAGER".equals(orgRole)) {
+            actor.requireBranch(source.getId());
+            return;
+        }
+        if (actor.isWorkshopAdmin() && actor.workshopId() != null) {
+            if (!source.getId().equals(actor.workshopId())) {
+                throw ApiException.notFound();
+            }
+            return;
+        }
+        throw ApiException.forbidden();
+    }
+
+    /** Target rules: same organisation for managers; Platform Admin crosses orgs. */
+    private void authorizeTransferTarget(CurrentUser actor, Workshop target) {
+        if (actor.isPlatformAdmin()) {
+            return;
+        }
+        if (actor.organisationId() == null
+                || !actor.organisationId().equals(target.getOrganisationId())) {
+            throw ApiException.forbidden();
+        }
+        if ("AREA_MANAGER".equals(actor.effectiveOrgRole())) {
+            actor.requireBranch(target.getId());
+        }
     }
 
     @Transactional(readOnly = true)

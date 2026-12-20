@@ -189,6 +189,21 @@ final workshopSettingsProvider = FutureProvider.autoDispose<WorkshopSettings>((
   return ref.watch(adminApiProvider).workshopSettings();
 });
 
+/// M2-06 transfer cockpit: destination branches (server-scoped by role) and
+/// the outstanding-work review of one staff member. Tenant-keyed like every
+/// other branch-scoped provider so a switch cannot show the old branch.
+final transferBranchesProvider =
+    FutureProvider.autoDispose<List<TransferBranch>>((ref) {
+      ref.watch(tenantKeyProvider);
+      return ref.watch(adminApiProvider).transferBranches();
+    });
+
+final transferSummaryProvider = FutureProvider.autoDispose
+    .family<TransferSummary, String>((ref, userId) {
+      ref.watch(tenantKeyProvider);
+      return ref.watch(adminApiProvider).transferSummary(userId);
+    });
+
 final workshopCategoriesProvider = FutureProvider.autoDispose<List<Category>>((
   ref,
 ) {

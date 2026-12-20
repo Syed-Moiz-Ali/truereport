@@ -105,6 +105,13 @@ class ApiEndpoints {
   String orgWebhookDeliveries(String id) =>
       '$_root/org/webhooks/$id/deliveries';
 
+  // M2-06 management transfer cockpit (org-scoped; the server authorises by
+  // role and branch, so a WORKSHOP_ADMIN session may call these too).
+  String get orgBranches => '$_root/org/branches';
+  String orgStaffTransferSummary(String userId) =>
+      '$_root/org/staff/$userId/transfer-summary';
+  String orgStaffTransfer(String userId) => '$_root/org/staff/$userId/transfer';
+
   // M4-07: the public brand for a known organisation slug (M4-05 §F) - the
   // technician path (§L: technicians get 403 on the authenticated endpoint).
   String publicBranding(String slug) =>

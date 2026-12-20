@@ -444,6 +444,59 @@ class StaffMember {
   );
 }
 
+/// M2-06: one branch offered by the transfer target picker.
+class TransferBranch {
+  const TransferBranch({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  factory TransferBranch.fromJson(Map<String, dynamic> json) => TransferBranch(
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+  );
+}
+
+/// M2-06: pre-transfer outstanding-work review. Counts are the server-visible
+/// work in the branch being left; unsynchronised offline work is never visible
+/// to the server, so [offlineWorkMayExist] is always true by design.
+class TransferSummary {
+  const TransferSummary({
+    required this.userId,
+    required this.displayName,
+    required this.currentWorkshopId,
+    required this.currentWorkshopName,
+    required this.openJobs,
+    required this.inProgressJobs,
+    required this.pendingReviewJobs,
+    this.lastActivityAt,
+    this.offlineWorkMayExist = true,
+  });
+
+  final String userId;
+  final String displayName;
+  final String currentWorkshopId;
+  final String currentWorkshopName;
+  final int openJobs;
+  final int inProgressJobs;
+  final int pendingReviewJobs;
+  final String? lastActivityAt;
+  final bool offlineWorkMayExist;
+
+  factory TransferSummary.fromJson(Map<String, dynamic> json) =>
+      TransferSummary(
+        userId: json['userId'] as String,
+        displayName: json['displayName'] as String? ?? '',
+        currentWorkshopId: json['currentWorkshopId'] as String? ?? '',
+        currentWorkshopName: json['currentWorkshopName'] as String? ?? '',
+        openJobs: (json['openJobs'] as num?)?.toInt() ?? 0,
+        inProgressJobs: (json['inProgressJobs'] as num?)?.toInt() ?? 0,
+        pendingReviewJobs: (json['pendingReviewJobs'] as num?)?.toInt() ?? 0,
+        lastActivityAt: json['lastActivityAt'] as String?,
+        offlineWorkMayExist: json['offlineWorkMayExist'] as bool? ?? true,
+      );
+}
+
 /// JC-04 branch switch for technician job creation.
 class WorkshopSettings {
   const WorkshopSettings({required this.technicianCreateJobs});

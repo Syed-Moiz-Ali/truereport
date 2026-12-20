@@ -81,6 +81,19 @@ abstract class AdminApi {
     bool? canCreateJobs,
   );
 
+  /// M2-06: branches the transfer cockpit may offer as a destination.
+  Future<List<TransferBranch>> transferBranches();
+
+  /// M2-06: outstanding-work review before a transfer.
+  Future<TransferSummary> transferSummary(String userId);
+
+  /// M2-06: moves a technician to another branch (reason required).
+  Future<PlatformAccount> transferStaff(
+    String userId,
+    String workshopId,
+    String reason,
+  );
+
   Future<List<Category>> categories();
 
   Future<Category> createCategory(String slug, String labelEn, String labelAr);
@@ -663,6 +676,36 @@ class HttpAdminApi implements AdminApi {
       body: {'canCreateJobs': canCreateJobs},
     );
     return StaffMember.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<TransferBranch>> transferBranches() async {
+    final data = await _api.getDynamic(_endpoints.orgBranches);
+    return (data as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(TransferBranch.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<TransferSummary> transferSummary(String userId) async {
+    final data = await _api.getDynamic(
+      _endpoints.orgStaffTransferSummary(userId),
+    );
+    return TransferSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> transferStaff(
+    String userId,
+    String workshopId,
+    String reason,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints.orgStaffTransfer(userId),
+      body: {'workshopId': workshopId, 'reason': reason},
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
   }
 
   @override

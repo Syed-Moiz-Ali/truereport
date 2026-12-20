@@ -7,6 +7,7 @@ import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_creation_override_card.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_transfer_sheet.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
@@ -309,6 +310,14 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                   ),
                 );
 
+                final canTransfer =
+                    member.role == 'TECHNICIAN' &&
+                    !isSelf &&
+                    member.status == 'ACTIVE';
+                final transferCard = canTransfer
+                    ? StaffTransferCard(member: member)
+                    : null;
+
                 final canSubmitInline =
                     !_busy &&
                     staffPasswordAcceptable(_password.text) &&
@@ -467,7 +476,20 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                             ),
                           ),
                           const SizedBox(width: 20),
-                          Expanded(flex: 5, child: lifecycleCard),
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                lifecycleCard,
+                                if (transferCard != null) ...[
+                                  const SizedBox(height: 16),
+                                  transferCard,
+                                ],
+                              ],
+                            ),
+                          ),
                         ],
                       )
                     else ...[
@@ -479,6 +501,10 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                       ],
                       const SizedBox(height: 16),
                       lifecycleCard,
+                      if (transferCard != null) ...[
+                        const SizedBox(height: 16),
+                        transferCard,
+                      ],
                     ],
                   ],
                 );
