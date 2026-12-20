@@ -199,3 +199,9 @@ Effort: ~8–10 cards pilot; remaining 2–4 post-pilot. Estimates folded into r
 - Q141 Stages in pilot offering or post-pilot? Default: ordered categories for pilot; stages post-pilot unless a pilot service needs them.
 - Q142 AREA_MANAGER template edit rights (default: read-only).
 - Q143 `job.scope/service_type` mapping semantics (audit item) — fix vs keep after TPL0-01 evidence.
+
+## Append 2026-12-16 (founder decision): automatic identifier generation
+
+Applies to this initiative's entities: technical code/id/slug/version inputs are removed from forms
+and generated server-side (see 00-decisions.md inventory). Rename/translation never regenerates ids;
+existing codes preserved; clone/duplicate mints new ids for new entities only.

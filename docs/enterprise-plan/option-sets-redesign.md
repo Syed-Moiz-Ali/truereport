@@ -310,3 +310,9 @@ O2: risk = dead actions remain → acceptance grep. O3: risk = picker regression
 O4: risk = historical drift → byte-identical fixtures; rollback = revert (no data touched).
 O5: risk = cross-tenant leak → isolation suite; rollback = ignore new column.
 O6: risk = hidden consumer → 410 window first. O7: regression only.
+
+## Append 2026-12-16 (founder decision): automatic identifier generation
+
+Applies to this initiative's entities: technical code/id/slug/version inputs are removed from forms
+and generated server-side (see 00-decisions.md inventory). Rename/translation never regenerates ids;
+existing codes preserved; clone/duplicate mints new ids for new entities only.

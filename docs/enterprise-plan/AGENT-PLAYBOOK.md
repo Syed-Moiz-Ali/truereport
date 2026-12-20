@@ -57,3 +57,10 @@ If reality differs from the spec (moved code, different behaviour, missing file)
 3. Add/adjust the issue in `issue-register.md` + a line in `open-questions.md`.
 4. Stop the session with a blocked/scope-change report (CARD-WORKFLOW templates).
 5. Resume only after founder/architect resolution is recorded in the files.
+
+## Hard rule added 2026-12-16 (founder): identifiers are backend-generated
+
+Never ask users to type technical ids/codes/slugs/version numbers. Use existing generators
+(UuidV7, reference allocators, version sequences). Keep request DTOs accepting optional legacy
+code fields until all clients stop sending them; never regenerate existing codes.
+See 00-decisions.md "Automatic identifier and code generation" for the inventory.

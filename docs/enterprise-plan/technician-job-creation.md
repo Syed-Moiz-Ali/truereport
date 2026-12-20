@@ -272,3 +272,9 @@ Technicians are bound to ONE active organisation+workshop assignment set exclusi
 - Self-created jobs (JC-01..08) unchanged: org/workshop come from backend context only; technicians never select them.
 - Unchanged: multi-branch management navigation in workshop admin app for ORG_OWNER/ORG_ADMIN/AREA_MANAGER (management capability is a different operation from technician assignment).
 - Acceptance: one active branch per technician; login opens it directly; tech cannot change org/branch; management transfer revokes old access; historical inspections stay with original branch; offline work protected; cross-tenant isolation preserved.
+
+## Append 2026-12-16 (founder decision): automatic identifier generation
+
+Applies to this initiative's entities: technical code/id/slug/version inputs are removed from forms
+and generated server-side (see 00-decisions.md inventory). Rename/translation never regenerates ids;
+existing codes preserved; clone/duplicate mints new ids for new entities only.

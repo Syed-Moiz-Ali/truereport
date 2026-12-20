@@ -282,3 +282,9 @@ Extends §§5–8, §20, §24 above; card IDs unchanged, scopes widened as noted
   C4-01 gains field-scoped bands + precision/bounds validation + road-test evidence
   restriction; C5-01 gains DOCUMENT-visibility + measurement-history fixtures;
   C6-01 gains discipline starter packs (Q121/Q124 already open).
+
+## Append 2026-12-16 (founder decision): automatic identifier generation
+
+Applies to this initiative's entities: technical code/id/slug/version inputs are removed from forms
+and generated server-side (see 00-decisions.md inventory). Rename/translation never regenerates ids;
+existing codes preserved; clone/duplicate mints new ids for new entities only.
