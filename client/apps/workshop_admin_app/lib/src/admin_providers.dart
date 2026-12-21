@@ -192,6 +192,8 @@ final workshopSettingsProvider = FutureProvider.autoDispose<WorkshopSettings>((
 /// M2-06 transfer cockpit: destination branches (server-scoped by role) and
 /// the outstanding-work review of one staff member. Tenant-keyed like every
 /// other branch-scoped provider so a switch cannot show the old branch.
+/// REC-04 reuses the same directory call for the select-branch chooser
+/// (`GET /api/v1/org/branches`), so both surfaces list one server truth.
 final transferBranchesProvider =
     FutureProvider.autoDispose<List<TransferBranch>>((ref) {
       ref.watch(tenantKeyProvider);

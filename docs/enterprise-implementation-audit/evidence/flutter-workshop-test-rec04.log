@@ -1,0 +1,2545 @@
+﻿Resolving dependencies in `E:\syed_moiz_ali\bitlogix\truereport\client`...
+Downloading packages...
+  android_file_picker 2.1.5 (2.4.1 available)
+  cli_launcher 0.3.4+1 (0.3.5 available)
+  cli_util 0.6.0 (0.6.2 available)
+  code_assets 2.1.0 (2.2.0 available)
+  conventional_commit 0.6.1+1 (1.0.2 available)
+  cross_file 0.3.5+5 (0.4.1 available)
+  crypto 3.0.6 (3.0.8 available)
+  cupertino_ui 1.1.5 (1.1.8 available)
+  dbus 0.8.0 (0.8.1 available)
+  drift 2.35.3 (2.36.0 available)
+  file_picker 13.3.3 (13.6.3 available)
+  file_picker_darwin 2.5.1 (2.7.1 available)
+  file_picker_linux 2.0.4 (2.1.0 available)
+  file_picker_platform_interface 4.2.0 (4.5.0 available)
+  file_picker_web 4.2.1 (4.4.0 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_svg 2.3.2 (2.6.0 available)
+  go_router 18.1.2 (18.2.1 available)
+  html 0.15.7 (0.15.8 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image_picker_ios 0.8.13+14 (0.8.13+16 available)
+  jni 1.1.1 (1.3.0 available)
+  jni_flutter 1.0.4+1 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.9.0 (1.14.0 available)
+  melos 8.10.0 (8.11.1 available)
+  native_toolchain_c 0.19.5 (0.19.7 available)
+  objective_c 9.6.2 (9.6.4 available)
+  path_provider 2.1.5 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.6.0 (2.6.1 available)
+  path_provider_linux 2.2.2 (2.2.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  petitparser 7.1.0 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shared_preferences_android 2.5.4 (2.5.5 available)
+  shared_preferences_foundation 2.6.1 (2.6.2 available)
+  sqlite3 3.8.0 (3.9.3 available)
+  test_api 0.7.12 (0.7.16 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_graphics 1.2.6 (1.3.2 available)
+  vector_graphics_codec 1.1.13 (1.2.0 available)
+  vector_graphics_compiler 1.3.4 (1.3.9 available)
+  video_player_android 2.12.2 (2.13.0 available)
+  video_player_avfoundation 2.12.3 (2.12.6 available)
+  web 1.1.1 (1.1.2 available)
+  windows_file_picker 2.0.2 (2.2.0 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies in `E:\syed_moiz_ali\bitlogix\truereport\client`!
+51 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart
+00:00 +0: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +1: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +2: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +3: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +4: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +5: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +6: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +7: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +8: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +9: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +10: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +11: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +12: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +13: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +14: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:00 +15: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:01 +16: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:01 +17: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:01 +18: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:01 +19: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/a11y_test.dart: shell keyboard focus advances cleanly across navigation
+00:02 +20: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_404_test.dart: unknown route shows 404 with a way home
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/notifications
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/counts
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs?page=0&size=5&status=PENDING_REVIEW
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/dashboard?days=14
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/notifications
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/notifications
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/counts
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/counts
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs?page=0&size=5&status=PENDING_REVIEW
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs?page=0&size=5&status=PENDING_REVIEW
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/dashboard?days=14
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/dashboard?days=14
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:03 +21: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: /workshop redirects to /workshop/overview
+00:03 +22: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: /workshop redirects to /workshop/overview
+00:03 +23: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: /workshop redirects to /workshop/overview
+00:03 +24: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_shots_test.dart: billing_390
+00:03 +25: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_shots_test.dart: billing_390
+00:04 +26: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_shots_test.dart: billing_390
+00:04 +27: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_shots_test.dart: billing_390
+00:04 +28: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_shots_test.dart: billing_390
+00:04 +28: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: cold /workshop/jobs/:id renders JobRecordPage inside WsShell at 1440 and dock at 390
+[Api] *** Request ***
+00:04 +29: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_shots_test.dart: billing_390
+00:04 +30: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: settings entry visibility ORG_OWNER and ORG_ADMIN see the billing entry
+00:04 +31: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: settings entry visibility ORG_OWNER and ORG_ADMIN see the billing entry
+00:04 +32: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: settings entry visibility ORG_OWNER and ORG_ADMIN see the billing entry
+00:04 +33: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: settings entry visibility ORG_OWNER and ORG_ADMIN see the billing entry
+00:04 +34: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: settings entry visibility ORG_OWNER and ORG_ADMIN see the billing entry
+00:05 +35: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: settings entry visibility ORG_OWNER and ORG_ADMIN see the billing entry
+00:05 +36: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: cold /workshop/jobs/:id renders JobRecordPage inside WsShell at 1440 and dock at 390
+00:05 +37: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: cold /workshop/jobs/:id renders JobRecordPage inside WsShell at 1440 and dock at 390
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:05 +38: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +39: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +40: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +41: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +42: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +43: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +44: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +45: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +46: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +47: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +48: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +49: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +50: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +51: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +52: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +53: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +54: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +55: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +56: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +57: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +58: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +59: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +60: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:06 +61: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:07 +62: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded
+00:07 +63: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: query params seed queue filter/search/page and Back from record returns to filtered queue
+00:07 +64: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: query params seed queue filter/search/page and Back from record returns to filtered queue
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+00:07 +65: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: query params seed queue filter/search/page and Back from record returns to filtered queue
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:07 +66: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/brand_theme_shots_test.dart: signin_390_branded_ar
+00:07 +67: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/billing/billing_test.dart: billing page download fetches the PDF and the saver records it
+00:07 +68: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: Overview hero links land on filtered queue
+00:07 +69: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: Overview hero links land on filtered queue
+00:08 +70: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: Overview hero links land on filtered queue
+00:08 +71: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: Overview hero links land on filtered queue
+00:08 +72: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/admin_router_tabs_test.dart: Overview hero links land on filtered queue
+00:08 +73: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/branding/shell_brand_name_test.dart: unbranded shell shows the platform default wordmark
+00:09 +74: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +75: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +76: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +77: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +78: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +79: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +80: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +81: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:09 +82: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/bundled_locale_test.dart: boot renders sign-in with zero manifest/bundle fetches
+00:10 +83: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/forgot_password_test.dart: forgot flow: validation, neutral sent state, cancel
+00:11 +84: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/forgot_password_test.dart: forgot flow: validation, neutral sent state, cancel
+00:11 +85: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/forgot_password_test.dart: forgot flow: validation, neutral sent state, cancel
+00:11 +86: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/forgot_password_test.dart: forgot flow: validation, neutral sent state, cancel
+00:11 +87: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/forgot_password_test.dart: forgot flow: validation, neutral sent state, cancel
+00:11 +88: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/assign_reschedule_sheets_test.dart: assign defaults to first active technician and submits reason
+00:12 +89: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/assign_reschedule_sheets_test.dart: assign defaults to first active technician and submits reason
+00:12 +90: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/assign_reschedule_sheets_test.dart: assign defaults to first active technician and submits reason
+00:12 +91: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_queue_test.dart: chip counts render All + non-zero statuses and filter narrows
+00:12 +92: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_queue_test.dart: chip counts render All + non-zero statuses and filter narrows
+00:12 +93: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_queue_test.dart: chip counts render All + non-zero statuses and filter narrows
+00:13 +94: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +95: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +96: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +97: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +98: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +99: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +100: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +101: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +102: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +103: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_shots_test.dart: jobs_390
+00:13 +104: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_queue_test.dart: search debounces 300ms and clear resets query
+00:13 +105: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_queue_test.dart: search debounces 300ms and clear resets query
+00:13 +106: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_publish_test.dart: publish creates link and shows URL and QR
+00:14 +107: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_publish_test.dart: publish creates link and shows URL and QR
+00:14 +108: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +109: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +110: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +111: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +112: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +113: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +114: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:14 +115: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:15 +116: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:15 +116: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/jobs_queue_test.dart: row tap opens detail and renders cleanly in RTL and 200%
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:15 +117: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:15 +118: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:15 +119: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:16 +120: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:16 +121: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:16 +122: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_record_test.dart: header primary action matches served actions per status
+00:16 +123: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:16 +124: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:16 +125: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:16 +126: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:17 +127: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:17 +128: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:17 +129: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:17 +130: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:17 +131: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:18 +131: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_publish_test.dart: route tests: record -> publish -> back, cold load, refresh
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+00:18 +132: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:18 +132: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_publish_test.dart: route tests: record -> publish -> back, cold load, refresh
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:18 +133: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:18 +134: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:18 +135: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: download calls reportPdf and saveReportPdf
+00:18 +136: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:19 +137: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:19 +138: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:19 +139: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:19 +140: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:19 +141: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:19 +142: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:20 +143: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: approve sends job version even without consent and navigates to record
+00:20 +144: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: required validation blocks submit, focuses field, and validates email
+00:21 +145: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: required validation blocks submit, focuses field, and validates email
+00:21 +146: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: required validation blocks submit, focuses field, and validates email
+00:21 +147: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: required validation blocks submit, focuses field, and validates email
+00:21 +148: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/publish_shots_test.dart: publish_390
+00:22 +149: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_390
+00:22 +150: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_390
+00:22 +151: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_390
+00:22 +152: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_390
+00:22 +153: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_390
+00:23 +154: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +155: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +156: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +157: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +158: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +159: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +160: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +161: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:23 +162: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:24 +163: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:24 +164: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:24 +165: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_390
+00:24 +166: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:24 +167: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:24 +167: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/publish_shots_test.dart: publish_loading
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] method: GET
+[Api] responseType: ResponseType.bytes
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] Response Text:
+[Api] []
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:24 +168: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:24 +169: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:24 +170: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:25 +170: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/publish_shots_test.dart: publish_error
+[Api] *** Request ***
+00:25 +171: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:25 +171: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/publish_shots_test.dart: publish_error
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] method: GET
+[Api] responseType: ResponseType.bytes
+[Api] followRedirects: true
+[Api] persistentConnection: true
+00:25 +172: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+00:25 +172: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/publish_shots_test.dart: publish_error
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] Response Text:
+[Api] []
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:25 +173: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: route tests: record/publish -> report -> back, manage link, cold load, refresh
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] method: GET
+[Api] responseType: ResponseType.bytes
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] Response Text:
+[Api] []
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] method: GET
+[Api] responseType: ResponseType.bytes
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] Response Text:
+[Api] []
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] method: GET
+[Api] responseType: ResponseType.bytes
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/publish-checklist
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/qr
+[Api] Response Text:
+[Api] []
+[Api] 
+[Api] 
+00:25 +174: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:25 +175: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:25 +176: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:25 +177: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:25 +178: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:25 +179: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +180: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +180: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: route tests: record -> review -> back, cold load, and refresh
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] Response Text:
+00:26 +181: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +181: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_review_test.dart: route tests: record -> review -> back, cold load, and refresh
+[Api] 
+[Api] 
+[Api] 
+00:26 +182: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +183: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +184: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +185: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +186: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +187: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +188: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +189: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: template required, technician optional, consent & UTC schedule on create
+00:26 +190: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_report_test.dart: phone order puts preview before status
+00:26 +191: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_rejected
+00:27 +192: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/record_shots_test.dart: record_rejected
+00:27 +193: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/publish_shots_test.dart: publish_documents_failed
+00:27 +194: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_1440
+00:27 +195: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_1440
+00:27 +196: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:27 +197: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:27 +197: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_loading
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/deliveries
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/delivery-channels
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/deliveries
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/deliveries
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/delivery-channels
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/delivery-channels
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:28 +198: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:28 +199: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:28 +200: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:28 +201: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:28 +202: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:28 +203: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: busy disables submit and prevents duplicate create
+00:28 +204: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:28 +205: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:28 +206: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:28 +207: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:29 +208: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:29 +209: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:29 +210: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:30 +211: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390
+00:30 +212: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/report_shots_test.dart: report_send_sheet
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/delivery/readiness?jobId=job-1
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/delivery/readiness?jobId=job-1
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/delivery/readiness?jobId=job-1
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:30 +213: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:30 +214: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:30 +215: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:30 +216: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:30 +217: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:30 +218: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:30 +219: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:31 +220: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:31 +220: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: cold load and back for /new and /:id/edit
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+00:31 +221: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:31 +221: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: cold load and back for /new and /:id/edit
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/submissions
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/history?page=0&size=20
+[Api] Response Text:
+[Api] 
+00:31 +222: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:31 +222: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: cold load and back for /new and /:id/edit
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/assignments
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/report
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/documents
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/public-link
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:31 +223: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:31 +224: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:31 +225: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:32 +226: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:32 +227: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:32 +228: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_390
+00:32 +229: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: optional VIN, year and odometer: minimal create saves nulls and invalid values block
+00:32 +229: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_error
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/job-1/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:32 +230: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: optional VIN, year and odometer: minimal create saves nulls and invalid values block
+00:32 +231: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: optional VIN, year and odometer: minimal create saves nulls and invalid values block
+00:32 +232: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: optional VIN, year and odometer: minimal create saves nulls and invalid values block
+00:33 +233: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: optional VIN, year and odometer: minimal create saves nulls and invalid values block
+00:33 +234: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/job_setup_test.dart: optional VIN, year and odometer: minimal create saves nulls and invalid values block
+00:33 +235: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:33 +236: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:33 +237: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +238: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +239: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +240: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +241: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +242: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +243: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +244: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +245: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +246: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +247: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +248: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +249: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +250: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +251: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +252: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +253: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +254: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +255: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +256: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +257: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/login_no_2fa_test.dart: fresh sign-in shows email+password, no 2FA code field
+00:34 +258: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/live_counters_test.dart: jobs queue count summary and status chips are live
+00:34 +259: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_reject_sheet
+00:34 +260: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_1024
+00:35 +261: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/setup_shots_test.dart: setup_1024
+00:35 +262: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/jobs/review_shots_test.dart: review_390_reject_feedback
+00:35 +263: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_shots_test.dart: notifications_390
+00:35 +264: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_shots_test.dart: notifications_390
+00:35 +265: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_shots_test.dart: notifications_390
+00:35 +266: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_shots_test.dart: notifications_390
+00:35 +267: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_shots_test.dart: notifications_390
+00:37 +268: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_shots_test.dart: notifications_390
+00:37 +269: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_test.dart: notifications list filters, mark read, empty-unread, and error retry
+00:37 +270: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_test.dart: notifications list filters, mark read, empty-unread, and error retry
+00:37 +271: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_test.dart: notifications list filters, mark read, empty-unread, and error retry
+00:37 +272: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_test.dart: notifications list filters, mark read, empty-unread, and error retry
+00:37 +273: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/onboarding_checklist_test.dart: shows the first-run shortcuts when the workshop has no jobs
+00:37 +274: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/onboarding_checklist_test.dart: shows the first-run shortcuts when the workshop has no jobs
+00:38 +275: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +276: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +277: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +278: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +279: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +280: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +281: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +282: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:38 +283: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:39 +284: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:39 +285: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:39 +286: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:39 +287: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:39 +287: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_test.dart: tap notification marks read and routes to /workshop/jobs/:id
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42
+[Api] method: GET
+00:39 +288: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:39 +288: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/notifications/notifications_test.dart: tap notification marks read and routes to /workshop/jobs/:id
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42/review
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42/review
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/jobs/j-42/review
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+00:40 +289: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:40 +290: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:40 +291: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_shots_test.dart: signup_step3_390
+00:40 +292: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_test.dart: sign-in page shows the signup entry and opens the wizard
+00:40 +293: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/onboarding/signup_wizard_test.dart: sign-in page shows the signup entry and opens the wizard
+00:40 +294: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:40 +295: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:40 +296: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:41 +297: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:41 +298: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:41 +299: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:41 +300: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:41 +301: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:41 +302: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +303: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +304: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +305: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +306: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +307: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +308: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +309: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +310: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +311: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +312: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_shots_test.dart: overview_390
+00:42 +313: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/overview/overview_test.dart: shows loading skeleton while counts are loading
+00:42 +314: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:43 +315: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:43 +316: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:43 +317: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:43 +318: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:43 +319: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:44 +320: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_shots_test.dart: integrations_390
+00:44 +321: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:44 +322: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:44 +323: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:44 +324: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:44 +325: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:44 +326: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:44 +327: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:45 +328: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:45 +329: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:45 +330: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:45 +331: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: owner sees the key list with prefix, scopes and status
+00:45 +332: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:45 +333: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:45 +334: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:45 +335: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +336: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +337: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +338: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +339: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +340: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +341: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +342: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +343: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_delivery_1440
+00:46 +344: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: create sheet shows the secret once, copies it, then closes
+00:46 +345: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: create sheet shows the secret once, copies it, then closes
+00:47 +346: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/integrations_test.dart: create sheet shows the secret once, copies it, then closes
+00:47 +347: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:47 +348: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +349: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +350: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +351: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +352: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +353: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +354: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +355: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +356: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: record plate displays session and language switches locale
+00:48 +357: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/webhooks_test.dart: lists subscriptions with event chips and status
+00:48 +358: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/webhooks_test.dart: lists subscriptions with event chips and status
+00:48 +359: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/webhooks_test.dart: lists subscriptions with event chips and status
+00:49 +360: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +361: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +362: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +363: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +364: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +365: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +366: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +366: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart: settings_password_error
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'settings-password-save'>]: [
+  WsButton-[<'settings-password-save'>](dependencies: [InheritedCupertinoTheme, MediaQuery, _InheritedTheme, _LocalizationsScope-[GlobalKey#8bfc8], _ScrollableScope], state: _WsButtonState#cea6b),
+]" derived an Offset (Offset(1177.1, 1005.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(1177.1, 1005.0) is outside the bounds of the root of the render tree, Size(1280.0, 900.0).
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#aea40 relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#9af49(_ReusableRenderView#3e025), HitTestEntry<HitTestTarget>#3652b(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_shots_test.dart:274:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:49 +367: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:49 +368: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:50 +369: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:50 +370: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:50 +371: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:50 +372: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_390
+00:50 +373: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +374: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +375: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +376: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +377: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +378: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +379: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:51 +380: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +381: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +382: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +383: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +384: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +385: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +386: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +387: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_test.dart: renders left rail at 1024 and bottom dock at 767
+00:52 +388: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/shell/ws_shell_shots_test.dart: shell_1440
+00:52 +389: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/settings/settings_test.dart: settings split workshop admin sees only the branch section
+00:53 +390: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:53 +391: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:53 +392: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:53 +393: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:54 +394: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:54 +395: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:54 +396: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:54 +397: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:54 +398: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:54 +399: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:55 +400: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:55 +401: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_shots_test.dart: staff_390
+00:55 +402: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:55 +403: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:55 +404: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:56 +405: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:56 +406: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:56 +407: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:56 +408: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:56 +409: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:57 +410: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:57 +411: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:57 +412: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:57 +413: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:58 +414: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_test.dart: roster filters, search URL state, no-results clear, and row navigation
+00:58 +415: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_transfer_test.dart: transfer card only for an active technician that is not me
+00:58 +416: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_transfer_test.dart: transfer card only for an active technician that is not me
+00:58 +417: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_transfer_test.dart: transfer card only for an active technician that is not me
+00:58 +418: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/staff/staff_transfer_test.dart: transfer card only for an active technician that is not me
+00:58 +419: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_shots_test.dart: builder_390
+00:58 +420: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_shots_test.dart: builder_390
+00:58 +421: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_shots_test.dart: builder_390
+00:59 +422: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_shots_test.dart: builder_390
+00:59 +423: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_shots_test.dart: builder_390
+00:59 +424: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_shots_test.dart: builder_390
+00:59 +425: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +426: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +427: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +428: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +429: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +430: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +431: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:00 +432: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:01 +433: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:01 +434: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:01 +435: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:01 +436: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:01 +437: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:01 +438: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: metadata validation, category select-all/clear, item toggle & reorder, save draft payload
+01:02 +439: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_shots_test.dart: templates_390
+01:02 +440: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_shots_test.dart: templates_390
+01:02 +441: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_shots_test.dart: templates_390
+01:02 +442: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_shots_test.dart: templates_390
+01:02 +443: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_shots_test.dart: templates_390
+01:02 +444: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:02 +445: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +446: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +447: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +448: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +449: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +450: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +451: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:03 +452: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:04 +453: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:04 +454: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:04 +455: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/builder_test.dart: publish gate: disabled when empty, translation dialog on 409
+01:04 +456: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:04 +457: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:04 +458: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:04 +459: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:04 +460: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +461: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +462: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +463: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +464: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +465: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +466: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +467: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:05 +468: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:06 +469: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:06 +470: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:06 +471: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:06 +472: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:06 +473: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:07 +474: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:07 +475: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+01:07 +476: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: index filters, counts, URL state, no-results clear, and row push
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/master/categories
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/workshop/master/items
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/master/categories
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/master/categories
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/workshop/master/items
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/workshop/master/items
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+01:07 +477: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +478: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +479: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +480: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +481: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +482: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +483: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +484: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +485: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +486: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:07 +487: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:08 +488: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:08 +488: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: version view renders categories/items, EN/AR switch refetches, read-only
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/platform/master/reasons
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/platform/master/reasons
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/platform/master/reasons
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+01:08 +489: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/template_models_and_builder_test.dart: Unified TemplateBuilderPage merges create + details + category-wise checklist on one screen
+01:08 +490: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +490: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/templates/templates_test.dart: version view renders 2 categories / 5 items and skips {} severity
+[Api] *** Request ***
+[Api] uri: http://localhost:8080/api/v1/platform/master/reasons
+[Api] method: GET
+[Api] responseType: ResponseType.json
+[Api] followRedirects: true
+[Api] persistentConnection: true
+[Api] connectTimeout: 0:00:20.000000
+[Api] sendTimeout: 0:00:30.000000
+[Api] receiveTimeout: 0:00:30.000000
+[Api] transformTimeout: null
+[Api] receiveDataWhenStatusError: true
+[Api] extra: {}
+[Api] data:
+[Api] null
+[Api] 
+[Api] *** DioException ***:
+[Api] uri: http://localhost:8080/api/v1/platform/master/reasons
+[Api] DioException [bad response]: This exception was thrown because the response has a status code of 400 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 400 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+[Api] *** Response ***
+[Api] uri: http://localhost:8080/api/v1/platform/master/reasons
+[Api] Response Text:
+[Api] 
+[Api] 
+[Api] 
+01:08 +491: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +492: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +493: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +494: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +495: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +496: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +497: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:08 +498: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +499: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +500: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +501: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +502: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +503: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +504: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +505: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +506: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +507: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +508: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +509: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +510: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +511: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +512: E:/syed_moiz_ali/bitlogix/truereport/client/apps/workshop_admin_app/test/ui/design_language_test.dart: Overview renders hero gradient and phone dock uses BackdropFilter
+01:09 +513: All tests passed!
