@@ -92,16 +92,19 @@ public class PlatformOptionSetService {
         UUID ownerOrganisationId = createOwner(actor);
         String kind = normalizeKind(request.setKind());
         requireBusinessKind(kind, "created by clients");
-        String code = requireCode(request.code());
-        if (repository.findByCode(code).isPresent()) {
-            throw ApiException.conflict("OPTION_SET_EXISTS", "Option set code already exists");
-        }
         String name = request.translations() == null || request.translations().get("name") == null
                 ? firstNonBlank(request.name(), request.nameEn())
                 : source(request.translations(), "name", firstNonBlank(request.name(), request.nameEn()));
         if (name == null) {
             throw ApiException.validation("NAME_REQUIRED", "Name is required",
                     List.of(FieldIssue.of("name", "REQUIRED", "error.field.invalid")));
+        }
+        // DEC-01: the backend owns the code; a caller-sent code stays accepted.
+        String code = request.code() != null && !request.code().isBlank()
+                ? requireCode(request.code())
+                : com.truereport.masterdata.GeneratedMasterCodes.generate("SET", name);
+        if (repository.findByCode(code).isPresent()) {
+            throw ApiException.conflict("OPTION_SET_EXISTS", "Option set code already exists");
         }
         String targetStatus = normalizeStatus(request.status());
         String domainKey = normalizeFieldDomainKey(request.domainKey());
@@ -173,9 +176,12 @@ public class PlatformOptionSetService {
             throw codesLocked();
         }
         translationGate.requireNewContentAllowed("Option value");
-        String code = requireCode(request.code());
         String label = firstNonBlank(request.label(), source(request.translations(), "label", request.labelEn()));
         translations.requireEnglishSource("label", label);
+        // DEC-01: the backend owns the code; a caller-sent code stays accepted.
+        String code = request.code() != null && !request.code().isBlank()
+                ? requireCode(request.code())
+                : com.truereport.masterdata.GeneratedMasterCodes.generate("VAL", label);
         if (repository.findValueByCode(setId, code).isPresent()) {
             throw ApiException.conflict("OPTION_VALUE_EXISTS", "Option value code already exists");
         }

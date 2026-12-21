@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public record ItemCreateRequest(
-        @NotBlank @Size(max = 60) String stableCode,
+        @Size(max = 60) String stableCode,
         @NotNull UUID categoryId,
         @Size(max = 200) String label,
         String instruction,

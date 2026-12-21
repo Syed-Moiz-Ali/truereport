@@ -309,13 +309,16 @@ void main() {
       'Catastrophic',
     );
     await tester.pumpAndSettle();
-    expect(find.text('CATASTROPHIC'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('option-value-editor-save')));
     await tester.pumpAndSettle();
 
     final body = api.addOptionValueCalls.single;
-    expect(body['code'], 'CATASTROPHIC');
+    expect(
+      body['code'],
+      '',
+      reason: 'DEC-01: the backend generates the option value code',
+    );
     expect(body['label'], 'Catastrophic');
     expect(body['sortOrder'], 3);
     // Auto-selected on return: both sheets closed, the set is on the field.
@@ -391,11 +394,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final body = api.createOptionSetCalls.single;
-    expect(body['code'], 'FLUID_CONDITION');
+    expect(body['code'], '');
     expect(body['name'], 'Fluid Condition');
     expect(body['setKind'], 'BUSINESS');
     expect(find.byKey(const Key('option-set-editor-sheet')), findsNothing);
     expect(find.byKey(const Key('issue-field-option-picker')), findsNothing);
-    expect(find.text('FLUID_CONDITION'), findsWidgets);
   });
 }

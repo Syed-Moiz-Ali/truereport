@@ -471,10 +471,8 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
   late final TextEditingController _code;
   late final TextEditingController _name;
   late final TextEditingController _order;
-  final _codeFocus = FocusNode();
   final _nameFocus = FocusNode();
   bool _busy = false;
-  String? _codeError;
   String? _nameError;
   Map<String, Map<String, String>> _translations =
       const <String, Map<String, String>>{};
@@ -482,6 +480,8 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
   @override
   void initState() {
     super.initState();
+    // DEC-01: the code is backend-owned. Kept only to preserve an existing
+    // category's immutable code on edit; a new category sends none.
     _code = TextEditingController(text: widget.category?.code ?? '');
     _name = TextEditingController(
       text: widget.draft?.name ?? widget.category?.nameEn ?? '',
@@ -500,25 +500,17 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
     _code.dispose();
     _name.dispose();
     _order.dispose();
-    _codeFocus.dispose();
     _nameFocus.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final s = widget.strings;
-    final code = _code.text.trim();
     final name = _name.text.trim();
-    final codeErr = code.isEmpty ? s(CommonKeys.validationRequiredField) : null;
     final nameErr = name.isEmpty ? s(CommonKeys.validationRequiredField) : null;
     setState(() {
-      _codeError = codeErr;
       _nameError = nameErr;
     });
-    if (codeErr != null) {
-      _codeFocus.requestFocus();
-      return;
-    }
     if (nameErr != null) {
       _nameFocus.requestFocus();
       return;
@@ -529,7 +521,7 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
     try {
       await widget.onSave(
         _CategoryDraft(
-          code: code,
+          code: _code.text.trim(),
           name: name,
           order: int.tryParse(_order.text.trim()) ?? 10,
           translations: _translations,
@@ -561,17 +553,6 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PtField(
-                key: const Key('category-field-code'),
-                label: '${s(PlatformAdminKeys.fieldCategoryCode)} *',
-                controller: _code,
-                focusNode: _codeFocus,
-                errorText: _codeError,
-                onChanged: (_) {
-                  if (_codeError != null) setState(() => _codeError = null);
-                },
-              ),
-              const SizedBox(height: 12),
               InlineTranslationTabs(
                 key: const Key('category-translation-tabs'),
                 entityType: 'CATEGORY',

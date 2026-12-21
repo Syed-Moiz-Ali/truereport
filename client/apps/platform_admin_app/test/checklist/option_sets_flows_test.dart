@@ -256,9 +256,7 @@ void main() {
 
     expect(api.createSetCalls.length, 1);
     expect(
-      find.textContaining(
-        'BRAKE_FLUID_GRADE: Option value code already exists',
-      ),
+      find.textContaining('Option value code already exists'),
       findsOneWidget,
     );
   });

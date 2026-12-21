@@ -104,8 +104,7 @@ class _OptionSetEditorSheetState extends ConsumerState<OptionSetEditorSheet> {
     super.dispose();
   }
 
-  String get _code =>
-      _isEditing ? widget.initial!.code : slugOptionCode(_name.text);
+  String get _code => _isEditing ? widget.initial!.code : '';
 
   void _addValueRow() {
     setState(() => _values.add(OptionSetDraftValueRow()));
@@ -131,22 +130,6 @@ class _OptionSetEditorSheetState extends ConsumerState<OptionSetEditorSheet> {
     final errors = <String, String>{};
     if (name.isEmpty) {
       errors['name'] = strings(CommonKeys.validationRequired);
-    }
-    if (!_isEditing && code.isEmpty) {
-      errors['code'] = strings(CommonKeys.validationRequired);
-    } else if (!_isEditing &&
-        widget.existingCodes.contains(code.toUpperCase())) {
-      errors['code'] = strings(PlatformAdminKeys.referenceErrorExists);
-    }
-    final seenCodes = <String>{};
-    for (final row in _values) {
-      final valueCode = slugOptionCode(row.label.text);
-      row.error = valueCode.isEmpty
-          ? strings(CommonKeys.validationRequired)
-          : !seenCodes.add(valueCode)
-          ? strings(PlatformAdminKeys.referenceErrorExists)
-          : null;
-      if (row.error != null) errors['values'] = row.error!;
     }
     setState(() {
       _fieldErrors = errors;
@@ -176,7 +159,7 @@ class _OptionSetEditorSheetState extends ConsumerState<OptionSetEditorSheet> {
                   for (final row in _values)
                     OptionValueDraft(
                       label: row.label.text.trim(),
-                      code: slugOptionCode(row.label.text),
+                      code: '',
                       translations: row.translationValues,
                     ),
                 ],

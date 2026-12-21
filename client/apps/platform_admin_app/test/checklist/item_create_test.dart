@@ -321,16 +321,16 @@ Future<void> _tapPublish(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('validation requires code, category, and label', (tester) async {
+  testWidgets('validation requires category and label', (tester) async {
     final api = _RecordingCreateApi();
     await _pumpCreateRouter(tester, size: const Size(1440, 900), api: api);
 
     await tester.tap(find.byKey(const Key('item-create-draft')));
     await tester.pumpAndSettle();
-    expect(find.text('Required.'), findsNWidgets(3));
+    expect(find.text('Required.'), findsNWidgets(2));
     expect(api.createCalls, isEmpty);
 
-    // Category empty still blocks even when label/code are filled
+    // Category empty still blocks even when the label is filled
     await tester.enterText(
       find.descendant(
         of: find.byKey(const Key('item-new-label')),
@@ -382,7 +382,11 @@ void main() {
 
     expect(api.createCalls.length, 1);
     final payload = api.createCalls.first;
-    expect(payload['stableCode'], 'OIL_PRESSURE_TEST');
+    expect(
+      payload.containsKey('stableCode'),
+      isFalse,
+      reason: 'DEC-01: the backend generates the item code',
+    );
     expect(payload['categoryId'], 'cat-1');
     expect(payload['label'], 'Oil pressure test');
     expect(payload['standardSpec'], '');

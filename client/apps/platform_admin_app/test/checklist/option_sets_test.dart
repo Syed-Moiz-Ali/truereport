@@ -645,7 +645,6 @@ void main() {
       'Brake Fluid Grade',
     );
     await tester.pumpAndSettle();
-    expect(find.text('BRAKE_FLUID_GRADE'), findsOneWidget);
 
     await tester.enterText(
       _input(const Key('option-set-translation-ar')),
@@ -673,20 +672,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.createSetCalls.length, 1);
-    expect(api.createSetCalls.first['code'], 'BRAKE_FLUID_GRADE');
+    expect(
+      api.createSetCalls.first['code'],
+      '',
+      reason: 'DEC-01: the backend generates the set code',
+    );
     expect(api.createSetCalls.first['setKind'], 'BUSINESS');
     expect(
       (api.createSetCalls.first['translations'] as Map)['name'],
       containsPair('ar', 'درجة سائل الفرامل'),
     );
     expect(api.addValueCalls.length, 2);
-    expect(api.addValueCalls[0].body['code'], 'LOW');
+    expect(api.addValueCalls[0].body['code'], '');
     expect(api.addValueCalls[0].body['sortOrder'], 0);
-    expect(api.addValueCalls[1].body['code'], 'FULL');
+    expect(api.addValueCalls[1].body['code'], '');
     expect(api.addValueCalls[1].body['sortOrder'], 1);
   });
 
-  testWidgets('duplicate code is rejected inline before any API call', (
+  testWidgets('a duplicate name still reaches the server, which owns codes', (
     tester,
   ) async {
     final api = RecordingOptionSetsApi();
@@ -699,8 +702,9 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('option-set-editor-save')));
     await tester.pumpAndSettle();
-    expect(find.text('That code already exists.'), findsOneWidget);
-    expect(api.createSetCalls, isEmpty);
+    // DEC-01: no client-side code collision check - the backend generates
+    // distinct codes, so the create is submitted.
+    expect(api.createSetCalls.length, 1);
   });
 
   testWidgets('422 field issues render inline on their field', (tester) async {
@@ -788,11 +792,10 @@ void main() {
       'Milky Emulsion',
     );
     await tester.pumpAndSettle();
-    expect(find.text('MILKY_EMULSION'), findsOneWidget);
     await tester.tap(find.byKey(const Key('option-value-editor-save')));
     await tester.pumpAndSettle();
     expect(api.addValueCalls.length, 1);
-    expect(api.addValueCalls.first.body['code'], 'MILKY_EMULSION');
+    expect(api.addValueCalls.first.body['code'], '');
 
     await tester.tap(find.byKey(const Key('option-value-edit-CLEAN')));
     await tester.pumpAndSettle();

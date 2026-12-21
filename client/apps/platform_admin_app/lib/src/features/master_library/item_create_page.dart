@@ -32,11 +32,9 @@ class ItemCreatePage extends ConsumerStatefulWidget {
 }
 
 class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
-  final _codeController = TextEditingController();
   final _labelController = TextEditingController();
   final _instructionController = TextEditingController();
 
-  final _codeFocus = FocusNode();
   final _categoryFocus = FocusNode();
   final _labelFocus = FocusNode();
 
@@ -45,12 +43,10 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   String _categoryId = '';
   String _measurementUnit = '';
   String _sensorTool = '';
-  bool _codeTouched = false;
   ItemPreset _preset = ItemPreset.checklist;
   bool _saving = false;
   Map<String, Map<String, String>> _translations = const {};
 
-  String? _codeError;
   String? _categoryError;
   String? _labelError;
   String? _serverError;
@@ -59,17 +55,14 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   void initState() {
     super.initState();
     _labelController.addListener(_onLabelChanged);
-    _codeController.addListener(_onFieldEdited);
     _instructionController.addListener(_onFieldEdited);
   }
 
   @override
   void dispose() {
     _labelController.removeListener(_onLabelChanged);
-    _codeController.dispose();
     _labelController.dispose();
     _instructionController.dispose();
-    _codeFocus.dispose();
     _categoryFocus.dispose();
     _labelFocus.dispose();
     super.dispose();
@@ -80,21 +73,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   }
 
   void _onLabelChanged() {
-    if (!_codeTouched) {
-      final next = _slugify(_labelController.text);
-      if (next != _codeController.text) {
-        _codeController.text = next;
-      }
-    }
     if (mounted) setState(() {});
-  }
-
-  static String _slugify(String input) {
-    final upper = input.toUpperCase().trim();
-    final replaced = upper
-        .replaceAll(RegExp('[^A-Z0-9]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
-    return replaced.length <= 60 ? replaced : replaced.substring(0, 60);
   }
 
   void _navigate(String route) {
@@ -124,11 +103,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   }
 
   bool _validateAndFocus(UiStrings strings) {
-    final code = _codeController.text.trim();
     final label = _labelController.text.trim();
-    final codeErr = (code.isEmpty || code.length > 60)
-        ? strings(CommonKeys.validationRequired)
-        : null;
     final catErr = _categoryId.isEmpty
         ? strings(CommonKeys.validationRequired)
         : null;
@@ -137,16 +112,11 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
         : null;
 
     setState(() {
-      _codeError = codeErr;
       _categoryError = catErr;
       _labelError = labelErr;
       _serverError = null;
     });
 
-    if (codeErr != null) {
-      _codeFocus.requestFocus();
-      return false;
-    }
     if (catErr != null) {
       _categoryFocus.requestFocus();
       return false;
@@ -182,7 +152,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
       final PlatformItemDetail detail;
       try {
         detail = await actions.createItem(<String, dynamic>{
-          'stableCode': _codeController.text.trim(),
           'categoryId': _categoryId,
           'label': _labelController.text.trim(),
           'instruction': _instructionController.text.trim(),
@@ -283,22 +252,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: PtField(
-              key: const Key('item-new-code'),
-              label: '${strings(PlatformAdminKeys.fieldItemCode)} *',
-              helperText: strings(PlatformAdminKeys.fieldItemCodeHelper),
-              controller: _codeController,
-              focusNode: _codeFocus,
-              errorText: _codeError,
-              onChanged: (_) {
-                _codeTouched = true;
-                if (_codeError != null) setState(() => _codeError = null);
-              },
-            ),
-          ),
-          const SizedBox(height: 16),
           Text(
             '${strings(CommonKeys.labelCategory)} *',
             style: type.meta.copyWith(color: PtPalette.ink),
@@ -469,9 +422,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
         .where((c) => c.id == _categoryId)
         .firstOrNull;
     final hasPreviewContent =
-        _codeController.text.trim().isNotEmpty &&
-        selectedCategory != null &&
-        _labelController.text.trim().isNotEmpty;
+        selectedCategory != null && _labelController.text.trim().isNotEmpty;
 
     final previewCard = PtSurface(
       key: const Key('item-new-preview-card'),
@@ -497,11 +448,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(_labelController.text.trim(), style: type.cardTitle),
-                const SizedBox(height: 4),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(_codeController.text.trim(), style: type.micro),
-                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -655,4 +601,3 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
     );
   }
 }
-

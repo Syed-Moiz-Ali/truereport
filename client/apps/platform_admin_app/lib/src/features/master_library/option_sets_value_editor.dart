@@ -84,15 +84,13 @@ class _OptionValueEditorSheetState
         entry.key: entry.value.text.trim(),
   };
 
-  String get _code => widget.codeLocked && widget.initial != null
-      ? widget.initial!.code
-      : slugOptionCode(_label.text);
+  String get _code => widget.initial?.code ?? '';
 
   Future<void> _submit(UiStrings strings) async {
     if (_submitting) return;
     final label = _label.text.trim();
     final code = _code;
-    if (label.isEmpty || code.isEmpty) {
+    if (label.isEmpty) {
       setState(() => _labelError = strings(CommonKeys.validationRequired));
       _labelFocus.requestFocus();
       return;

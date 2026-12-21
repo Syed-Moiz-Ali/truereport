@@ -540,13 +540,6 @@ void main() {
 
     await tester.enterText(
       find.descendant(
-        of: find.byKey(const Key('category-field-code')),
-        matching: find.byType(TextField),
-      ),
-      'TIRES',
-    );
-    await tester.enterText(
-      find.descendant(
         of: find.byKey(const Key('category-field-name')),
         matching: find.byType(TextField),
       ),
@@ -571,7 +564,11 @@ void main() {
     await tester.tap(find.byKey(const Key('category-sheet-save')));
     await tester.pumpAndSettle();
     expect(api.createCategoryCalls.length, 1);
-    expect(api.createCategoryCalls.first['code'], 'TIRES');
+    expect(
+      api.createCategoryCalls.first['code'],
+      '',
+      reason: 'DEC-01: a new category sends no technical code',
+    );
     expect(
       ((api.createCategoryCalls.first['translations'] as Map)['name']
           as Map)['ar'],
