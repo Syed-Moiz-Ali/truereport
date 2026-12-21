@@ -82,6 +82,9 @@ springdoc:
     enabled: true
 
 truereport:
+  # BRND-01: apex domain for {slug}.{apex} Host resolution. Presentation
+  # metadata only (never authorisation); blank disables the resolution.
+  apex-domain: ${APEX_DOMAIN:}
   billing:
     # M3-04 lifecycle sweep: flips deadline-passed subscriptions
     # (TRIALING -> PAST_DUE -> SUSPENDED). Enforcement itself is

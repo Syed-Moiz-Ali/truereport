@@ -1,5 +1,6 @@
 package com.truereport.tenancy.api;
 
+import com.truereport.shared.web.TenantHostFilter;
 import com.truereport.tenancy.BrandProfile;
 import com.truereport.tenancy.BrandResolver;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -26,6 +28,11 @@ import java.util.Objects;
  * slugs return the platform defaults with 200 and never 404: the endpoint
  * must not leak whether an organisation exists (§F). Only presentation fields
  * are exposed, the same data a public report page shows anyway (§J).
+ *
+ * <p>BRND-01: when the {@code slug} parameter is absent the tenant slug
+ * resolved from the Host header by {@link TenantHostFilter} is used as a
+ * fallback (an explicit parameter always wins, blank included). The host slug
+ * is presentation metadata only - it selects a brand, never an identity.
  *
  * <p>The logo is served from the organisation prefix with the Q81 default:
  * public-read semantics, {@code Cache-Control: public, max-age=86400} and an
@@ -57,9 +64,11 @@ public class PublicBrandingController {
     @GetMapping
     public ResponseEntity<PublicBrandingDto> branding(
             @RequestParam(required = false) String slug,
+            @RequestAttribute(name = TenantHostFilter.SLUG_ATTRIBUTE, required = false)
+            String hostSlug,
             @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false)
             String ifNoneMatch) {
-        BrandProfile brand = brands.forSlug(slug);
+        BrandProfile brand = brands.forSlug(slug != null ? slug : hostSlug);
         PublicBrandingDto dto = new PublicBrandingDto(brand.name(), brand.logoUrl(),
                 brand.primaryColor(), brand.accentColor(), brand.supportEmail());
         String etag = etag("brand", brand.name(), brand.primaryColor(), brand.accentColor(),
@@ -81,9 +90,11 @@ public class PublicBrandingController {
     @GetMapping("/logo")
     public ResponseEntity<byte[]> logo(
             @RequestParam(required = false) String slug,
+            @RequestAttribute(name = TenantHostFilter.SLUG_ATTRIBUTE, required = false)
+            String hostSlug,
             @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false)
             String ifNoneMatch) {
-        BrandProfile brand = brands.forSlug(slug);
+        BrandProfile brand = brands.forSlug(slug != null ? slug : hostSlug);
         if (!brand.hasLogo()) {
             return ResponseEntity.notFound().build();
         }
