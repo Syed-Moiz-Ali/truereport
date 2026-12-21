@@ -220,6 +220,46 @@ class MasterContentCoverageTest {
     }
 
     @Test
+    void codesAreGeneratedWhenAbsentAndKeptOnRename() {
+        String plat = tokenOf("platform@truereport.test");
+
+        // DEC-01: category with neither code nor slug.
+        JsonNode cat = json("POST", "/api/v1/platform/master/categories", plat,
+                Map.of("name", "Generated category " + RUN));
+        String catId = cat.get("id").asText();
+        categoryIds.add(catId);
+        String catCode = cat.get("code").asText();
+        assertTrue(!catCode.isBlank(), "the backend generated a category code");
+
+        JsonNode twin = json("POST", "/api/v1/platform/master/categories", plat,
+                Map.of("name", "Generated category " + RUN));
+        categoryIds.add(twin.get("id").asText());
+        assertTrue(!catCode.equals(twin.get("code").asText()),
+                "two creates with the same name never share a code");
+
+        // Renaming never regenerates the identifier.
+        JsonNode renamed = json("PUT", "/api/v1/platform/master/categories/" + catId, plat,
+                Map.of("name", "Renamed generated category", "status", "DRAFT"));
+        assertEquals(catCode, renamed.path("code").asText());
+
+        // DEC-01: item without stableCode, under an ACTIVE category.
+        String activeCat = createCategory(plat, "GEN", true);
+        Map<String, Object> body = itemBody(activeCat, "GEN");
+        body.remove("stableCode");
+        JsonNode item = json("POST", "/api/v1/platform/master/items", plat, body);
+        itemIds.add(item.get("item").get("id").asText());
+        versionIds.add(item.get("versions").get(0).get("id").asText());
+        assertTrue(!item.get("item").get("stableCode").asText().isBlank(),
+                "the backend generated an item code");
+
+        // DEC-01: legacy catalogue entry without a code.
+        JsonNode reason = json("POST", "/api/v1/platform/master/reasons", plat,
+                Map.of("labelEn", "Generated reason " + RUN, "labelAr", "سبب"));
+        assertTrue(!reason.get("code").asText().isBlank(),
+                "the backend generated a legacy catalogue code");
+    }
+
+    @Test
     void itemCreateValidationChain() {
         String plat = tokenOf("platform@truereport.test");
         String activeCat = createCategory(plat, "A1", true);

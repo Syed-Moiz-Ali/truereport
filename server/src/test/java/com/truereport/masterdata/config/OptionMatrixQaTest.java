@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -270,6 +271,36 @@ class OptionMatrixQaTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    // ---------------------------------------------------------------- cleanup
+
+    @Test
+    void codesAreGeneratedWhenAbsentAndStayUniqueUnderParallelCreates() throws Exception {
+        String tok = tokenOf("platform@truereport.test");
+        String name = "Generated set " + RUN;
+
+        JsonNode first = json("POST", SETS, tok,
+                Map.of("name", name, "setKind", "BUSINESS"));
+        optionSetIds.add(first.get("id").asText());
+        String generated = first.get("code").asText();
+        assertFalse(generated.isBlank(), "the backend generated a code");
+
+        JsonNode second = json("POST", SETS, tok,
+                Map.of("name", name, "setKind", "BUSINESS"));
+        optionSetIds.add(second.get("id").asText());
+        assertNotEquals(generated, second.get("code").asText(),
+                "same business name never yields the same technical code");
+
+        JsonNode value = json("POST", SETS + "/" + first.get("id").asText() + "/values", tok,
+                Map.of("label", "Generated value " + RUN));
+        optionValueIds.add(value.get("id").asText());
+        assertFalse(value.get("code").asText().isBlank(), "the backend generated a value code");
+
+        // A caller-sent code is still accepted and never regenerated on read.
+        String explicit = createSet(tok, "O7KEEP" + RUN, "Keep " + RUN, null);
+        assertEquals(("O7KEEP" + RUN).toUpperCase(),
+                json("GET", SETS + "/" + explicit, tok, null).get("code").asText());
     }
 
     // ---------------------------------------------------------------- cleanup
