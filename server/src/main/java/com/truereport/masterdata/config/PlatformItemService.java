@@ -85,15 +85,11 @@ public class PlatformItemService {
                 && request.translations().get("standardSpec") != null
                 ? translations.source(request.translations(), "standardSpec", current.standardSpec())
                 : first(request.standardSpecEn(), current.standardSpec());
-        Map<String, String> legacy = new LinkedHashMap<>();
-        if (request.standardSpecAr() != null && !request.standardSpecAr().isBlank()) {
-            legacy.put("standardSpec", request.standardSpecAr().trim());
-        }
         VersionRow updated = content.updateMetadata(itemId, UUID.fromString(current.id()),
                 first(request.measurementUnit(), current.measurementUnit()),
                 first(request.sensorTool(), current.sensorTool()),
                 standardSpec,
-                translations.mergeLegacy(request.translations(), legacy),
+                request.translations(),
                 request.safetyCritical() == null ? current.safetyCritical() : request.safetyCritical(),
                 request.multiPoint() == null ? current.multiPoint() : request.multiPoint(),
                 request.maxTyreAgeYears() == null ? current.maxTyreAgeYears() : request.maxTyreAgeYears(),
@@ -287,15 +283,11 @@ public class PlatformItemService {
                 ? translations.source(request.translations(), "standardSpec",
                         current.standardSpec())
                 : first(request.standardSpecEn(), current.standardSpec());
-        Map<String, String> legacy = new LinkedHashMap<>();
-        if (request.standardSpecAr() != null && !request.standardSpecAr().isBlank()) {
-            legacy.put("standardSpec", request.standardSpecAr().trim());
-        }
         content.updateMetadata(itemId, versionId,
                 first(request.measurementUnit(), current.measurementUnit()),
                 first(request.sensorTool(), current.sensorTool()),
                 standardSpec,
-                translations.mergeLegacy(request.translations(), legacy),
+                request.translations(),
                 request.safetyCritical() == null
                         ? current.safetyCritical() : request.safetyCritical(),
                 request.multiPoint() == null ? current.multiPoint() : request.multiPoint(),

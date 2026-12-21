@@ -24,7 +24,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -196,20 +195,10 @@ public class MasterItemService {
         String standardSpec = firstNonBlank(request.standardSpec(), request.standardSpecEn());
         translations.requireEnglishSource("label", label);
         translations.requireEnglishSource("instruction", instruction);
-        // FIX.3/D-FF-05: fold legacy *Ar fields into the translations map so
-        // create-time authored text persists as reviewable rows.
-        Map<String, String> legacyAr = new LinkedHashMap<>();
-        if (notBlank(request.labelAr())) {
-            legacyAr.put("label", request.labelAr().trim());
-        }
-        if (notBlank(request.instructionAr())) {
-            legacyAr.put("instruction", request.instructionAr().trim());
-        }
-        if (notBlank(request.standardSpecAr())) {
-            legacyAr.put("standardSpec", request.standardSpecAr().trim());
-        }
+        // C-DELTA-1: the legacy *Ar fold-in is retired; translations arrive only
+        // through the explicit translations map.
         Map<String, Map<String, String>> itemTranslations =
-                translations.mergeLegacy(providedTranslations(request.translations()), legacyAr);
+                providedTranslations(request.translations());
         ItemDetailDto detail = content.createItem(request.categoryId(),
                 stableCode, request.sampleData(),
                 request.sortOrder() == null ? 0 : request.sortOrder(),

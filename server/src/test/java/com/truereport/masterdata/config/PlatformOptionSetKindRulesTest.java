@@ -93,7 +93,6 @@ class PlatformOptionSetKindRulesTest {
         Mockito.when(localizer.optionSet(any(), anyString())).thenAnswer(i -> i.getArgument(0));
         Mockito.when(localizer.optionSets(any(), anyString())).thenAnswer(i -> i.getArgument(0));
         Mockito.when(translations.source(any(), anyString(), any())).thenReturn(null);
-        Mockito.when(translations.mergeLegacy(any(), any())).thenReturn(Map.of());
         service = new PlatformOptionSetService(repository, audit, translationGate, translations,
                 localizer, languageContext, authoring);
     }

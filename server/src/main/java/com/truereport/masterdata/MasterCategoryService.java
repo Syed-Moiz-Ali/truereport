@@ -108,11 +108,11 @@ public class MasterCategoryService {
             status = request.status();
         }
         boolean wantsActive = "ACTIVE".equals(status);
-        // FIX.3/D-FF-05: fold legacy nameAr/labelAr into the translations map
-        // so create-time authored text persists as reviewable rows.
-        Map<String, Map<String, String>> categoryTranslations = translations.mergeLegacy(
-                providedTranslations(request.translations()),
-                Map.of("name", firstNonBlank(request.nameAr(), request.labelAr())));
+        // C-DELTA-1: the legacy nameAr/labelAr fold-in is retired; translations
+        // arrive only through the explicit translations map (read compatibility
+        // for existing rows stays in the resolve/fallback path).
+        Map<String, Map<String, String>> categoryTranslations =
+                providedTranslations(request.translations());
         boolean allLiveProvided = translationGate.translationProvidedForLive(
                 categoryTranslations, "name");
         CategoryDto created = content.createCategory(code, name.trim(), categoryTranslations,
@@ -148,8 +148,7 @@ public class MasterCategoryService {
             name = draft.name();
         }
         content.updateCategoryDraft(draft.id(), name, request.sortOrder(),
-                translations.mergeLegacy(providedTranslations(request.translations()),
-                        Map.of("name", firstNonBlank(request.nameAr(), request.labelAr()))));
+                providedTranslations(request.translations()));
         authoring.publish("CATEGORY", draft.id(), Map.of("name", name));
         audit(actor, "MASTER_CATEGORY_DRAFT_UPDATED", "CATEGORY", id,
                 Map.of("code", current.code(), "version", String.valueOf(draft.versionNo())));
@@ -213,9 +212,7 @@ public class MasterCategoryService {
             name = content.categoryVersion(versionId.toString()).orElseThrow().name();
         }
         CategoryVersionRow updated = content.updateCategoryDraft(versionId.toString(), name,
-                request.sortOrder(),
-                translations.mergeLegacy(providedTranslations(request.translations()),
-                        Map.of("name", firstNonBlank(request.nameAr(), request.labelAr()))));
+                request.sortOrder(), providedTranslations(request.translations()));
         authoring.publish("CATEGORY", updated.id(), Map.of("name", name));
         audit(actor, "MASTER_CATEGORY_DRAFT_UPDATED", "CATEGORY", id,
                 Map.of("version", String.valueOf(updated.versionNo())));

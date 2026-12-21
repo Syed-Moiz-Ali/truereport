@@ -19,7 +19,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -109,7 +108,7 @@ public class PlatformOptionSetService {
         String targetStatus = normalizeStatus(request.status());
         String domainKey = normalizeFieldDomainKey(request.domainKey());
         OptionSetDto created = repository.insert(code, name,
-                overlays(request.translations(), "name", request.nameAr()),
+                request.translations(),
                 request.sortOrder() == null ? 0 : request.sortOrder(),
                 targetStatus == null ? "ACTIVE" : targetStatus, kind, domainKey,
                 ownerOrganisationId);
@@ -144,7 +143,7 @@ public class PlatformOptionSetService {
                     "An option set in use cannot be re-scoped to another field");
         }
         repository.update(id, name,
-                overlays(request.translations(), "name", request.nameAr()),
+                request.translations(),
                 request.sortOrder(), targetStatus, domainKey);
         OptionSetDto updated = repository.findById(id).orElse(existing);
         authoring.publish("OPTION_SET", id, Map.of("name", name == null ? updated.name() : name));
@@ -185,8 +184,7 @@ public class PlatformOptionSetService {
         if (repository.findValueByCode(setId, code).isPresent()) {
             throw ApiException.conflict("OPTION_VALUE_EXISTS", "Option value code already exists");
         }
-        Map<String, Map<String, String>> valueTranslations =
-                overlays(request.translations(), "label", request.labelAr());
+        Map<String, Map<String, String>> valueTranslations = request.translations();
         boolean allLiveProvided = translationGate.translationProvidedForLive(
                 valueTranslations, "label");
         String labelKey = resolveLabelKey(request.labelKey(), set.code(), code, null);
@@ -219,7 +217,7 @@ public class PlatformOptionSetService {
         String labelKey = resolveLabelKey(request.labelKey(), set.code(), existing.code(),
                 existing.labelKey());
         repository.updateValue(valueId, label, labelKey,
-                overlays(request.translations(), "label", request.labelAr()), request.sortOrder(),
+                request.translations(), request.sortOrder(),
                 request.metadataJson(), targetStatus);
         OptionValueDto updated = repository.findValue(valueId).orElse(existing);
         authoring.publish("OPTION_VALUE", valueId,
@@ -478,16 +476,6 @@ public class PlatformOptionSetService {
     private String source(Map<String, Map<String, String>> provided, String field, String legacyEn) {
         String translated = translations.source(provided, field, null);
         return translated == null || translated.isBlank() ? blankToNull(legacyEn) : translated;
-    }
-
-    private Map<String, Map<String, String>> overlays(Map<String, Map<String, String>> provided,
-                                                      String field, String legacyAr) {
-        Map<String, String> legacy = new LinkedHashMap<>();
-        String value = blankToNull(legacyAr);
-        if (value != null) {
-            legacy.put("ar", value);
-        }
-        return translations.mergeLegacy(provided, legacy);
     }
 
     private static String firstNonBlank(String preferred, String fallback) {

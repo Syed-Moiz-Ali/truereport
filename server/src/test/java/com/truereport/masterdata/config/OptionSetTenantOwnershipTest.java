@@ -101,7 +101,6 @@ class OptionSetTenantOwnershipTest {
         Mockito.when(localizer.optionSets(any(), anyString())).thenAnswer(i -> i.getArgument(0));
         Mockito.when(localizer.optionSet(any(), anyString())).thenAnswer(i -> i.getArgument(0));
         Mockito.when(localizer.optionValues(any(), anyString())).thenAnswer(i -> i.getArgument(0));
-        Mockito.when(translations.mergeLegacy(any(), any())).thenReturn(Map.of());
         service = new PlatformOptionSetService(repository, Mockito.mock(FieldAuditService.class),
                 translationGate, translations, localizer, languageContext,
                 Mockito.mock(ContentAuthoring.class));

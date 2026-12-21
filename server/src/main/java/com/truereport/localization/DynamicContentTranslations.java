@@ -272,35 +272,6 @@ public class DynamicContentTranslations {
         }
     }
 
-    /**
-     * Copies caller-provided field/language maps and folds legacy {@code *Ar}
-     * request values into the {@code ar} overlay without overwriting explicit
-     * translation entries. Never invents a fixed-language source.
-     */
-    public Map<String, Map<String, String>> mergeLegacy(
-            Map<String, Map<String, String>> translations, Map<String, String> legacy) {
-        Map<String, Map<String, String>> merged = new LinkedHashMap<>();
-        if (translations != null) {
-            translations.forEach((field, values) -> {
-                if (field == null) {
-                    return;
-                }
-                merged.put(field, values == null
-                        ? new LinkedHashMap<>() : new LinkedHashMap<>(values));
-            });
-        }
-        if (legacy != null) {
-            legacy.forEach((field, text) -> {
-                if (field == null || text == null || text.isBlank()) {
-                    return;
-                }
-                merged.computeIfAbsent(field, ignored -> new LinkedHashMap<>())
-                        .putIfAbsent("ar", text.trim());
-            });
-        }
-        return merged;
-    }
-
     public String source(Map<String, Map<String, String>> translations,
                          String field, String fallback) {
         if (translations != null) {

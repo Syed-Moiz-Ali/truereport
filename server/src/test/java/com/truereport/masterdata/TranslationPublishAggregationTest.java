@@ -23,13 +23,16 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * FIX.3 / D-FF-04 + D-FF-05:
- * - create-time translations (map and legacy *Ar fields) persist as
+ * FIX.3 / D-FF-04 + D-FF-05, C-DELTA-1:
+ * - create-time translations from the explicit map persist as
  *   PENDING_REVIEW content_translation rows visible in the review queue;
+ * - the legacy *Ar request fields are no longer folded into the overlay
+ *   (read compatibility for existing rows is covered by the resolve path);
  * - item publish aggregates ITEM + ISSUE_FIELD blockers into ONE 409
  *   TRANSLATION_REVIEW_REQUIRED response (entityType/entityId/field/lang/
  *   state per issue) instead of failing one group per attempt.
@@ -49,6 +52,8 @@ class TranslationPublishAggregationTest {
     private JdbcTemplate jdbc;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private com.truereport.shared.i18n.ContentTranslationService contentTranslations;
 
     @LocalServerPort
     private int port;
@@ -111,6 +116,14 @@ class TranslationPublishAggregationTest {
                 .stream().findFirst().orElse(null);
     }
 
+    private String translationBody(String entityType, String entityId, String field, String lang) {
+        return jdbc.query(
+                "SELECT body FROM content_translation WHERE entity_type = ? AND entity_id = ? "
+                        + "AND field_name = ? AND lang = ?",
+                (rs, i) -> rs.getString(1), entityType, entityId, field, lang)
+                .stream().findFirst().orElse(null);
+    }
+
     @Test
     void createTimeTranslationsPersistAndPublishAggregatesBlockers() {
         String tok = login("platform@truereport.test", TestCredentials.devSeedPassword());
@@ -119,9 +132,8 @@ class TranslationPublishAggregationTest {
         JsonNode category = post("/api/v1/platform/master/categories", tok, Map.of(
                 "code", "FX3CAT" + RUN,
                 "name", "FX3 Category",
-                "nameAr", "فئة FX3",
                 "translations", Map.of("name", Map.of(
-                        "es", "Categoría FX3", "fr", "Catégorie FX3"))));
+                        "ar", "فئة FX3", "es", "Categoría FX3", "fr", "Catégorie FX3"))));
         categoryId = category.get("id").asText();
         assertNotNull(categoryId);
         assertEquals("PENDING_REVIEW",
@@ -153,7 +165,7 @@ class TranslationPublishAggregationTest {
                 "review queue must show the create-time ar row within the paged window; last page: "
                         + queue);
 
-        // --- D-FF-05: item create-time translations persisted --------------
+        // --- D-FF-05 / C-DELTA-1: only the explicit map persists -----------
         Map<String, Object> itemBody = new LinkedHashMap<>();
         itemBody.put("stableCode", "FX3-ITM-" + RUN);
         itemBody.put("categoryId", categoryId);
@@ -161,23 +173,25 @@ class TranslationPublishAggregationTest {
         itemBody.put("instruction", "FX3 Instruction");
         itemBody.put("standardSpec", "FX3 spec");
         itemBody.put("labelAr", "ملصق FX3");
-        itemBody.put("instructionAr", "تعليمات FX3");
+        itemBody.put("instructionAr", "تعليمات قديمة FX3");
         itemBody.put("standardSpecAr", "مواصفة FX3");
         itemBody.put("translations", Map.of(
-                "label", Map.of("es", "Etiqueta FX3")));
+                "label", Map.of("es", "Etiqueta FX3"),
+                "instruction", Map.of("ar", "تعليمات صريحة FX3")));
         itemBody.put("sampleData", false);
         itemBody.put("resultOptions", List.of("NO_ISSUE_OBSERVED", "DEFECT_FOUND"));
         JsonNode item = post("/api/v1/platform/master/items", tok, itemBody);
         itemId = item.get("item").get("id").asText();
         versionId = item.get("versions").get(0).get("id").asText();
-        assertEquals("PENDING_REVIEW",
-                translationStatus("ITEM", versionId, "label", "ar"));
+        assertNull(translationStatus("ITEM", versionId, "label", "ar"),
+                "the legacy labelAr is no longer folded into the overlay");
         assertEquals("PENDING_REVIEW",
                 translationStatus("ITEM", versionId, "label", "es"));
-        assertEquals("PENDING_REVIEW",
-                translationStatus("ITEM", versionId, "instruction", "ar"));
-        assertEquals("PENDING_REVIEW",
-                translationStatus("ITEM", versionId, "standardSpec", "ar"));
+        assertEquals("تعليمات صريحة FX3",
+                translationBody("ITEM", versionId, "instruction", "ar"),
+                "an explicit translations entry still persists and wins over the legacy field");
+        assertNull(translationStatus("ITEM", versionId, "standardSpec", "ar"),
+                "the legacy standardSpecAr is no longer folded into the overlay");
 
         // --- D-FF-04: one aggregated 409 across ITEM + ISSUE_FIELD ---------
         JsonNode fields = put("/api/v1/platform/master/items/" + itemId
@@ -231,6 +245,50 @@ class TranslationPublishAggregationTest {
             assertTrue(sawIssueField,
                     "aggregated response must include ISSUE_FIELD blockers: " + issues);
         }
+    }
+
+    @Test
+    void existingArabicOverlayStillServesAndMissingFallsBackToEnglish() {
+        String tok = login("platform@truereport.test", TestCredentials.devSeedPassword());
+        String name = "Legacy served " + RUN;
+        JsonNode created = post("/api/v1/platform/master/categories", tok, Map.of(
+                "code", "FX3LEG" + RUN, "name", name));
+        categoryId = created.get("id").asText();
+
+        // C-DELTA-1: a row written before the fold-in retirement (the old
+        // fold-in wrote this same ar overlay) still serves in ar.
+        contentTranslations.write("CATEGORY", categoryId, "name", "ar",
+                "فئة قديمة " + RUN, "test");
+        assertEquals("فئة قديمة " + RUN, categoryRow(tok, categoryId).path("name").asText());
+
+        contentTranslations.delete("CATEGORY", categoryId, "name", "ar");
+        assertEquals(name, categoryRow(tok, categoryId).path("name").asText(),
+                "without an ar row the read falls back to English");
+
+        // The exact legacy fold-in shape (PENDING_REVIEW, not yet reviewed) is
+        // still served in the nameAr compatibility field; only the reviewed
+        // overlay changes the display name.
+        jdbc.update("""
+                INSERT INTO content_translation
+                    (id, entity_type, entity_id, field_name, lang, body, origin, status,
+                     source_lang, created_at, updated_at)
+                VALUES (?, 'CATEGORY', ?, 'name', 'ar', 'مراجعة قديمة', 'AUTHORED',
+                        'PENDING_REVIEW', 'en', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, UUID.randomUUID().toString(), categoryId);
+        JsonNode pending = categoryRow(tok, categoryId);
+        assertEquals("مراجعة قديمة", pending.path("nameAr").asText(),
+                "the legacy nameAr compatibility read still serves the stored row");
+        assertEquals(name, pending.path("name").asText());
+    }
+
+    private JsonNode categoryRow(String token, String id) {
+        for (JsonNode row : get("/api/v1/platform/master/categories?lang=ar", token)) {
+            if (id.equals(row.path("id").asText())) {
+                return row;
+            }
+        }
+        fail("category not listed: " + id);
+        return null;
     }
 
     @AfterEach

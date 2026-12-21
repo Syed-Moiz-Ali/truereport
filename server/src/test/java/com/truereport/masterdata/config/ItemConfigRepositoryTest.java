@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -109,7 +108,6 @@ class ItemConfigRepositoryTest {
                 .thenAnswer(invocation -> invocation.getArgument(2));
         Mockito.when(translations.resolve(anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenAnswer(invocation -> "ar:" + invocation.getArgument(4));
-        Mockito.when(translations.mergeLegacy(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
         repository = new ItemConfigRepository(jdbc, new ObjectMapper(), translations);
         stubReads();
     }
@@ -310,32 +308,28 @@ class ItemConfigRepositoryTest {
     }
 
     @Test
-    void legacyOverlayMergesArabicWhenPresent() {
+    void legacyArabicFieldsAreNotFoldedIntoOverlays() {
+        Map<String, Map<String, String>> explicit = Map.of("label", Map.of("ar", "صريح"));
         MeasurementBandDto band = new MeasurementBandDto("MEASUREMENT", "mm", "LOWER_IS_BETTER",
                 BigDecimal.ZERO, BigDecimal.TEN, "DEFECT_FOUND", 20, "Worn", 1,
-                Map.of(), "Worn", "بالٍ");
+                explicit, "Worn", "بالٍ");
         repository.replaceMeasurementBands("v1", List.of(band));
 
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<Map<String, String>> legacyArg = ArgumentCaptor.forClass(Map.class);
-        Mockito.verify(translations).mergeLegacy(eq(Map.of()), legacyArg.capture());
-        assertEquals("بالٍ", legacyArg.getValue().get("label"));
+        // C-DELTA-1: only the explicit translations map reaches the overlay;
+        // the legacy labelAr is not merged in.
+        Mockito.verify(translations).saveOverlays(eq("MEASUREMENT_BAND"), anyString(),
+                eq(explicit), eq("APPROVED"));
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_measurement_bands"),
                 anyString(), eq("v1"), eq("MEASUREMENT"), eq("mm"), eq("LOWER_IS_BETTER"),
                 eq(BigDecimal.ZERO), eq(BigDecimal.TEN), eq("DEFECT_FOUND"), eq(20), eq("Worn"), eq(1));
     }
 
     @Test
-    void legacyOverlayLeavesEmptyMapWhenArabicBlank() {
-        MeasurementBandDto band = new MeasurementBandDto("MEASUREMENT", "mm", "LOWER_IS_BETTER",
-                BigDecimal.ZERO, BigDecimal.TEN, "DEFECT_FOUND", 20, "Worn", 1,
-                Map.of(), "Worn", " ");
-        repository.replaceMeasurementBands("v1", List.of(band));
+    void issueFieldLegacyArabicIsNotFoldedIntoOverlays() {
+        repository.replaceIssueFields("v1", List.of(fieldDto("f-1", null, List.of())));
 
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<Map<String, String>> legacyArg = ArgumentCaptor.forClass(Map.class);
-        Mockito.verify(translations).mergeLegacy(eq(Map.of()), legacyArg.capture());
-        assertTrue(legacyArg.getValue().isEmpty(), "blank legacy Arabic contributes nothing");
+        Mockito.verify(translations).saveOverlays(eq("ISSUE_FIELD"), eq("f-1"),
+                eq(Map.of()), eq("APPROVED"));
     }
 
     @Test

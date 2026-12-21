@@ -84,16 +84,6 @@ class PlatformOptionSetServiceBranchesTest {
             }
             return provided.getOrDefault(field, Map.of()).get("en");
         });
-        Mockito.when(translations.mergeLegacy(any(), any())).thenAnswer(invocation -> {
-            @SuppressWarnings("unchecked")
-            Map<String, Map<String, String>> provided = invocation.getArgument(0);
-            @SuppressWarnings("unchecked")
-            Map<String, String> legacy = invocation.getArgument(1);
-            if (provided == null) {
-                return Map.of("label", legacy);
-            }
-            return provided;
-        });
         Mockito.when(localizer.optionSet(any(), anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         service = new PlatformOptionSetService(repository, audit, translationGate, translations,
                 localizer, languageContext, authoring);

@@ -14,7 +14,6 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +94,7 @@ public class ItemConfigRepository {
                     band.direction(), band.minValue(), band.maxValue(), band.resultCode(),
                     band.defaultScore(), label, band.sortOrder());
             translations.saveOverlays("MEASUREMENT_BAND", bandId,
-                    legacy(band.translations(), "label", band.labelAr()), "APPROVED");
+                    band.translations(), "APPROVED");
         }
     }
 
@@ -239,7 +238,7 @@ public class ItemConfigRepository {
                     Boolean.TRUE.equals(field.allowFreeText()),
                     field.sortOrder() == null ? 0 : field.sortOrder());
             translations.saveOverlays("ISSUE_FIELD", fieldId,
-                    legacy(field.translations(), "label", field.labelAr()), "APPROVED");
+                    field.translations(), "APPROVED");
             if (field.allowedValues() != null) {
                 for (String valueCode : field.allowedValues()) {
                     String valueId = optionValueId(field.optionSetCode(), valueCode);
@@ -345,15 +344,6 @@ public class ItemConfigRepository {
         } catch (Exception ex) {
             return "[]";
         }
-    }
-
-    private Map<String, Map<String, String>> legacy(
-            Map<String, Map<String, String>> provided, String field, String legacyAr) {
-        Map<String, String> legacy = new LinkedHashMap<>();
-        if (legacyAr != null && !legacyAr.isBlank()) {
-            legacy.put(field, legacyAr);
-        }
-        return translations.mergeLegacy(provided, legacy);
     }
 
     private static String firstNonBlank(String preferred, String fallback) {

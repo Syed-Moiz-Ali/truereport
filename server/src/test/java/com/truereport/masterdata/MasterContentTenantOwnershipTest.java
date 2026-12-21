@@ -97,7 +97,6 @@ class MasterContentTenantOwnershipTest {
         Mockito.when(localizer.publishedItems(any(), anyString())).thenAnswer(i -> i.getArgument(0));
         Mockito.when(localizer.itemDetail(any(), anyString())).thenAnswer(i -> i.getArgument(0));
         Mockito.when(localizer.versions(any(), anyString())).thenAnswer(i -> i.getArgument(0));
-        Mockito.when(translations.mergeLegacy(any(), any())).thenReturn(Map.of());
         Mockito.when(translations.source(any(), anyString(), any())).thenReturn(null);
         Mockito.when(translationGate.translationProvidedForLive(any(), anyString()))
                 .thenReturn(true);

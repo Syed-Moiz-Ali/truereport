@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
  * view/viewMany merging with blank-row skipping, resolve fallbacks,
  * saveOverlays guards (unknown field/language, default language, blank
  * deletes) with PENDING_REVIEW persistence, legacy platform_translations
- * upsert, language guards, and mergeLegacy fold-in rules.
+ * upsert, and language guards.
  */
 @SuppressWarnings("unchecked")
 class DynamicContentTranslationsTest {
@@ -194,32 +194,6 @@ class DynamicContentTranslationsTest {
         assertEquals("TRANSLATION_REQUIRED", missing.code());
         assertThrows(ApiException.class, () -> service.requireEnglishSource("name", null));
         service.requireEnglishSource("name", "Name");
-    }
-
-    @Test
-    void mergeLegacyFoldsArabicWithoutOverwritingExplicit() {
-        DynamicContentTranslations service = service();
-        Map<String, Map<String, String>> explicit = new LinkedHashMap<>();
-        explicit.put("name", new LinkedHashMap<>(Map.of("ar", "صريح", "es", "Nombre")));
-        explicit.put("description", null);
-        explicit.put(null, Map.of("ar", "ignored"));
-
-        Map<String, String> legacy = new LinkedHashMap<>();
-        legacy.put("name", "LegacyName");
-        legacy.put("description", "LegacyDesc");
-        legacy.put("blank", " ");
-        legacy.put("nullText", null);
-
-        var merged = service.mergeLegacy(explicit, legacy);
-        assertEquals("صريح", merged.get("name").get("ar"), "explicit ar wins");
-        assertEquals("LegacyDesc", merged.get("description").get("ar"), "legacy fills missing field");
-        assertTrue(!merged.containsKey("blank"));
-        assertTrue(!merged.containsKey("nullText"));
-        assertTrue(!merged.containsKey(null));
-
-        assertEquals(Map.of(), service.mergeLegacy(null, null));
-        var onlyLegacy = service.mergeLegacy(null, Map.of("name", "  Trimmed  "));
-        assertEquals("Trimmed", onlyLegacy.get("name").get("ar"));
     }
 
     @Test

@@ -75,7 +75,6 @@ class FieldScopedOptionSetTest {
         http = Mockito.mock(HttpServletRequest.class);
         Mockito.when(languageContext.activeLanguage()).thenReturn("en");
         Mockito.when(localizer.optionSets(any(), anyString())).thenAnswer(i -> i.getArgument(0));
-        Mockito.when(translations.mergeLegacy(any(), any())).thenReturn(Map.of());
         service = new PlatformOptionSetService(repository, audit, translationGate, translations,
                 localizer, languageContext, authoring);
     }
