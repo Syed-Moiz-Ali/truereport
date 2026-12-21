@@ -479,6 +479,73 @@ class TechnicianGuardsCoverageTest {
     }
 
     @Test
+    void scoreToleranceAndOverrideReason() throws Exception {
+        String code = "BRK-PAD-01";
+        String itemVersionId = itemByCode(code).get("itemVersionId").asText();
+        String bandId = UUID.randomUUID().toString();
+        // The pin freezes score bands at job creation, so configure one first
+        // and pin a fresh job against it (removed again in the finally block).
+        jdbc.update("DELETE FROM platform_score_bands WHERE item_version_id = ? AND result_code = ?",
+                itemVersionId, "DEFECT_FOUND");
+        jdbc.update("""
+                INSERT INTO platform_score_bands
+                    (id, item_version_id, result_code, min_score, max_score, default_score,
+                     sort_order, created_at, updated_at)
+                VALUES (?, ?, 'DEFECT_FOUND', 30, 50, 40, 0, NOW(6), NOW(6))
+                """, bandId, itemVersionId);
+        try {
+            JsonNode created = createJob(techUserId(), true);
+            jobId = created.get("id").asText();
+            checklistItems = json("GET", "/api/v1/technician/jobs/" + jobId + "/checklist",
+                    techTok, null).get("items");
+            JsonNode item = itemByCode(code);
+            addEvidenceForResult(item, "DEFECT_FOUND");
+
+            // Exact resolved score (the band default): accepted, no reason stored.
+            Map<String, Object> exact = assessBody(item, "DEFECT_FOUND", 2.0);
+            exact.put("score", 40);
+            JsonNode saved = putAssessment(code, exact);
+            assertEquals(40, saved.path("score").asInt(), saved.toString());
+            assertTrue(isAbsentOrNull(saved, "scoreOverrideReason"), saved.toString());
+
+            // A different in-band score is an override: the reason is required.
+            Map<String, Object> override = assessBody(item, "DEFECT_FOUND", 2.0);
+            override.put("baseVersion", saved.path("version").asInt());
+            override.put("clientRevision", 2);
+            override.put("score", 45);
+            expectFail("SCORE_OVERRIDE_REASON_REQUIRED", 422, () -> raw("PUT",
+                    "/api/v1/technician/jobs/" + jobId + "/items/" + code, techTok, override));
+            override.put("scoreOverrideReason", "   ");
+            expectFail("SCORE_OVERRIDE_REASON_REQUIRED", 422, () -> raw("PUT",
+                    "/api/v1/technician/jobs/" + jobId + "/items/" + code, techTok, override));
+
+            // Outside the configured band stays rejected even with a reason.
+            Map<String, Object> outOfBand = new LinkedHashMap<>(override);
+            outOfBand.put("score", 60);
+            outOfBand.put("scoreOverrideReason", "outside the band");
+            expectFail("SCORE_OUT_OF_BAND", 422, () -> raw("PUT",
+                    "/api/v1/technician/jobs/" + jobId + "/items/" + code, techTok, outOfBand));
+
+            // Override with a reason: accepted and served back.
+            override.put("scoreOverrideReason", "Pads still serviceable");
+            JsonNode savedOverride = putAssessment(code, override);
+            assertEquals(45, savedOverride.path("score").asInt(), savedOverride.toString());
+            assertEquals("Pads still serviceable",
+                    savedOverride.path("scoreOverrideReason").asText(), savedOverride.toString());
+
+            // Back to the resolved score: the stored reason is cleared.
+            Map<String, Object> back = assessBody(item, "DEFECT_FOUND", 2.0);
+            back.put("baseVersion", savedOverride.path("version").asInt());
+            back.put("clientRevision", 3);
+            back.put("score", 40);
+            JsonNode cleared = putAssessment(code, back);
+            assertTrue(isAbsentOrNull(cleared, "scoreOverrideReason"), cleared.toString());
+        } finally {
+            jdbc.update("DELETE FROM platform_score_bands WHERE id = ?", bandId);
+        }
+    }
+
+    @Test
     void idempotentReplayAndSyncEndpointSplit() throws Exception {
         String code = "TYRE-SET-01";
         JsonNode item = itemByCode(code);
@@ -686,6 +753,11 @@ class TechnicianGuardsCoverageTest {
         expectFail("NOT_FOUND", 404, () -> raw("DELETE",
                 "/api/v1/technician/jobs/" + jobId + "/items/" + code + "/evidence/" + evId,
                 techTok, null));
+    }
+
+    private static boolean isAbsentOrNull(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        return value == null || value.isNull();
     }
 
     private boolean invalidInitContains(String itemCode, Map<String, Object> body, String fragment) {

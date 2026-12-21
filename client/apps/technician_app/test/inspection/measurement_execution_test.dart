@@ -490,6 +490,8 @@ void main() {
                 measurementFocusFor: (field, index) => null,
                 scoreController: TextEditingController(),
                 scoreFocusNode: FocusNode(),
+                scoreReasonController: TextEditingController(),
+                scoreReasonFocusNode: FocusNode(),
               ),
             ),
           ),

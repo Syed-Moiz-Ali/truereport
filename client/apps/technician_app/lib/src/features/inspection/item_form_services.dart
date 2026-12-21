@@ -123,6 +123,7 @@ Future<void> queueAssessmentOffline(
       'notesEn': request.notesEn,
       'notesAr': request.notesAr,
       'reasonCode': request.reasonCode,
+      'scoreOverrideReason': request.scoreOverrideReason,
       'state': 'LOCAL_ONLY',
       'clientRevision': request.clientRevision,
       'serverRevision': 0,
@@ -194,6 +195,7 @@ void focusFirstInvalidItemField(
   ItemAssessmentController controller, {
   required Map<String, Map<String?, FocusNode>> measurementFocuses,
   required FocusNode scoreFocus,
+  required FocusNode scoreReasonFocus,
   required FocusNode notesFocus,
   required FocusNode Function(IssueField field, String? index) fieldFocusFor,
 }) {
@@ -209,6 +211,10 @@ void focusFirstInvalidItemField(
   }
   if (controller.scoreMissing || !controller.scoreValid) {
     scoreFocus.requestFocus();
+    return;
+  }
+  if (controller.scoreOverrideReasonMissing) {
+    scoreReasonFocus.requestFocus();
     return;
   }
   for (final field in controller.item.issueFields) {

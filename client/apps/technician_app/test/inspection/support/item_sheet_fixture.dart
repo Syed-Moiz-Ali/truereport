@@ -38,6 +38,7 @@ Assessment itemSheetSavedDefectAssessment({
   String? notesEn,
   String resultCode = 'DEFECT_FOUND',
   String? reasonCode,
+  String? scoreOverrideReason,
 }) {
   return Assessment(
     id: 'a-1',
@@ -78,6 +79,7 @@ Assessment itemSheetSavedDefectAssessment({
         ],
     measurements: const [],
     evidence: const [],
+    scoreOverrideReason: scoreOverrideReason,
   );
 }
 

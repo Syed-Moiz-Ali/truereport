@@ -211,6 +211,7 @@ AssessmentRequest buildAssessmentRequest({
   required String? notesEn,
   required String? notesAr,
   String? reasonCode,
+  String? scoreOverrideReason,
   required int clientRevision,
   required List<IssueValue> issueValues,
   required List<Measurement> measurements,
@@ -224,6 +225,7 @@ AssessmentRequest buildAssessmentRequest({
     notesEn: notesEn,
     notesAr: notesAr,
     reasonCode: reasonCode,
+    scoreOverrideReason: scoreOverrideReason,
     issueValues: issueValues,
     measurements: measurements,
   );
@@ -263,6 +265,7 @@ ItemAssessmentController seedItemAssessmentController({
     c.skipReason = saved?.reasonCode;
   }
   c.score = saved?.score;
+  c.scoreOverrideReason = saved?.scoreOverrideReason;
   c.notesEn = saved?.notesEn;
   c.notesAr = saved?.notesAr;
   final executable = item.executableMeasurementFields;

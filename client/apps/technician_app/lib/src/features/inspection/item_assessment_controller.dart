@@ -62,6 +62,10 @@ class ItemAssessmentController {
   String? selectedResultCode;
   int? score;
 
+  /// TCH-01: the technician's reason for a manual score override. Sent (and
+  /// stored server-side) only while [scoreIsOverride] holds.
+  String? scoreOverrideReason;
+
   /// Parity note: the legacy sheet declared this flag but never set it,
   /// so suggestion recompute may overwrite a manual score. Preserved.
   bool scoreManuallyEdited = false;
@@ -195,6 +199,13 @@ class ItemAssessmentController {
     score = value;
   }
 
+  void setScoreOverrideReason(String? value) {
+    final trimmed = value?.trim() ?? '';
+    final normalized = trimmed.isEmpty ? null : trimmed;
+    if (normalized != scoreOverrideReason) markEdited();
+    scoreOverrideReason = normalized;
+  }
+
   void setOptionValue(String fieldCode, String? index, String code) {
     autoSaveArmed = true;
     markEdited();
@@ -287,6 +298,11 @@ class ItemAssessmentController {
       notesEn: notesAllowed ? trimmedOrNull(notesEn) : null,
       notesAr: notesAllowed ? trimmedOrNull(notesAr) : null,
       reasonCode: skipReason,
+      // TCH-01: the reason travels only with an actual override - editing the
+      // score back to the suggestion must not leave a stale justification.
+      scoreOverrideReason: scoreIsOverride
+          ? trimmedOrNull(scoreOverrideReason)
+          : null,
       clientRevision: _nowMillis(),
       issueValues: buildIssueValues(
         item: item,

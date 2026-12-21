@@ -58,6 +58,8 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
   final _scrollController = ScrollController();
   final _score = TextEditingController();
   final _scoreFocus = FocusNode();
+  final _scoreReason = TextEditingController();
+  final _scoreReasonFocus = FocusNode();
   final Map<String, Map<String?, TextEditingController>> _measurements = {};
   final Map<String, Map<String?, FocusNode>> _measurementFocuses = {};
   final Map<String, Map<String?, TextEditingController>> _fieldControllers = {};
@@ -114,6 +116,8 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     );
     _score.text = _controller.score?.toString() ?? '';
     _score.addListener(_onScoreChanged);
+    _scoreReason.text = _controller.scoreOverrideReason ?? '';
+    _scoreReason.addListener(_onScoreReasonChanged);
     seedMeasurementControllers(
       controller: _controller,
       controllers: _measurements,
@@ -166,6 +170,11 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     if (mounted) setState(() {});
   }
 
+  void _onScoreReasonChanged() {
+    _controller.setScoreOverrideReason(_scoreReason.text);
+    if (mounted) setState(() {});
+  }
+
   void _onMeasurementChanged(String fieldCode, String? index) {
     applyMeasurementInput(
       controller: _controller,
@@ -188,6 +197,8 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     _scrollController.dispose();
     _score.dispose();
     _scoreFocus.dispose();
+    _scoreReason.dispose();
+    _scoreReasonFocus.dispose();
     _notes.dispose();
     _notesFocus.dispose();
     disposeItemSheetControls(
@@ -340,6 +351,8 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
             _measurementFocuses[field.fieldCode]?[index],
         scoreController: _score,
         scoreFocusNode: _scoreFocus,
+        scoreReasonController: _scoreReason,
+        scoreReasonFocusNode: _scoreReasonFocus,
         fieldControllerFor: _controllerFor,
         fieldFocusFor: _focusNodeFor,
         onChanged: () => setState(() {}),

@@ -768,6 +768,7 @@ class JobSecurityIntegrationTest {
                     null,
                     null,
                     null,
+                    null,
                     1L,
                     technician.userId().toString());
             int photos = 1, videos = 1;

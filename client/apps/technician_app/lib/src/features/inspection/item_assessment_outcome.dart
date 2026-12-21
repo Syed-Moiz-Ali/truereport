@@ -5,6 +5,7 @@ enum ItemValidationKind {
   measurementRequired,
   scoreRequired,
   scoreOutOfRange,
+  scoreOverrideReasonRequired,
   evidenceRequired,
   issueFieldRequired,
   noteRequired,

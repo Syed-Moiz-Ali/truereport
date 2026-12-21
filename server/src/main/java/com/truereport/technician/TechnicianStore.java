@@ -182,7 +182,9 @@ public class TechnicianStore {
             String severityCode, String suggestedResultCode, Integer suggestedScore,
             Integer score, String notesEn, String notesAr, String reasonCode, String state,
             Long clientRevision, Long serverRevision, String conflictState, String assessedBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt, int version) {
+            LocalDateTime createdAt, LocalDateTime updatedAt, int version,
+            // TCH-01: reason stored with a manual score override (null = none).
+            String scoreOverrideReason) {
     }
 
     public record IssueValueRow(
@@ -758,35 +760,38 @@ public class TechnicianStore {
                                    String resultCode, String severityCode,
                                    String suggestedResultCode, Integer suggestedScore,
                                    Integer score, String notesEn, String notesAr,
-                                   String reasonCode, Long clientRevision, String assessedBy) {
+                                   String reasonCode, String scoreOverrideReason,
+                                   Long clientRevision, String assessedBy) {
         String id = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_assessments
                     (id, job_id, item_version_id, item_code, result_code, severity_code,
                      suggested_result_code, suggested_score, score, notes_en, notes_ar,
-                     reason_code, state, client_revision, server_revision, conflict_state,
-                     assessed_by, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETE', ?, 1, 'NONE', ?, ?, ?, 1)
+                     reason_code, score_override_reason, state, client_revision, server_revision,
+                     conflict_state, assessed_by, created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETE', ?, 1, 'NONE', ?, ?, ?, 1)
                 """, id, jobId, itemVersionId, itemCode, resultCode, severityCode,
                 suggestedResultCode, suggestedScore, score, notesEn, notesAr, reasonCode,
-                clientRevision, assessedBy, now(), now());
+                scoreOverrideReason, clientRevision, assessedBy, now(), now());
         return id;
     }
 
     public void updateAssessment(String assessmentId, String resultCode, String severityCode,
                                  String suggestedResultCode, Integer suggestedScore, Integer score,
                                  String notesEn, String notesAr, String reasonCode,
-                                 Long clientRevision, String assessedBy) {
+                                 String scoreOverrideReason, Long clientRevision,
+                                 String assessedBy) {
         jdbc.update("""
                 UPDATE platform_assessments
                 SET result_code = ?, severity_code = ?, suggested_result_code = ?,
                     suggested_score = ?, score = ?, notes_en = ?, notes_ar = ?, reason_code = ?,
-                    state = 'COMPLETE', client_revision = ?, server_revision = server_revision + 1,
-                    conflict_state = 'NONE', assessed_by = ?, updated_at = ?,
-                    version = version + 1
+                    score_override_reason = ?, state = 'COMPLETE', client_revision = ?,
+                    server_revision = server_revision + 1, conflict_state = 'NONE',
+                    assessed_by = ?, updated_at = ?, version = version + 1
                 WHERE id = ?
                 """, resultCode, severityCode, suggestedResultCode, suggestedScore, score,
-                notesEn, notesAr, reasonCode, clientRevision, assessedBy, now(), assessmentId);
+                notesEn, notesAr, reasonCode, scoreOverrideReason, clientRevision, assessedBy,
+                now(), assessmentId);
     }
 
     public void deleteIssueValues(String assessmentId) {
@@ -1208,7 +1213,8 @@ public class TechnicianStore {
             rs.getString("state"), nullableLong(rs, "client_revision"),
             rs.getLong("server_revision"), rs.getString("conflict_state"),
             rs.getString("assessed_by"), dateTime(rs, "created_at"),
-            dateTime(rs, "updated_at"), rs.getInt("version"));
+            dateTime(rs, "updated_at"), rs.getInt("version"),
+            rs.getString("score_override_reason"));
 
     private final RowMapper<EvidenceRow> EVIDENCE_MAPPER = (rs, i) -> new EvidenceRow(
             rs.getString("id"), rs.getString("job_id"), rs.getString("item_version_id"),

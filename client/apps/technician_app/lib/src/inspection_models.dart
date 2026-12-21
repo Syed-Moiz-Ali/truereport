@@ -741,6 +741,7 @@ class Assessment {
     required this.measurements,
     required this.evidence,
     this.reportLine,
+    this.scoreOverrideReason,
   });
 
   final String? id;
@@ -764,6 +765,9 @@ class Assessment {
   final List<Evidence> evidence;
   final String? reportLine;
 
+  /// TCH-01: the reason stored with a manual score override (null = none).
+  final String? scoreOverrideReason;
+
   factory Assessment.fromJson(Map<String, dynamic> json) => Assessment(
     id: _stringOrNull(json['id']),
     itemCode: _string(json['itemCode']),
@@ -785,6 +789,7 @@ class Assessment {
     measurements: _mapped(json['measurements'], Measurement.fromJson),
     evidence: _mapped(json['evidence'], Evidence.fromJson),
     reportLine: _stringOrNull(json['reportLine']),
+    scoreOverrideReason: _stringOrNull(json['scoreOverrideReason']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -812,6 +817,7 @@ class Assessment {
         .toList(growable: false),
     'evidence': evidence.map((value) => value.toJson()).toList(growable: false),
     if (reportLine != null) 'reportLine': reportLine,
+    if (scoreOverrideReason != null) 'scoreOverrideReason': scoreOverrideReason,
   };
 }
 
@@ -1188,6 +1194,7 @@ class AssessmentRequest {
     this.notesEn,
     this.notesAr,
     this.reasonCode,
+    this.scoreOverrideReason,
     this.issueValues = const <IssueValue>[],
     this.measurements = const <Measurement>[],
   });
@@ -1200,6 +1207,9 @@ class AssessmentRequest {
   final String? notesEn;
   final String? notesAr;
   final String? reasonCode;
+
+  /// TCH-01: required when [score] overrides the resolved suggestion.
+  final String? scoreOverrideReason;
   final List<IssueValue> issueValues;
   final List<Measurement> measurements;
 
@@ -1212,6 +1222,7 @@ class AssessmentRequest {
     'notesEn': notesEn,
     'notesAr': notesAr,
     'reasonCode': reasonCode,
+    'scoreOverrideReason': scoreOverrideReason,
     'issueValues': issueValues
         .map((value) => value.toJson())
         .toList(growable: false),
@@ -1714,6 +1725,7 @@ class SyncMutation {
     this.reasonCode,
     this.issueValues = const <IssueValue>[],
     this.measurements = const <Measurement>[],
+    this.scoreOverrideReason,
   });
 
   final String idempotencyKey;
@@ -1728,6 +1740,7 @@ class SyncMutation {
   final String? reasonCode;
   final List<IssueValue> issueValues;
   final List<Measurement> measurements;
+  final String? scoreOverrideReason;
 
   factory SyncMutation.fromJson(Map<String, dynamic> json) => SyncMutation(
     idempotencyKey: _string(json['idempotencyKey']),
@@ -1742,6 +1755,7 @@ class SyncMutation {
     reasonCode: _stringOrNull(json['reasonCode']),
     issueValues: _mapped(json['issueValues'], IssueValue.fromJson),
     measurements: _mapped(json['measurements'], Measurement.fromJson),
+    scoreOverrideReason: _stringOrNull(json['scoreOverrideReason']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -1761,6 +1775,7 @@ class SyncMutation {
     'measurements': measurements
         .map((value) => value.toJson())
         .toList(growable: false),
+    'scoreOverrideReason': scoreOverrideReason,
   };
 
   factory SyncMutation.fromRequest({
@@ -1780,6 +1795,7 @@ class SyncMutation {
     reasonCode: request.reasonCode,
     issueValues: request.issueValues,
     measurements: request.measurements,
+    scoreOverrideReason: request.scoreOverrideReason,
   );
 }
 

@@ -860,6 +860,7 @@ class OfflineStore {
       notesEn: clientMap['notesEn'] as String?,
       notesAr: clientMap['notesAr'] as String?,
       reasonCode: clientMap['reasonCode'] as String?,
+      scoreOverrideReason: clientMap['scoreOverrideReason'] as String?,
       issueValues: _issueValuesOf(clientMap['issueValues']),
       measurements: _measurementsOf(clientMap['measurements']),
     );
@@ -948,6 +949,7 @@ class OfflineStore {
     'notesEn': request.notesEn,
     'notesAr': request.notesAr,
     'reasonCode': request.reasonCode,
+    'scoreOverrideReason': request.scoreOverrideReason,
     'issueValues': request.issueValues
         .map((value) => value.toJson())
         .toList(growable: false),

@@ -132,6 +132,17 @@ public class TechnicianInspectionService {
 
     private static final Set<String> JOB_STATUSES = Set.copyOf(JobStatuses.ALL);
     private static final Set<String> EDITABLE_STATUSES = Set.of("ASSIGNED", "IN_PROGRESS");
+
+    /**
+     * TCH-01: allowed drift between a submitted item score and the score the
+     * server resolves from the item's configured band, measurement band or
+     * approved per-result default. Scores are integers end to end (DTO, band
+     * config, DB column), so there is no floating-point rounding to absorb:
+     * the tolerance is exact match (0 points). A wider tolerance would let a
+     * stale client slip past the consistency check with a different band's
+     * number and is not justified by anything in the pipeline.
+     */
+    static final int SCORE_TOLERANCE = 0;
     private static final Set<String> PHOTO_MIMES = Set.of(
             "image/jpeg", "image/heic", "image/heif", "image/webp");
     private static final Set<String> VIDEO_MIMES = Set.of(
@@ -538,7 +549,8 @@ public class TechnicianInspectionService {
                         validation.suggestedResultCode(), validation.suggestedScore(),
                         validation.score(), trimToNull(request.notesEn()),
                         trimToNull(request.notesAr()), trimToNull(request.reasonCode()),
-                        request.clientRevision(), caller.userId().toString());
+                        validation.scoreOverrideReason(), request.clientRevision(),
+                        caller.userId().toString());
             } catch (DataIntegrityViolationException duplicate) {
                 // FIX.1/A2-NEW-01: the uq_platform_assessment_item unique
                 // constraint caught a create-vs-create race that the
@@ -563,7 +575,8 @@ public class TechnicianInspectionService {
                     validation.suggestedResultCode(), validation.suggestedScore(),
                     validation.score(), trimToNull(request.notesEn()),
                     trimToNull(request.notesAr()), trimToNull(request.reasonCode()),
-                    request.clientRevision(), caller.userId().toString());
+                    validation.scoreOverrideReason(), request.clientRevision(),
+                    caller.userId().toString());
         }
         store.deleteIssueValues(assessmentId);
         int sort = 0;
@@ -609,7 +622,8 @@ public class TechnicianInspectionService {
                 AssessmentRequest assessment = new AssessmentRequest(mutation.baseVersion(),
                         mutation.clientRevision(), mutation.resultCode(), mutation.score(),
                         mutation.severityCode(), mutation.notesEn(), mutation.notesAr(),
-                        mutation.reasonCode(), mutation.issueValues(), mutation.measurements());
+                        mutation.reasonCode(), mutation.issueValues(), mutation.measurements(),
+                        mutation.scoreOverrideReason());
                 try {
                     applied.add(saveAssessment(caller, jobId, mutation.itemCode(), assessment,
                             mutation.idempotencyKey()));
@@ -726,7 +740,8 @@ public class TechnicianInspectionService {
                 local.notesAr(),
                 local.reasonCode(),
                 local.issueValues(),
-                local.measurements());
+                local.measurements(),
+                local.scoreOverrideReason());
         return saveAssessment(caller, jobId, itemCode, reapplied, "resolve-keep-" + open.id());
     }
 
@@ -1360,7 +1375,8 @@ public class TechnicianInspectionService {
     }
 
     private record Validation(String resultCode, String suggestedResultCode, Integer suggestedScore,
-                              Integer score, List<MeasurementWithBand> measurements) {
+                              Integer score, String scoreOverrideReason,
+                              List<MeasurementWithBand> measurements) {
     }
 
     private record ScoreResult(Integer score, String grade, boolean capApplied, String capReason) {
@@ -1680,7 +1696,7 @@ public class TechnicianInspectionService {
                 store.measurements(assessment.id()).stream().map(this::measurementDto).toList(),
                 store.evidence(assessment.jobId(), item.itemCode()).stream()
                         .map(this::evidenceDto).toList(),
-                reportLine);
+                reportLine, assessment.scoreOverrideReason());
     }
 
     private AssessmentDto assessmentDto(JobRow job, AssessmentRow assessment, ItemConfig config,
@@ -1868,7 +1884,7 @@ public class TechnicianInspectionService {
         // evidence - only the reason rules above apply.
         if (nonInspection) {
             failItemValidation(issues);
-            return new Validation(result, result, null, null, List.of());
+            return new Validation(result, result, null, null, null, List.of());
         }
 
         List<MeasurementWithBand> measurements = new ArrayList<>();
@@ -1920,28 +1936,43 @@ public class TechnicianInspectionService {
             }
         }
 
+        // TCH-01: the band/measurement/default score is a suggestion. A
+        // submitted score equal to the resolved one (within SCORE_TOLERANCE)
+        // is accepted; any other in-range value is a manual override and must
+        // carry a reason, which is stored with the assessment. A null score is
+        // still resolved server-side exactly as before (the client mirrors it).
         ScoreBandRow scoreBand = scoreBand(config.scoreBands(), result);
+        Integer resolvedScore;
         if (scoreBand != null) {
             suggestedScore = scoreBand.defaultScore();
-            if (score != null && (score < scoreBand.minScore() || score > scoreBand.maxScore())) {
-                issues.add(issue("score", "SCORE_OUT_OF_BAND",
-                        "error.technician.scoreOutOfBand"));
-            }
-            if (score == null) {
-                score = scoreBand.defaultScore();
-            }
-        } else if (suggestedScore != null && score == null) {
-            score = suggestedScore;
-        } else if (score == null) {
+            resolvedScore = scoreBand.defaultScore();
+        } else if (suggestedScore != null) {
+            resolvedScore = suggestedScore;
+        } else {
             // Items without score bands or measurements still need a score for
             // the category/overall calculation. These are the approved defaults
             // used by the report (100 pass / 70 attention / 40 defect).
-            score = defaultScore(result);
+            resolvedScore = defaultScore(result);
             if (suggestedScore == null) {
-                suggestedScore = score;
+                suggestedScore = resolvedScore;
             }
-        } else if (score < 0 || score > 100) {
+        }
+        String scoreOverrideReason = null;
+        if (score == null) {
+            score = resolvedScore;
+        } else if (score < 0 || score > 100
+                || (scoreBand != null
+                        && (score < scoreBand.minScore() || score > scoreBand.maxScore()))) {
             issues.add(issue("score", "SCORE_OUT_OF_BAND", "error.technician.scoreOutOfBand"));
+        } else if (resolvedScore != null
+                && Math.abs(score - resolvedScore) > SCORE_TOLERANCE) {
+            String reason = trimToNull(request.scoreOverrideReason());
+            if (reason == null) {
+                issues.add(issue("score", "SCORE_OVERRIDE_REASON_REQUIRED",
+                        "error.technician.scoreOverrideReasonRequired"));
+            } else {
+                scoreOverrideReason = reason;
+            }
         }
 
         validateIssueValues(item, config, request, result, issues);
@@ -1981,7 +2012,8 @@ public class TechnicianInspectionService {
             String code = evidenceOnly ? "EVIDENCE_RULE_NOT_MET" : "ITEM_VALIDATION_FAILED";
             throw ApiException.validation(code, "Item validation failed", issues);
         }
-        return new Validation(result, suggestedResult, suggestedScore, score, measurements);
+        return new Validation(result, suggestedResult, suggestedScore, score,
+                scoreOverrideReason, measurements);
     }
 
     private void failItemValidation(List<FieldIssue> issues) {

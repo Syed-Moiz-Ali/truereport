@@ -453,7 +453,8 @@ class SnapshotPinGuaranteesIntegrationTest {
         SyncMutation wrong = new SyncMutation("m112-wrong-" + RUN, seeded.item1Code(), null, 1L,
                 "M12_RESULT", null, null, null, null, null,
                 List.of(new IssueValueDto(FIELD_CODE, null, "OPT_A", null, null, null)),
-                List.of(), "0000000000000000000000000000000000000000000000000000000000000000");
+                List.of(), "0000000000000000000000000000000000000000000000000000000000000000",
+                null);
         SyncResult rejected = technicianInspection.sync(tech, jobId,
                 new SyncRequest(1L, List.of(wrong)));
         assertTrue(rejected.applied().isEmpty(), "the mismatched op is never applied");
@@ -470,7 +471,7 @@ class SnapshotPinGuaranteesIntegrationTest {
         SyncMutation ok = new SyncMutation("m112-ok-" + RUN, seeded.item1Code(), null, 2L,
                 "M12_RESULT", null, null, null, null, null,
                 List.of(new IssueValueDto(FIELD_CODE, null, "OPT_A", null, null, null)),
-                List.of(), pinHash);
+                List.of(), pinHash, null);
         SyncResult applied = technicianInspection.sync(tech, jobId,
                 new SyncRequest(2L, List.of(ok)));
         assertEquals(1, applied.applied().size(), "the op carrying the job's pin hash applies");

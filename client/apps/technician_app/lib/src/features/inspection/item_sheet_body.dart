@@ -50,6 +50,8 @@ class ItemSheetBody extends ConsumerWidget {
     required this.measurementFocusFor,
     required this.scoreController,
     required this.scoreFocusNode,
+    required this.scoreReasonController,
+    required this.scoreReasonFocusNode,
     required this.fieldControllerFor,
     required this.fieldFocusFor,
     required this.onChanged,
@@ -83,6 +85,8 @@ class ItemSheetBody extends ConsumerWidget {
   measurementFocusFor;
   final TextEditingController scoreController;
   final FocusNode scoreFocusNode;
+  final TextEditingController scoreReasonController;
+  final FocusNode scoreReasonFocusNode;
   final TextEditingController Function(IssueField field, String? index)
   fieldControllerFor;
   final FocusNode Function(IssueField field, String? index) fieldFocusFor;
@@ -309,6 +313,8 @@ class ItemSheetBody extends ConsumerWidget {
             measurementFocusFor: measurementFocusFor,
             scoreController: scoreController,
             scoreFocusNode: scoreFocusNode,
+            scoreReasonController: scoreReasonController,
+            scoreReasonFocusNode: scoreReasonFocusNode,
           ),
         ],
         if (item.issueFields.isNotEmpty && c.showIssueDetails) ...[

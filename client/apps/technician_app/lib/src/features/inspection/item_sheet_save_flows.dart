@@ -26,6 +26,7 @@ extension _ItemSheetSaveFlows on _ItemSheetFormState {
           _controller,
           measurementFocuses: _measurementFocuses,
           scoreFocus: _scoreFocus,
+          scoreReasonFocus: _scoreReasonFocus,
           notesFocus: _notesFocus,
           fieldFocusFor: _focusNodeFor,
         );

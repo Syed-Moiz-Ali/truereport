@@ -266,7 +266,7 @@ class StagedReportIntegrationTest {
                                   String reasonCode, Integer score) {
         String assessmentId = technicianStore.insertAssessment(
                 jobId, item.itemVersionId(), item.itemCode(), resultCode, null,
-                resultCode, score, score, null, null, reasonCode, 1L,
+                resultCode, score, score, null, null, reasonCode, null, 1L,
                 UUID.randomUUID().toString());
         assertTrue(assessmentId != null);
     }

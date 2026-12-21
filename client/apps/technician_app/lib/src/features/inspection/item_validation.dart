@@ -32,6 +32,9 @@ String validationIssueCopy(
         'max': controller.selectedScoreBand?.maxScore ?? '',
       },
     ),
+    ItemValidationKind.scoreOverrideReasonRequired => t(
+      TechnicianKeys.commonReasonRequired,
+    ),
     ItemValidationKind.evidenceRequired => _evidenceCopy(t, controller),
     ItemValidationKind.issueFieldRequired => t(
       TechnicianKeys.technicianIssueFieldRequired,

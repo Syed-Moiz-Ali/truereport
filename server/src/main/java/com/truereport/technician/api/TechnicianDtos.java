@@ -152,7 +152,9 @@ public final class TechnicianDtos {
             Integer suggestedScore, String bandResultCode, String state, Long clientRevision,
             Long serverRevision, String notesEn, String notesAr, String reasonCode, int version,
             List<IssueValueDto> issueValues, List<MeasurementDto> measurements,
-            List<EvidenceDto> evidence, String reportLine) {
+            List<EvidenceDto> evidence, String reportLine,
+            // TCH-01: the reason stored with a manual score override (null = none).
+            String scoreOverrideReason) {
     }
 
     public record ChecklistItemDto(
@@ -192,7 +194,20 @@ public final class TechnicianDtos {
     public record AssessmentRequest(
             Integer baseVersion, Long clientRevision, String resultCode, Integer score,
             String severityCode, String notesEn, String notesAr, String reasonCode,
-            List<IssueValueDto> issueValues, List<MeasurementDto> measurements) {
+            List<IssueValueDto> issueValues, List<MeasurementDto> measurements,
+            // TCH-01: required when the submitted score overrides the resolved
+            // band/measurement/default suggestion; older clients omit it.
+            String scoreOverrideReason) {
+
+        /** Pre-TCH-01 arity: callers that carry no score-override reason. */
+        public AssessmentRequest(Integer baseVersion, Long clientRevision, String resultCode,
+                                 Integer score, String severityCode, String notesEn,
+                                 String notesAr, String reasonCode,
+                                 List<IssueValueDto> issueValues,
+                                 List<MeasurementDto> measurements) {
+            this(baseVersion, clientRevision, resultCode, score, severityCode, notesEn,
+                    notesAr, reasonCode, issueValues, measurements, null);
+        }
     }
 
     public record SummaryDto(
@@ -256,7 +271,9 @@ public final class TechnicianDtos {
             String reasonCode, List<IssueValueDto> issueValues, List<MeasurementDto> measurements,
             // M1-12: the pinned snapshot hash the op was produced against
             // (optional - older clients omit it and keep the previous behaviour).
-            String snapshotHash) {
+            String snapshotHash,
+            // TCH-01: the reason stored with a manual score override.
+            String scoreOverrideReason) {
 
         /** Pre-M1-12 arity: callers that do not carry a snapshot hash. */
         public SyncMutation(String idempotencyKey, String itemCode, Integer baseVersion,
@@ -265,7 +282,8 @@ public final class TechnicianDtos {
                             String reasonCode, List<IssueValueDto> issueValues,
                             List<MeasurementDto> measurements) {
             this(idempotencyKey, itemCode, baseVersion, clientRevision, resultCode, score,
-                    severityCode, notesEn, notesAr, reasonCode, issueValues, measurements, null);
+                    severityCode, notesEn, notesAr, reasonCode, issueValues, measurements,
+                    null, null);
         }
     }
 

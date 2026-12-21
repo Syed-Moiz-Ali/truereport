@@ -86,6 +86,7 @@ const _bundle = <String, String>{
   'technicianMeasurementRequired': 'Measurement required',
   'technicianScoreHint': '{min}–{max}',
   'technicianScoreOutOfRange': 'Score must be {min}–{max}',
+  'technicianScoreOverride': 'Score override',
   'technicianSuggestedResult': 'Suggested',
   'technicianItemNotFoundTitle': 'Item not found',
   'technicianItemNotFound': 'This checklist item could not be found.',
@@ -1455,6 +1456,83 @@ void main() {
 
     // Shown both inline on the score field and in the validation line.
     expect(find.text('Score must be 10–50'), findsWidgets);
+  });
+
+  testWidgets('score override asks for a reason and sends it', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final item1 = _richItem(
+      code: 'item-1',
+      scoreBands: const [
+        ScoreBand(
+          resultCode: 'DEFECT_FOUND',
+          minScore: 10,
+          maxScore: 50,
+          defaultScore: 30,
+          criteriaEn: 'Defect',
+          criteriaAr: 'عيب',
+        ),
+      ],
+    );
+    final checklist = _buildChecklist(customItems: [item1]);
+    final api = _FakeApi();
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        evidence: [
+          _evidence('PHOTO', 'ev-1'),
+          _evidence('PHOTO', 'ev-2'),
+          _evidence('VIDEO', 'ev-3'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+    );
+    await tester.pumpAndSettle();
+    // The band default is the resolved suggestion: no override, no reason.
+    expect(
+      find.byKey(const Key('item-score-override-reason-field')),
+      findsNothing,
+    );
+    api.saves.clear();
+
+    await tester.enterText(find.byKey(const Key('item-score-field')), '45');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('item-score-override-reason-field')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('item-sheet-primary')));
+    await tester.pumpAndSettle();
+    expect(api.saves, isEmpty, reason: 'override without a reason is blocked');
+    expect(find.text('A reason is required.'), findsWidgets);
+
+    await tester.enterText(
+      find.byKey(const Key('item-score-override-reason-field')),
+      'Pads still serviceable',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-sheet-primary')));
+    await tester.pumpAndSettle();
+
+    expect(api.saves, hasLength(1));
+    expect(api.saves.single.request.score, 45);
+    expect(
+      api.saves.single.request.scoreOverrideReason,
+      'Pads still serviceable',
+    );
   });
 
   testWidgets(

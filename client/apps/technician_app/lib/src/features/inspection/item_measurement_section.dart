@@ -55,6 +55,8 @@ class ItemMeasurementSection extends StatelessWidget {
     required this.measurementFocusFor,
     required this.scoreController,
     required this.scoreFocusNode,
+    required this.scoreReasonController,
+    required this.scoreReasonFocusNode,
     super.key,
   });
 
@@ -68,6 +70,8 @@ class ItemMeasurementSection extends StatelessWidget {
   measurementFocusFor;
   final TextEditingController scoreController;
   final FocusNode scoreFocusNode;
+  final TextEditingController scoreReasonController;
+  final FocusNode scoreReasonFocusNode;
 
   // Tone is client behaviour (colour meaning), not taxonomy: the chip
   // label is the served measurement-band label (band.labelFor), and
@@ -213,6 +217,26 @@ class ItemMeasurementSection extends StatelessWidget {
                   'max': scoreBand.maxScore,
                 })
               : c.fieldErrors['score']?.messageFor(language),
+        ),
+      );
+      fields.add(const SizedBox(height: TorqueTokens.s12));
+    }
+
+    // TCH-01: a score that differs from the resolved suggestion is a manual
+    // override - the server requires a reason, so ask for it inline and
+    // block the save until it is entered.
+    if (c.scoreIsOverride) {
+      fields.add(
+        TorqueField(
+          key: const Key('item-score-override-reason-field'),
+          label: t(TechnicianKeys.technicianScoreOverride),
+          controller: scoreReasonController,
+          focusNode: scoreReasonFocusNode,
+          enabled: enabled,
+          helperText: t(TechnicianKeys.commonReasonRequired),
+          errorText: showValidation && c.scoreOverrideReasonMissing
+              ? t(TechnicianKeys.commonReasonRequired)
+              : null,
         ),
       );
       fields.add(const SizedBox(height: TorqueTokens.s12));

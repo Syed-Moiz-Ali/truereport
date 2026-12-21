@@ -544,4 +544,64 @@ void main() {
       expect(c.autoSaveArmed, isTrue);
     });
   });
+
+  group('TCH-01 score tolerance and override reason', () {
+    ItemAssessmentController ready() {
+      final c = _freshController()..selectResult('DEFECT_FOUND');
+      _satisfyEvidenceAndMeasurement(c);
+      c.setOptionValue('SEVERITY', null, 'MAJOR');
+      return c;
+    }
+
+    test('exact resolved score is accepted without a reason', () {
+      final c = ready();
+      // The band default (30) is exactly what the server resolves: no override.
+      expect(c.score, 30);
+      expect(c.scoreIsOverride, isFalse);
+      expect(c.scoreOverrideReasonMissing, isFalse);
+      expect(c.canSave, isTrue);
+      expect(c.buildRequest().score, 30);
+      expect(c.buildRequest().scoreOverrideReason, isNull);
+    });
+
+    test('override within the band blocks save until a reason is entered', () {
+      final c = ready()..setScore(45);
+      expect(c.scoreIsOverride, isTrue);
+      expect(c.scoreValid, isTrue);
+      expect(c.canSave, isFalse);
+      expect(
+        c.validationIssues.map((i) => i.kind),
+        contains(ItemValidationKind.scoreOverrideReasonRequired),
+      );
+
+      // Blank text is not a reason.
+      c.setScoreOverrideReason('   ');
+      expect(c.canSave, isFalse);
+
+      c.setScoreOverrideReason('Pads still serviceable');
+      expect(c.canSave, isTrue);
+      final request = c.buildRequest();
+      expect(request.score, 45);
+      expect(request.scoreOverrideReason, 'Pads still serviceable');
+    });
+
+    test('editing back to the resolved score drops the stale reason', () {
+      final c = ready()
+        ..setScore(45)
+        ..setScoreOverrideReason('Pads still serviceable');
+      c.setScore(30);
+      expect(c.scoreIsOverride, isFalse);
+      final request = c.buildRequest();
+      expect(request.score, 30);
+      expect(request.scoreOverrideReason, isNull);
+    });
+
+    test('a saved override reason is re-seeded with the assessment', () {
+      final saved = itemSheetSavedDefectAssessment(
+        scoreOverrideReason: 'Pads still serviceable',
+      );
+      final c = _freshController(item: _brakesItem(assessment: saved));
+      expect(c.scoreOverrideReason, 'Pads still serviceable');
+    });
+  });
 }

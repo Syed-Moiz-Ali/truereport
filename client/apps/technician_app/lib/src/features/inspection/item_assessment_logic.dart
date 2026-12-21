@@ -257,6 +257,27 @@ extension ItemAssessmentDerived on ItemAssessmentController {
     return value >= band.minScore && value <= band.maxScore;
   }
 
+  /// TCH-01: the score the server resolves with no submitted value - band
+  /// default, else the measurement suggestion, else the per-result default.
+  /// Mirrors `TechnicianInspectionService.validate`.
+  int? get resolvedSuggestedScore => resolveAssessmentScore(
+    resultCode: selectedResultCode,
+    scoreBand: selectedScoreBand,
+    submittedScore: null,
+    measurementSuggestedScore: suggestedScore,
+  );
+
+  /// TCH-01: the entered score differs from the resolved suggestion, so the
+  /// save is a manual override (the server requires and stores a reason).
+  bool get scoreIsOverride {
+    final value = score;
+    final resolved = resolvedSuggestedScore;
+    return value != null && resolved != null && value != resolved;
+  }
+
+  bool get scoreOverrideReasonMissing =>
+      scoreIsOverride && (scoreOverrideReason?.trim().isEmpty ?? true);
+
   EvidenceRequirement get evidenceRequirement =>
       EvidenceRequirement.forResult(item, selectedResultCode);
   int get photoCount => evidence.where((e) => e.isPhoto).length;
@@ -323,6 +344,13 @@ extension ItemAssessmentDerived on ItemAssessmentController {
       issues.add(const ItemValidationIssue(ItemValidationKind.scoreRequired));
     } else if (!scoreValid) {
       issues.add(const ItemValidationIssue(ItemValidationKind.scoreOutOfRange));
+    }
+    if (scoreOverrideReasonMissing) {
+      issues.add(
+        const ItemValidationIssue(
+          ItemValidationKind.scoreOverrideReasonRequired,
+        ),
+      );
     }
     if (!evidenceSatisfied) {
       issues.add(
