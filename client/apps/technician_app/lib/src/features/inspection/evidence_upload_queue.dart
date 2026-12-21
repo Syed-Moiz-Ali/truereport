@@ -304,6 +304,7 @@ class EvidenceUploadQueue {
       );
       try {
         final evidence = await _uploadOnce(task);
+        await _clearRejection(task);
         state.value = EvidenceUploadState(
           stage: EvidenceUploadStage.complete,
           type: task.captured.type,
@@ -340,6 +341,10 @@ class EvidenceUploadQueue {
         }
         if (isNetworkFailure(error)) {
           return _queueOffline(task, error);
+        }
+        if (error is AppFailure &&
+            isPermanentEvidenceStatus(error.statusCode)) {
+          await _persistRejection(task, error);
         }
         state.value = EvidenceUploadState(
           stage: EvidenceUploadStage.failed,
@@ -492,6 +497,42 @@ class EvidenceUploadQueue {
 
   bool _isCancelled(Object error) =>
       error is AppFailure && error.code == 'CANCELLED';
+
+  /// TCH-03/REC-11: keeps the permanent refusal with the evidence bytes so
+  /// REJECTED + reason survive a restart. Best effort - the live state still
+  /// shows the reason when the store cannot write.
+  Future<void> _persistRejection(_UploadTask task, Object error) async {
+    try {
+      await store.recordEvidenceRejection(
+        jobId: jobId,
+        itemId: itemCode,
+        bytes: task.bytes,
+        mimeType: task.captured.mime,
+        sha256: task.sha256,
+        reason: EvidenceRejection.fromFailure(error).encode(),
+        type: task.captured.type,
+        captionEn: task.captionEn,
+        captionAr: task.captionAr,
+        posterBase64: task.captured.posterBase64,
+        durationMs: task.captured.durationMs,
+        captureSource: task.captured.captureSource,
+        deviceId: await deviceId(),
+        width: task.captured.width,
+        height: task.captured.height,
+      );
+    } on Object {
+      // The tile still shows the in-session reason.
+    }
+  }
+
+  /// Drops a persisted refusal once the same bytes were accepted.
+  Future<void> _clearRejection(_UploadTask task) async {
+    try {
+      await store.clearEvidenceRejection(jobId, itemCode, task.sha256);
+    } on Object {
+      // Best effort; the server list hides a stale row by sha anyway.
+    }
+  }
 
   bool _isRetryable(Object error) {
     if (error is! AppFailure) {

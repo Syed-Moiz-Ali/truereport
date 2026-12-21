@@ -4,6 +4,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:api_client/api_client.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +57,7 @@ Evidence _evidence({
   String? sha,
   int? durationMs,
   String? mime,
+  EvidenceRejection? rejection,
 }) => Evidence(
   id: id,
   jobId: 'job-1001',
@@ -77,6 +79,7 @@ Evidence _evidence({
   qualityStatus: null,
   contentUrl: null,
   createdAt: '2026-03-12T09:31:00',
+  rejection: rejection,
 );
 
 Future<void> _pumpStrip(
@@ -238,6 +241,47 @@ void main() {
         );
       },
     );
+
+    testWidgets('a persisted rejection shows rejected + reason after restart', (
+      tester,
+    ) async {
+      final rejection = EvidenceRejection.fromFailure(
+        const ApiFailure(
+          code: 'EVIDENCE_INVALID',
+          messageKey: 'error.evidence.invalid',
+          statusCode: 422,
+          errors: <Map<String, dynamic>>[
+            <String, dynamic>{
+              'field': 'mime',
+              'code': 'UNSUPPORTED',
+              'messageEn': 'Unsupported photo type',
+              'messageAr': 'نوع الصورة غير مدعوم',
+            },
+          ],
+        ),
+      );
+      await _pumpStrip(
+        tester,
+        items: [
+          _evidence(
+            type: 'PHOTO',
+            id: 'local-9',
+            sha: 'sha-r',
+            rejection: rejection,
+          ),
+        ],
+      );
+
+      // No live queue state: the row alone carries REJECTED + the reason.
+      expect(find.text('Rejected'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'Photo, Rejected, Unsupported photo type'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.refresh), findsNothing);
+    });
 
     testWidgets('document tile shows its file subtype', (tester) async {
       await _pumpStrip(

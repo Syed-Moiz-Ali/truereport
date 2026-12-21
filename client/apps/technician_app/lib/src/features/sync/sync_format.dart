@@ -45,6 +45,7 @@ String syncOperationTitle(UiStrings t, String type) {
     case 'evidence':
       return t(TechnicianKeys.technicianSyncTypeEvidence);
     case 'vehicle':
+    case 'vehicle_cover':
       return t(TechnicianKeys.technicianSyncTypeVehicle);
     case 'customer':
       return t(TechnicianKeys.technicianSyncTypeCustomer);
@@ -64,6 +65,7 @@ IconData syncOperationIcon(String type) {
     case 'customer':
       return Icons.person_outline;
     case 'vehicle':
+    case 'vehicle_cover':
       return Icons.directions_car_outlined;
     case 'consent':
       return Icons.verified_user_outlined;

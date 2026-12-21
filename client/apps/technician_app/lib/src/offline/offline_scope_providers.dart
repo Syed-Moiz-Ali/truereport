@@ -31,6 +31,14 @@ final technicianSignOutCleanupProvider = Provider<Future<void> Function()>(
       () => ref.read(offlineStoreProvider).clearAccountData(),
 );
 
+/// The latest locally kept vehicle-cover capture (TCH-03/REC-11): non-null
+/// while it waits to upload (or was permanently refused), null once the
+/// server has it. The gate and the board badge read this.
+final vehicleCoverLocalProvider = FutureProvider.autoDispose
+    .family<LocalEvidence?, String>((ref, jobId) {
+      return ref.watch(offlineStoreProvider).vehicleCover(jobId);
+    });
+
 final syncQueueStatusProvider = FutureProvider.autoDispose<SyncQueueStatus>((
   ref,
 ) {

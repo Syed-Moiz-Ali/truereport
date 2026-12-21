@@ -163,7 +163,12 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
           ref
             ..invalidate(syncQueueStatusProvider)
             ..invalidate(pendingOperationsProvider)
-            ..invalidate(technicianJobPageProvider);
+            ..invalidate(technicianJobPageProvider)
+            // A queued vehicle cover may have just uploaded: refresh the
+            // cover reads so the board stops showing the queued badge.
+            ..invalidate(vehicleCoverLocalProvider)
+            ..invalidate(vehiclePhotoProvider)
+            ..invalidate(vehiclePhotoContentProvider);
         });
       }
     });

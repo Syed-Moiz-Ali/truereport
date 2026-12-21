@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:api_client/api_client.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +23,9 @@ import 'package:technician_app/src/features/inspection/evidence_capture_service.
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
 import 'package:technician_app/src/inspection_models.dart';
+import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
+import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -272,6 +275,11 @@ void main() {
   ) async {
     final uploaded = _Uploaded();
     final api = _PhotoFakeApi(uploaded);
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
+    addTearDown(store.close);
     // T-08: the explicit Start gate owns ready jobs; this flow is the
     // already-started board.
     final checklist = fixtures.checklist(
@@ -294,6 +302,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          offlineStoreProvider.overrideWithValue(store),
           technicianChecklistProvider('job-1')
               .overrideWith((ref) async => checklist),
           technicianSummaryProvider('job-1')
@@ -351,12 +360,18 @@ void main() {
     final api = _PhotoFakeApi(uploaded);
     final capture = _StillCaptureService();
     var done = 0;
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
+    addTearDown(store.close);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           technicianApiProvider.overrideWith((ref) => api),
           evidenceCaptureServiceProvider.overrideWith((ref) => capture),
+          offlineStoreProvider.overrideWithValue(store),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
@@ -396,12 +411,18 @@ void main() {
     final api = _FailingThenSucceedingApi();
     final capture = _StillCaptureService();
     var done = 0;
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
+    addTearDown(store.close);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           technicianApiProvider.overrideWith((ref) => api),
           evidenceCaptureServiceProvider.overrideWith((ref) => capture),
+          offlineStoreProvider.overrideWithValue(store),
         ],
         child: MaterialApp(
           theme: AppTheme.light,

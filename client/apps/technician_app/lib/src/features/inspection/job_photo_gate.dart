@@ -4,46 +4,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/evidence_state.dart';
+import 'package:technician_app/src/features/inspection/evidence_state_widgets.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
-/// Non-blocking photo-missing banner for the job board (T3): one warning
-/// row with the capture action. Tapping Add opens the full capture gate
+/// Non-blocking photo banner for the job board (T3): one warning row with
+/// the capture action. Tapping Add opens the full capture gate
 /// (VehiclePhotoGate, unchanged); the list stays usable underneath.
-class TorqueVehiclePhotoBanner extends StatelessWidget {
-  const TorqueVehiclePhotoBanner({required this.onAdd, super.key});
+///
+/// TCH-03/REC-11: while a cover waits in the offline queue the same row
+/// reads as queued (info tone + shared state badge), never as missing.
+class TorqueVehiclePhotoBanner extends ConsumerWidget {
+  const TorqueVehiclePhotoBanner({
+    required this.jobId,
+    required this.onAdd,
+    super.key,
+  });
 
+  final String jobId;
   final VoidCallback? onAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final type = context.torque.type;
+    final local = ref.watch(vehicleCoverLocalProvider(jobId)).asData?.value;
+    final queued = local != null && !local.isRejected;
+    final background = queued
+        ? TorquePalette.surfaceMuted
+        : TorquePalette.warningSoft;
+    final foreground = queued ? TorquePalette.ink2 : TorquePalette.warning;
     return Container(
       key: const Key('vehicle-photo-banner'),
       padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
       decoration: BoxDecoration(
-        color: TorquePalette.warningSoft,
+        color: background,
         borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.photo_outlined,
+          Icon(
+            queued ? Icons.cloud_queue_outlined : Icons.photo_outlined,
             size: 20,
-            color: TorquePalette.warning,
+            color: foreground,
           ),
           const SizedBox(width: TorqueTokens.s8),
           Expanded(
             child: Text(
-              t(TechnicianKeys.technicianJobPhotoMissing),
+              queued
+                  ? t(TechnicianKeys.technicianEvidenceQueued)
+                  : t(TechnicianKeys.technicianJobPhotoMissing),
+              maxLines: 3,
               style: type.bodySm.copyWith(
-                color: TorquePalette.warning,
+                color: foreground,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          if (onAdd != null) ...[
+          if (queued) ...[
+            const SizedBox(width: TorqueTokens.s8),
+            const EvidenceStateBadge(
+              key: Key('vehicle-photo-banner-queued'),
+              state: EvidenceState.captured,
+            ),
+          ] else if (onAdd != null) ...[
             const SizedBox(width: TorqueTokens.s8),
             TorqueButton(
               key: const Key('vehicle-photo-banner-add'),
@@ -54,6 +78,33 @@ class TorqueVehiclePhotoBanner extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Header slot for the cover thumbnail (TCH-03/REC-11): the server photo, or
+/// the locally kept queued/refused capture, or nothing when there is none.
+/// Keeps the board's trailing action free of cover-state plumbing.
+class VehicleCoverThumbSlot extends ConsumerWidget {
+  const VehicleCoverThumbSlot({
+    required this.jobId,
+    required this.onRetake,
+    super.key,
+  });
+
+  final String jobId;
+  final VoidCallback onRetake;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final photo = ref.watch(vehiclePhotoProvider(jobId)).asData?.value;
+    final local = ref.watch(vehicleCoverLocalProvider(jobId)).asData?.value;
+    if (photo == null && local == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: TorqueTokens.s8),
+      child: TorqueVehiclePhotoThumb(jobId: jobId, onRetake: onRetake),
     );
   }
 }
@@ -81,7 +132,19 @@ class TorqueVehiclePhotoThumb extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final bytes = ref.watch(vehiclePhotoContentProvider(jobId)).asData?.value;
+    final serverBytes = ref
+        .watch(vehiclePhotoContentProvider(jobId))
+        .asData
+        ?.value;
+    final local = ref.watch(vehicleCoverLocalProvider(jobId)).asData?.value;
+    final hasServer = serverBytes != null && serverBytes.isNotEmpty;
+    // TCH-03/REC-11: a cover kept locally (queued or refused) still renders,
+    // with the shared state badge instead of looking like no photo at all.
+    final showLocal = !hasServer && local != null;
+    final bytes = showLocal ? local.bytes : serverBytes;
+    final localState = local == null
+        ? null
+        : (local.isRejected ? EvidenceState.rejected : EvidenceState.captured);
     final state = (bytes == null || bytes.isEmpty)
         ? EvidenceState.required
         : EvidenceState.uploaded;
@@ -95,7 +158,7 @@ class TorqueVehiclePhotoThumb extends ConsumerWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
                 border: Border.all(
-                  color: state == EvidenceState.required
+                  color: state == EvidenceState.required || showLocal
                       ? TorquePalette.warning
                       : TorquePalette.border,
                 ),
@@ -119,31 +182,44 @@ class TorqueVehiclePhotoThumb extends ConsumerWidget {
               ),
             ),
           ),
-          PositionedDirectional(
-            end: 0,
-            bottom: 0,
-            child: Container(
-              width: 18,
-              height: 18,
-              decoration: BoxDecoration(
-                color: TorquePalette.surface,
-                shape: BoxShape.circle,
-                border: Border.all(color: TorquePalette.border),
+          if (showLocal)
+            PositionedDirectional(
+              start: 2,
+              bottom: 2,
+              child: EvidenceStateBadge(
+                key: const Key('vehicle-photo-thumb-queued'),
+                state: localState!,
               ),
-              child: const Icon(
-                Icons.refresh,
-                size: 12,
-                color: TorquePalette.muted,
+            )
+          else
+            PositionedDirectional(
+              end: 0,
+              bottom: 0,
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: TorquePalette.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: TorquePalette.border),
+                ),
+                child: const Icon(
+                  Icons.refresh,
+                  size: 12,
+                  color: TorquePalette.muted,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
     if (onRetake == null) return thumb;
     return Semantics(
       button: true,
-      label: t(TechnicianKeys.vehiclePhotoRetake),
+      label: showLocal
+          ? '${t(TechnicianKeys.vehiclePhotoRetake)}, '
+                '${t(localState == EvidenceState.rejected ? TechnicianKeys.rejected : TechnicianKeys.technicianEvidenceStateQueued)}'
+          : t(TechnicianKeys.vehiclePhotoRetake),
       child: Tooltip(
         message: t(TechnicianKeys.vehiclePhotoRetake),
         child: InkWell(

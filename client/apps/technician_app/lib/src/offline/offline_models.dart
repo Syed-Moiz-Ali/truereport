@@ -122,6 +122,7 @@ class LocalEvidence {
     this.deviceId,
     this.width,
     this.height,
+    this.rejectReason,
   });
 
   final String id;
@@ -141,6 +142,13 @@ class LocalEvidence {
   final String? deviceId;
   final int? width;
   final int? height;
+
+  /// TCH-03/REC-11: the encoded permanent refusal (`EvidenceRejection` JSON)
+  /// when the server rejected this upload for good; null otherwise.
+  final String? rejectReason;
+
+  /// A permanently refused upload is retained (never retried automatically).
+  bool get isRejected => state == 'REJECTED';
 }
 
 class SyncQueueStatus {

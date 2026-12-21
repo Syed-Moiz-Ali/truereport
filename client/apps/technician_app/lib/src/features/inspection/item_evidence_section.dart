@@ -12,6 +12,7 @@ import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
 import 'item_evidence_strip.dart';
 import 'item_queue_panel.dart';
+import 'item_validation.dart';
 
 /// Evidence section (T4): required-count header (amber unmet /
 /// emerald met), 80px thumbnail strip (local pending = amber ring,
@@ -166,6 +167,19 @@ class ItemEvidenceSection extends StatelessWidget {
           )
         : null;
 
+    // TCH-03/REC-11: a refusal persisted with the local row is shown after a
+    // restart too, when the live upload state no longer exists.
+    final persistedRejection = _firstRejection(c.evidence);
+    final shownError =
+        error ??
+        (persistedRejection == null
+            ? null
+            : serverEvidenceErrorCopy(
+                t,
+                persistedRejection.toFailure(),
+                Localizations.localeOf(context).languageCode,
+              ));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -217,12 +231,12 @@ class ItemEvidenceSection extends StatelessWidget {
             ),
           ],
         ],
-        if (error != null && error!.isNotEmpty) ...[
+        if (shownError != null && shownError.isNotEmpty) ...[
           const SizedBox(height: TorqueTokens.s12),
           TorqueBanner(
             tone: TorqueBannerTone.danger,
             icon: Icons.error_outline,
-            message: error!,
+            message: shownError,
             action: retryAction,
           ),
         ] else if (failed && onRetry != null) ...[
@@ -253,6 +267,15 @@ class ItemEvidenceSection extends StatelessWidget {
       ],
     );
   }
+}
+
+EvidenceRejection? _firstRejection(List<Evidence> evidence) {
+  for (final item in evidence) {
+    if (item.rejection != null) {
+      return item.rejection;
+    }
+  }
+  return null;
 }
 
 class _CaptureTile extends StatelessWidget {

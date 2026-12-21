@@ -14,6 +14,7 @@ import 'job_section_tile.dart';
 List<Widget> buildJobBoardBanners({
   required BuildContext context,
   required UiStrings t,
+  required String jobId,
   required bool online,
   required int? pendingForJob,
   required int reviewCommentsCount,
@@ -131,7 +132,7 @@ List<Widget> buildJobBoardBanners({
     );
   }
   if (showPhotoBanner) {
-    addBanner(TorqueVehiclePhotoBanner(onAdd: onPhotoAdd));
+    addBanner(TorqueVehiclePhotoBanner(jobId: jobId, onAdd: onPhotoAdd));
   }
   return banners;
 }

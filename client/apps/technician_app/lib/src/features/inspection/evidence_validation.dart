@@ -28,6 +28,20 @@ class EvidenceValidationException implements Exception {
   final EvidenceValidationFailure failure;
 }
 
+/// A 4xx the same request cannot get past; auth (401), timeout (408) and
+/// throttling (429) stay retryable. Shared by the upload queue, the shared
+/// evidence vocabulary and the vehicle-cover gate.
+bool isPermanentEvidenceStatus(int? status) {
+  if (status == null) {
+    return false;
+  }
+  return status >= 400 &&
+      status < 500 &&
+      status != 401 &&
+      status != 408 &&
+      status != 429;
+}
+
 const Set<String> photoMimes = <String>{
   'image/jpeg',
   'image/heic',

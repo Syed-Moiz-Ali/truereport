@@ -220,6 +220,7 @@ final technicianEvidenceListProvider = FutureProvider.autoDispose
               qualityStatus: null,
               contentUrl: null,
               createdAt: value.createdAt.toUtc().toIso8601String(),
+              rejection: EvidenceRejection.tryParse(value.rejectReason),
             ),
           )
           .toList(growable: false);

@@ -135,7 +135,7 @@ class SyncService {
         // Permanent rejection (validation, disabled toggle, suspended org,
         // ...): rejected-but-retained, never deleted, retried only through
         // [retryRejected]. Anything else goes back to LOCAL for the next run.
-        if (_isCreateRejection(error)) {
+        if (_isPermanentRejection(error)) {
           await _store.markLocalJobRejected(
             localId: _localIdOf(operation),
             reason: error.code,
@@ -162,6 +162,24 @@ class SyncService {
           attempts: attempts,
         );
         return (synced: 0, failed: 0, conflicts: 1, rejected: 0);
+      }
+      if (_isEvidenceOperation(operation.type) &&
+          _isPermanentRejection(error)) {
+        // TCH-03/REC-11: the same bytes can never pass, so the refusal is
+        // persisted with the evidence row (reason included) and the
+        // operation is retired instead of retried forever.
+        final evidenceId = operation.payload['evidenceId'] as String?;
+        final reason = EvidenceRejection.fromFailure(error).encode();
+        if (evidenceId != null) {
+          await _store.markEvidenceRejected(evidenceId, reason: reason);
+        }
+        await _store.setOperationState(
+          operation.id,
+          'REJECTED',
+          error: error.code,
+          attempts: attempts,
+        );
+        return (synced: 0, failed: 0, conflicts: 0, rejected: 1);
       }
       await _store.setOperationState(
         operation.id,
@@ -193,7 +211,7 @@ class SyncService {
   /// A 4xx the user must fix before retrying: validation, disabled toggle,
   /// suspended organisation, cross-branch template... Auth (401) and
   /// throttling (429) stay retryable.
-  static bool _isCreateRejection(AppFailure error) {
+  static bool _isPermanentRejection(AppFailure error) {
     final status = error.statusCode;
     return status != null &&
         status >= 400 &&
@@ -202,12 +220,15 @@ class SyncService {
         status != 429;
   }
 
+  static bool _isEvidenceOperation(String type) =>
+      type == 'evidence_clean' || type == 'vehicle_cover';
+
   static String _localIdOf(SyncOperation operation) =>
       operation.payload['localId'] as String? ?? operation.jobId;
 
   static int _drainRank(String type) => switch (type) {
     'assessment_clean' => 0,
-    'evidence_clean' => 1,
+    'evidence_clean' || 'vehicle_cover' => 1,
     _ => 2,
   };
 
@@ -225,6 +246,8 @@ class SyncService {
         await _syncCleanAssessment(operation);
       case 'evidence_clean':
         await _syncCleanEvidence(operation);
+      case 'vehicle_cover':
+        await _syncVehicleCover(operation);
       default:
         // A queued operation from a removed route can never be replayed.
         await _store.removeOperation(operation.id);

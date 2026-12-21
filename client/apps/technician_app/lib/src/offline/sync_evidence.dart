@@ -102,4 +102,55 @@ extension _SyncEvidence on SyncService {
     }
     return null;
   }
+
+  /// TCH-03/REC-11: replays a captured-but-unsent vehicle cover.
+  ///
+  /// Resumes like the item path: a cover already on the server completes the
+  /// operation without re-uploading, an interrupted content upload is
+  /// re-sent against the same server photo id.
+  Future<void> _syncVehicleCover(SyncOperation operation) async {
+    final payload = operation.payload;
+    final jobId = payload['jobId'] as String;
+    final evidenceId = payload['evidenceId'] as String;
+    final row = await _findEvidence(
+      jobId,
+      OfflineStore.vehicleCoverItemId,
+      evidenceId,
+    );
+    if (row == null) {
+      await _store.removeOperation(operation.id);
+      return;
+    }
+    final existing = await _api.getVehiclePhoto(jobId);
+    if (existing != null && existing.status == 'READY') {
+      await _store.markEvidenceReceived(evidenceId);
+      return;
+    }
+    final init = await _api.initVehiclePhoto(
+      jobId,
+      VehiclePhotoInitRequest(
+        mime: row.mimeType,
+        bytes: row.bytes.length,
+        sha256: row.sha256,
+        capturedAt:
+            payload['createdAt'] as String? ??
+            row.createdAt.toUtc().toIso8601String(),
+        captureSource: row.captureSource ?? 'CAMERA',
+        deviceId: row.deviceId,
+      ),
+      idempotencyKey: 'vehicle-cover-$evidenceId',
+    );
+    if (init.status != 'UPLOADED' && init.status != 'READY') {
+      await _api.uploadVehiclePhotoContent(
+        jobId,
+        init.id,
+        row.bytes,
+        contentType: row.mimeType,
+      );
+    }
+    if (init.status != 'READY') {
+      await _api.completeVehiclePhoto(jobId, init.id);
+    }
+    await _store.markEvidenceReceived(evidenceId);
+  }
 }

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/evidence_requirement.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
+import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -155,6 +156,11 @@ EvidenceState evidenceStateFor({
         ? EvidenceState.rejected
         : EvidenceState.failed;
   }
+  // TCH-03/REC-11: a refusal persisted with the local row still reads as
+  // rejected after a restart, when the live queue state is gone.
+  if (item.rejection != null) {
+    return EvidenceState.rejected;
+  }
   if (item.id.startsWith('local-')) {
     return EvidenceState.captured;
   }
@@ -175,35 +181,27 @@ bool isPermanentEvidenceFailure(EvidenceUploadState upload) {
   return isPermanentEvidenceStatus(error.statusCode);
 }
 
-/// A 4xx the same request cannot get past; auth (401), timeout (408) and
-/// throttling (429) stay retryable.
-bool isPermanentEvidenceStatus(int? status) {
-  if (status == null) {
-    return false;
-  }
-  return status >= 400 &&
-      status < 500 &&
-      status != 401 &&
-      status != 408 &&
-      status != 429;
-}
-
 /// The reason shown for a failed/rejected upload, in the technician's
-/// language; null when the queue carries none.
+/// language; null when neither the live queue nor the persisted
+/// [Evidence.rejection] carries one.
 String? evidenceProblemReason(
   UiStrings t,
   EvidenceUploadState upload,
-  String language,
-) {
+  String language, {
+  Evidence? item,
+}) {
   final failure = upload.failure;
   if (failure != null) {
     return evidenceFailureCopy(t, failure);
   }
   final error = upload.error;
-  if (error == null) {
-    return null;
+  if (error != null) {
+    return serverEvidenceErrorCopy(t, error, language);
   }
-  return serverEvidenceErrorCopy(t, error, language);
+  final persisted = item?.rejection;
+  return persisted == null
+      ? null
+      : serverEvidenceErrorCopy(t, persisted.toFailure(), language);
 }
 
 /// One requirement line of an item's evidence rules: a type, how many are

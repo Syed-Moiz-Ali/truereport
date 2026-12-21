@@ -4,7 +4,10 @@
 // `fromJson` parser is defensive so malformed or missing optional fields never
 // crash the technician app while offline/cached payloads are replayed.
 
+import 'dart:convert';
+
 import 'package:api_client/api_client.dart';
+import 'package:core/core.dart';
 
 import 'field_role.dart';
 
@@ -1394,6 +1397,7 @@ class Evidence {
     required this.qualityStatus,
     required this.contentUrl,
     required this.createdAt,
+    this.rejection,
   });
 
   final String id;
@@ -1417,6 +1421,10 @@ class Evidence {
   final String? contentUrl;
   final String? createdAt;
 
+  /// TCH-03/REC-11: the persisted permanent refusal of this artifact's
+  /// upload (local rows only; survives a restart through the offline store).
+  final EvidenceRejection? rejection;
+
   factory Evidence.fromJson(Map<String, dynamic> json) => Evidence(
     id: _string(json['id']),
     jobId: _string(json['jobId']),
@@ -1438,6 +1446,7 @@ class Evidence {
     qualityStatus: _stringOrNull(json['qualityStatus']),
     contentUrl: _stringOrNull(json['contentUrl']),
     createdAt: _stringOrNull(json['createdAt']),
+    rejection: EvidenceRejection.tryParseMap(json['rejection']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -1461,6 +1470,7 @@ class Evidence {
     'qualityStatus': qualityStatus,
     'contentUrl': contentUrl,
     'createdAt': createdAt,
+    'rejection': rejection?.toJson(),
   };
 
   String? captionFor(String languageCode) =>
@@ -1471,6 +1481,105 @@ class Evidence {
   bool get isPhoto => type == 'PHOTO';
   bool get isVideo => type == 'VIDEO';
   bool get isDocument => type == 'DOCUMENT';
+}
+
+/// A permanent server refusal of one evidence upload, kept with the local
+/// evidence row so the REJECTED state and its reason survive an app restart
+/// (TCH-03/REC-11). Only the ProblemDetails fields needed to rebuild the
+/// technician copy are stored - no bytes, no secrets.
+class EvidenceRejection {
+  const EvidenceRejection({
+    required this.code,
+    this.messageKey,
+    this.statusCode,
+    this.detail,
+    this.errors = const <Map<String, dynamic>>[],
+  });
+
+  final String code;
+  final String? messageKey;
+  final int? statusCode;
+  final String? detail;
+
+  /// The ProblemDetails `errors` array (localized field messages).
+  final List<Map<String, dynamic>> errors;
+
+  /// Snapshots whatever the failure carries, so the persisted copy renders
+  /// exactly like the live one.
+  factory EvidenceRejection.fromFailure(Object error) {
+    if (error is ApiFailure) {
+      return EvidenceRejection(
+        code: error.code,
+        messageKey: error.messageKey,
+        statusCode: error.statusCode,
+        detail: error.detail,
+        errors: error.errors,
+      );
+    }
+    if (error is AppFailure) {
+      return EvidenceRejection(
+        code: error.code,
+        messageKey: error.messageKey,
+        statusCode: error.statusCode,
+        detail: error.detail,
+      );
+    }
+    return EvidenceRejection(code: error.runtimeType.toString());
+  }
+
+  factory EvidenceRejection.fromJson(Map<String, dynamic> json) {
+    return EvidenceRejection(
+      code: _string(json['code'], 'UNKNOWN'),
+      messageKey: _stringOrNull(json['messageKey']),
+      statusCode: _intOrNull(json['statusCode']),
+      detail: _stringOrNull(json['detail']),
+      errors: json['errors'] is List
+          ? (json['errors'] as List)
+                .whereType<Map>()
+                .map((row) => row.map((k, v) => MapEntry('$k', v)))
+                .toList(growable: false)
+          : const <Map<String, dynamic>>[],
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'code': code,
+    'messageKey': messageKey,
+    'statusCode': statusCode,
+    'detail': detail,
+    'errors': errors,
+  };
+
+  /// The JSON stored in `evidence_blobs.reject_reason`.
+  String encode() => jsonEncode(toJson());
+
+  /// Decodes a stored reason; a malformed value is treated as absent rather
+  /// than crashing the evidence list.
+  static EvidenceRejection? tryParse(String? raw) {
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map ? EvidenceRejection.fromJson(_map(decoded)) : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// The map form used by the cached `Evidence` JSON.
+  static EvidenceRejection? tryParseMap(dynamic value) {
+    return value is Map ? EvidenceRejection.fromJson(_map(value)) : null;
+  }
+
+  /// Rebuilds the failure for the existing copy helpers.
+  ApiFailure toFailure() => ApiFailure(
+    code: code,
+    messageKey: messageKey ?? 'error.unknown',
+    statusCode: statusCode,
+    detail: detail,
+    errors: errors,
+  );
 }
 
 class EvidenceInitRequest {

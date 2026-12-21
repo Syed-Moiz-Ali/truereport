@@ -14,6 +14,8 @@ import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+part 'vehicle_photo_gate_offline.dart';
+
 /// Full-surface cover-photo prompt, and the small affordances used once a
 /// photo already exists. (Torque rebuild, T8 — behaviour and keys
 /// preserved from the Pit version.)
@@ -45,11 +47,18 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
   double? _progress;
   String? _error;
   bool _rejected = false;
+
+  /// TCH-03/REC-11: the capture was kept on this device and queued because
+  /// the network was unavailable (never shown as a failure).
+  bool _queued = false;
   CapturedEvidence? _pending;
 
   EvidenceState get _state {
     if (_busy) {
       return EvidenceState.uploading;
+    }
+    if (_queued) {
+      return EvidenceState.captured;
     }
     if (_error == null) {
       return EvidenceState.required;
@@ -78,6 +87,7 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
       _busy = true;
       _error = null;
       _rejected = false;
+      _queued = false;
       _progress = null;
     });
     try {
@@ -138,10 +148,11 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
   Future<void> _upload(CapturedEvidence captured) async {
     if (!mounted) return;
     final api = ref.read(technicianApiProvider);
+    final sha = sha256Hex(captured.bytes);
     final request = VehiclePhotoInitRequest(
       mime: captured.mime,
       bytes: captured.bytes.length,
-      sha256: sha256Hex(captured.bytes),
+      sha256: sha,
       capturedAt: captured.capturedAt,
       captureSource: captured.captureSource,
     );
@@ -160,6 +171,7 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
         },
       );
       await api.completeVehiclePhoto(widget.jobId, photo.id);
+      await _discardQueuedCover();
       if (!mounted) return;
       // The photo provider short-circuits on the cached summary
       // (hasVehiclePhoto). Without refreshing it, the provider keeps
@@ -173,10 +185,27 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
         _progress = null;
         _error = null;
         _rejected = false;
+        _queued = false;
         _pending = null;
       });
       widget.onDone();
     } on Object catch (error) {
+      if (mounted && isNetworkFailure(error)) {
+        // Offline is not a failure: the cover is kept locally and queued.
+        final queued = await _queueOffline(captured, sha);
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _progress = null;
+          _queued = queued;
+          _error = queued
+              ? null
+              : UiStrings.of(context)(TechnicianKeys.vehiclePhotoFailed);
+          _pending = null;
+        });
+        if (queued) widget.onDone();
+        return;
+      }
       if (mounted) {
         final t = UiStrings.of(context);
         final rejected = _isPermanent(error);

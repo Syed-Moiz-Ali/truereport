@@ -50,6 +50,7 @@ class ItemEvidenceStrip extends StatelessWidget {
       UiStrings.of(context),
       upload,
       Localizations.localeOf(context).languageCode,
+      item: item,
     );
     final state = evidenceStateFor(
       item: item,

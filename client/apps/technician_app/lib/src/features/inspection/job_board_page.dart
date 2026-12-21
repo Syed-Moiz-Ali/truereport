@@ -284,6 +284,7 @@ class _TechnicianJobBoardPageState
     final banners = buildJobBoardBanners(
       context: context,
       t: t,
+      jobId: widget.jobId,
       online: online,
       pendingForJob: pendingForJob,
       reviewCommentsCount: checklist.reviewComments.length,
@@ -342,13 +343,11 @@ class _TechnicianJobBoardPageState
         mainAxisSize: MainAxisSize.min,
         children: [
           // Retake mutates the photo: never offered on read-only boards.
-          if (photo != null && !readOnly) ...[
-            TorqueVehiclePhotoThumb(
+          if (!readOnly)
+            VehicleCoverThumbSlot(
               jobId: widget.jobId,
               onRetake: () => setState(() => _photoPromptOpen = true),
             ),
-            const SizedBox(width: TorqueTokens.s8),
-          ],
           summaryAction,
         ],
       ),

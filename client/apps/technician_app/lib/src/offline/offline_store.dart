@@ -82,6 +82,9 @@ class OfflineStore {
       'device_id': 'TEXT',
       'width': 'INTEGER',
       'height': 'INTEGER',
+      // TCH-03/REC-11: the persisted permanent refusal (encoded
+      // `EvidenceRejection`), so REJECTED + reason survive a restart.
+      'reject_reason': 'TEXT',
     });
     await db.customStatement(
       'CREATE TABLE IF NOT EXISTS dynamic_assessments ('
@@ -139,8 +142,11 @@ class OfflineStore {
       "DELETE FROM sync_operations WHERE operation_type IN "
       "('assessment','evidence','customer','vehicle','consent')",
     );
+    // REJECTED rows are retained work (TCH-03/REC-11): their reason is what
+    // the technician acts on, so they are never dropped as orphans.
     await db.customStatement(
-      "DELETE FROM evidence_blobs WHERE state != 'RECEIVED' AND NOT EXISTS("
+      "DELETE FROM evidence_blobs WHERE state NOT IN ('RECEIVED', 'REJECTED') "
+      "AND NOT EXISTS("
       "SELECT 1 FROM sync_operations WHERE sync_operations.id = "
       "'evidence-' || evidence_blobs.evidence_id)",
     );
@@ -287,8 +293,10 @@ class OfflineStore {
     await _ensure();
     await db.customStatement('DELETE FROM local_store');
     await db.customStatement('DELETE FROM guide_blobs');
+    // A rejected capture is retained like unsynced work: it waits for the
+    // technician to replace or delete it, never disappears silently.
     await db.customStatement(
-      'DELETE FROM evidence_blobs WHERE NOT EXISTS ('
+      "DELETE FROM evidence_blobs WHERE state != 'REJECTED' AND NOT EXISTS ("
       'SELECT 1 FROM sync_operations WHERE sync_operations.id = '
       "'evidence-' || evidence_blobs.evidence_id)",
     );
@@ -437,45 +445,29 @@ class OfflineStore {
     String? capturedAt,
     bool clean = false,
   }) async {
-    _requireScopeForWrite();
-    await _ensure();
-    final id = const Uuid().v7();
-    final now = DateTime.now();
-    await db.customStatement(
-      'INSERT INTO evidence_blobs '
-      '(evidence_id, job_id, item_id, mime_type, sha256, bytes, state, created_at, '
-      'type, caption_en, caption_ar, poster_base64, duration_ms, capture_source, '
-      'device_id, width, height'
-      '$_scopeColumns) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?'
-      '$_scopePlaceholders)',
-      [
-        id,
-        jobId,
-        itemId,
-        mimeType,
-        sha256,
-        bytes,
-        'PENDING',
-        now.millisecondsSinceEpoch,
-        type,
-        captionEn,
-        captionAr,
-        posterBase64,
-        durationMs,
-        captureSource,
-        deviceId,
-        width,
-        height,
-        ..._scopeValues(),
-      ],
+    final row = await _insertEvidence(
+      jobId: jobId,
+      itemId: itemId,
+      bytes: bytes,
+      mimeType: mimeType,
+      sha256: sha256,
+      state: 'PENDING',
+      type: type,
+      captionEn: captionEn,
+      captionAr: captionAr,
+      posterBase64: posterBase64,
+      durationMs: durationMs,
+      captureSource: captureSource,
+      deviceId: deviceId,
+      width: width,
+      height: height,
     );
     await _queue(
-      id: 'evidence-$id',
+      id: 'evidence-${row.id}',
       jobId: jobId,
       type: clean ? 'evidence_clean' : 'evidence',
       payload: {
-        'evidenceId': id,
+        'evidenceId': row.id,
         'jobId': jobId,
         'itemId': itemId,
         'itemCode': itemId,
@@ -490,8 +482,65 @@ class OfflineStore {
         'deviceId': deviceId,
         'width': width,
         'height': height,
-        'createdAt': capturedAt ?? now.toUtc().toIso8601String(),
+        'createdAt': capturedAt ?? row.createdAt.toUtc().toIso8601String(),
       },
+    );
+    return row;
+  }
+
+  /// Inserts one local evidence row and returns it; the queue entry is the
+  /// caller's job (direct rejections have none).
+  Future<LocalEvidence> _insertEvidence({
+    required String jobId,
+    required String itemId,
+    required Uint8List bytes,
+    required String mimeType,
+    required String sha256,
+    required String state,
+    String type = 'PHOTO',
+    String? captionEn,
+    String? captionAr,
+    String? posterBase64,
+    int? durationMs,
+    String? captureSource,
+    String? deviceId,
+    int? width,
+    int? height,
+    String? rejectReason,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    final id = const Uuid().v7();
+    final now = DateTime.now();
+    await db.customStatement(
+      'INSERT INTO evidence_blobs '
+      '(evidence_id, job_id, item_id, mime_type, sha256, bytes, state, created_at, '
+      'type, caption_en, caption_ar, poster_base64, duration_ms, capture_source, '
+      'device_id, width, height, reject_reason'
+      '$_scopeColumns) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?'
+      '$_scopePlaceholders)',
+      [
+        id,
+        jobId,
+        itemId,
+        mimeType,
+        sha256,
+        bytes,
+        state,
+        now.millisecondsSinceEpoch,
+        type,
+        captionEn,
+        captionAr,
+        posterBase64,
+        durationMs,
+        captureSource,
+        deviceId,
+        width,
+        height,
+        rejectReason,
+        ..._scopeValues(),
+      ],
     );
     return LocalEvidence(
       id: id,
@@ -500,7 +549,7 @@ class OfflineStore {
       mimeType: mimeType,
       sha256: sha256,
       bytes: bytes,
-      state: 'PENDING',
+      state: state,
       createdAt: now,
       type: type,
       captionEn: captionEn,
@@ -511,7 +560,209 @@ class OfflineStore {
       deviceId: deviceId,
       width: width,
       height: height,
+      rejectReason: rejectReason,
     );
+  }
+
+  /// Persists a permanent server refusal together with the captured bytes,
+  /// so the REJECTED state and its reason survive a restart (TCH-03/REC-11).
+  ///
+  /// No queue entry is written: the same bytes can never pass a retry, the
+  /// technician replaces or deletes the row instead. One row per
+  /// (job, item, sha) - a repeated refusal only refreshes the reason.
+  Future<LocalEvidence> recordEvidenceRejection({
+    required String jobId,
+    required String itemId,
+    required Uint8List bytes,
+    required String mimeType,
+    required String sha256,
+    required String reason,
+    String type = 'PHOTO',
+    String? captionEn,
+    String? captionAr,
+    String? posterBase64,
+    int? durationMs,
+    String? captureSource,
+    String? deviceId,
+    int? width,
+    int? height,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    final existing = await db
+        .customSelect(
+          'SELECT evidence_id FROM evidence_blobs '
+          '${_where(['job_id = ?', 'item_id = ?', 'sha256 = ?', "state = 'REJECTED'"])}'
+          'ORDER BY created_at DESC LIMIT 1',
+          variables: _whereVariables([
+            Variable.withString(jobId),
+            Variable.withString(itemId),
+            Variable.withString(sha256),
+          ]),
+        )
+        .get();
+    if (existing.isNotEmpty) {
+      final id = existing.first.data['evidence_id'] as String;
+      await db.customStatement(
+        'UPDATE evidence_blobs SET reject_reason = ? '
+        'WHERE evidence_id = ?$_scopeAnd',
+        [reason, id, ..._scopeArgs()],
+      );
+      final row = (await evidenceForItem(
+        jobId,
+        itemId,
+      )).where((value) => value.id == id).firstOrNull;
+      if (row != null) {
+        return row;
+      }
+    }
+    return _insertEvidence(
+      jobId: jobId,
+      itemId: itemId,
+      bytes: bytes,
+      mimeType: mimeType,
+      sha256: sha256,
+      state: 'REJECTED',
+      type: type,
+      captionEn: captionEn,
+      captionAr: captionAr,
+      posterBase64: posterBase64,
+      durationMs: durationMs,
+      captureSource: captureSource,
+      deviceId: deviceId,
+      width: width,
+      height: height,
+      rejectReason: reason,
+    );
+  }
+
+  /// Marks one queued evidence row as permanently refused by the server.
+  Future<void> markEvidenceRejected(
+    String evidenceId, {
+    required String reason,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await db.customStatement(
+      'UPDATE evidence_blobs SET state = ?, reject_reason = ? '
+      'WHERE evidence_id = ?$_scopeAnd',
+      ['REJECTED', reason, evidenceId, ..._scopeArgs()],
+    );
+  }
+
+  /// Drops a persisted refusal after the same bytes were accepted.
+  Future<void> clearEvidenceRejection(
+    String jobId,
+    String itemId,
+    String sha256,
+  ) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await db.customStatement(
+      "DELETE FROM evidence_blobs WHERE state = 'REJECTED' "
+      'AND job_id = ? AND item_id = ? AND sha256 = ?$_scopeAnd',
+      [jobId, itemId, sha256, ..._scopeArgs()],
+    );
+  }
+
+  /// The sentinel item id of the locally kept vehicle-cover capture.
+  static const String vehicleCoverItemId = '__vehicle_cover__';
+
+  /// Persists a captured-but-unsent vehicle cover and queues its upload
+  /// (TCH-03/REC-11). A job has one cover, so a retake replaces the previous
+  /// unsent capture instead of stacking rows.
+  Future<LocalEvidence> queueVehicleCover({
+    required String jobId,
+    required Uint8List bytes,
+    required String mimeType,
+    required String sha256,
+    String? capturedAt,
+    String? captureSource,
+    String? deviceId,
+    int? width,
+    int? height,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await deleteVehicleCover(jobId);
+    final row = await _insertEvidence(
+      jobId: jobId,
+      itemId: vehicleCoverItemId,
+      bytes: bytes,
+      mimeType: mimeType,
+      sha256: sha256,
+      state: 'PENDING',
+      captureSource: captureSource,
+      deviceId: deviceId,
+      width: width,
+      height: height,
+    );
+    await _queue(
+      id: 'evidence-${row.id}',
+      jobId: jobId,
+      type: 'vehicle_cover',
+      payload: {
+        'evidenceId': row.id,
+        'jobId': jobId,
+        'itemId': vehicleCoverItemId,
+        'itemCode': vehicleCoverItemId,
+        'mime': mimeType,
+        'sha256': sha256,
+        'type': 'PHOTO',
+        'createdAt': capturedAt ?? row.createdAt.toUtc().toIso8601String(),
+      },
+    );
+    return row;
+  }
+
+  /// The latest locally kept cover for [jobId]: null once it is on the
+  /// server (RECEIVED) or when nothing was captured.
+  Future<LocalEvidence?> vehicleCover(String jobId) async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT evidence_id, job_id, item_id, mime_type, sha256, bytes, state, '
+          'created_at, type, caption_en, caption_ar, poster_base64, duration_ms, '
+          'capture_source, device_id, width, height, reject_reason '
+          'FROM evidence_blobs ${_where(['job_id = ?', 'item_id = ?'])}'
+          'ORDER BY created_at DESC, evidence_id DESC LIMIT 1',
+          variables: _whereVariables([
+            Variable.withString(jobId),
+            Variable.withString(vehicleCoverItemId),
+          ]),
+        )
+        .get();
+    if (rows.isEmpty) {
+      return null;
+    }
+    final row = _localEvidenceOf(rows.first);
+    return row.state == 'RECEIVED' ? null : row;
+  }
+
+  /// Drops every local cover row of [jobId] (and its queue entry): a retake
+  /// replaces the unsent cover, a successful upload discards it.
+  Future<void> deleteVehicleCover(String jobId) async {
+    final rows = await db
+        .customSelect(
+          'SELECT evidence_id FROM evidence_blobs '
+          '${_where(['job_id = ?', 'item_id = ?'])}',
+          variables: _whereVariables([
+            Variable.withString(jobId),
+            Variable.withString(vehicleCoverItemId),
+          ]),
+        )
+        .get();
+    for (final row in rows) {
+      final id = row.data['evidence_id'] as String;
+      await db.customStatement(
+        'DELETE FROM evidence_blobs WHERE evidence_id = ?$_scopeAnd',
+        [id, ..._scopeArgs()],
+      );
+      await db.customStatement(
+        'DELETE FROM sync_operations WHERE id = ?$_scopeAnd',
+        ['evidence-$id', ..._scopeArgs()],
+      );
+    }
   }
 
   Future<List<LocalEvidence>> evidenceForItem(
@@ -523,7 +774,7 @@ class OfflineStore {
         .customSelect(
           'SELECT evidence_id, job_id, item_id, mime_type, sha256, bytes, state, '
           'created_at, type, caption_en, caption_ar, poster_base64, duration_ms, '
-          'capture_source, device_id, width, height '
+          'capture_source, device_id, width, height, reject_reason '
           'FROM evidence_blobs ${_where(['job_id = ?', 'item_id = ?'])}'
           'ORDER BY created_at ASC',
           variables: _whereVariables([
@@ -532,32 +783,31 @@ class OfflineStore {
           ]),
         )
         .get();
-    return rows
-        .map(
-          (row) => LocalEvidence(
-            id: row.data['evidence_id'] as String,
-            jobId: row.data['job_id'] as String,
-            itemId: row.data['item_id'] as String,
-            mimeType: row.data['mime_type'] as String,
-            sha256: row.data['sha256'] as String,
-            bytes: _blob(row.data['bytes']),
-            state: row.data['state'] as String,
-            createdAt: DateTime.fromMillisecondsSinceEpoch(
-              row.data['created_at'] as int,
-            ),
-            type: row.data['type'] as String? ?? 'PHOTO',
-            captionEn: row.data['caption_en'] as String?,
-            captionAr: row.data['caption_ar'] as String?,
-            posterBase64: row.data['poster_base64'] as String?,
-            durationMs: row.data['duration_ms'] as int?,
-            captureSource: row.data['capture_source'] as String?,
-            deviceId: row.data['device_id'] as String?,
-            width: row.data['width'] as int?,
-            height: row.data['height'] as int?,
-          ),
-        )
-        .toList(growable: false);
+    return rows.map(_localEvidenceOf).toList(growable: false);
   }
+
+  LocalEvidence _localEvidenceOf(QueryRow row) => LocalEvidence(
+    id: row.data['evidence_id'] as String,
+    jobId: row.data['job_id'] as String,
+    itemId: row.data['item_id'] as String,
+    mimeType: row.data['mime_type'] as String,
+    sha256: row.data['sha256'] as String,
+    bytes: _blob(row.data['bytes']),
+    state: row.data['state'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      row.data['created_at'] as int,
+    ),
+    type: row.data['type'] as String? ?? 'PHOTO',
+    captionEn: row.data['caption_en'] as String?,
+    captionAr: row.data['caption_ar'] as String?,
+    posterBase64: row.data['poster_base64'] as String?,
+    durationMs: row.data['duration_ms'] as int?,
+    captureSource: row.data['capture_source'] as String?,
+    deviceId: row.data['device_id'] as String?,
+    width: row.data['width'] as int?,
+    height: row.data['height'] as int?,
+    rejectReason: row.data['reject_reason'] as String?,
+  );
 
   Future<void> markEvidenceReceived(String evidenceId) async {
     _requireScopeForWrite();

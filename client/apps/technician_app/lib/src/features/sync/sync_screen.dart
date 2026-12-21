@@ -216,7 +216,9 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
           .toString()
           .trim();
       final (stateLabel, stateTone) = syncOperationState(t, op.state);
-      final isEvidence = op.type.replaceAll('_clean', '') == 'evidence';
+      final isEvidence =
+          op.type.replaceAll('_clean', '') == 'evidence' ||
+          op.type == 'vehicle_cover';
       final evidenceId = (op.payload['evidenceId'] ?? '').toString().trim();
       final canCancel = !failed && isEvidence && evidenceId.isNotEmpty;
       return SyncOpRowData(
