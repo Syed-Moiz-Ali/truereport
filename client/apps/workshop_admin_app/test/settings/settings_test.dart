@@ -153,6 +153,7 @@ Session _roleSession(
   Role orgRole, {
   Role branchRole = Role.workshopAdmin,
   bool withOrg = true,
+  String? timezone,
 }) => Session(
   accessToken: 'test-token',
   refreshToken: 'test-refresh',
@@ -162,6 +163,7 @@ Session _roleSession(
       workshopId: 'ws-1',
       workshopName: 'Al Rashid Motors — Dubai',
       role: branchRole,
+      timezone: timezone,
     ),
   ],
   organisations: withOrg
@@ -281,6 +283,19 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-language-ar')));
     await tester.pumpAndSettle();
     expect(lang.selectedHistory, ['ar']);
+  });
+
+  testWidgets('record plate shows the branch timezone when served', (
+    tester,
+  ) async {
+    final auth = _TrackingAuthController(
+      session: _roleSession(Role.orgOwner, timezone: 'Asia/Dubai'),
+    );
+    final lang = _LanguageSelectionTracker();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    expect(find.byKey(const Key('settings-branch-timezone')), findsOneWidget);
+    expect(find.text('Asia/Dubai'), findsOneWidget);
   });
 
   testWidgets('language card lists only the organisation subset', (

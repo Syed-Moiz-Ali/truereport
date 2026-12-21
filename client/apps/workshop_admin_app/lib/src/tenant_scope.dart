@@ -75,6 +75,11 @@ String activeWorkshopName(Session? session) {
   return name;
 }
 
+/// M0-05: the active branch's IANA timezone when the server serves it.
+String activeWorkshopTimezone(Session? session) {
+  return activeMembership(session)?.timezone?.trim() ?? '';
+}
+
 String activeOrganisationName(Session? session) {
   final activeId = session?.activeOrganisationId;
   if (activeId == null) {

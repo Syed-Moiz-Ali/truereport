@@ -219,13 +219,22 @@ class ReportServiceCoverageTest {
                 () -> raw("GET", reportPath(bareJob) + "/pdf", wsA, null));
 
         String jobId = insertJob("-OK");
-        insertVersion(jobId, true, "en");
+        String versionId = insertVersion(jobId, true, "en");
         JsonNode retried = json("POST", reportPath(jobId) + "/retry", wsA, null);
         assertEquals("READY", retried.path("generationStatus").asText());
 
         JsonNode link = json("POST", reportPath(jobId) + "/link", wsA, null);
         assertEquals("ACTIVE", link.path("state").asText());
         assertTrue(link.path("publicUrl").asText().contains("/r/"), link.toString());
+
+        // REP-01: an active link over an unrenderable snapshot is not a ready PDF.
+        jdbc.update("UPDATE platform_report_versions SET snapshot_json = '{}' WHERE id = ?", versionId);
+        JsonNode empty = json("GET", reportPath(jobId), wsA, null);
+        assertEquals(false, empty.path("pdfReady").asBoolean(), empty.toString());
+        expectFail("REPORT_NOT_READY", 409,
+                () -> raw("GET", reportPath(jobId) + "/pdf", wsA, null));
+        jdbc.update("UPDATE platform_report_versions SET snapshot_json = ? WHERE id = ?",
+                minimalSnapshotJson(true, "en"), versionId);
 
         ResponseEntity<byte[]> pdf = client().get().uri(reportPath(jobId) + "/pdf")
                 .header("Authorization", "Bearer " + wsA).retrieve().toEntity(byte[].class);

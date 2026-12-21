@@ -46,6 +46,7 @@ class WorkshopSettingsPage extends ConsumerWidget {
     // Active org and branch, never the first membership (M1-06 tenant key).
     final orgName = activeOrganisationName(session);
     final branchName = activeWorkshopName(session);
+    final branchTimezone = activeWorkshopTimezone(session);
     final orgRole = activeOrgRole(session);
     final accountName = displayName.isEmpty
         ? t(WorkshopAdminKeys.roleWorkshopAdmin)
@@ -68,6 +69,7 @@ class WorkshopSettingsPage extends ConsumerWidget {
         _SettingsRecordPlate(
           orgName: orgName,
           branchName: branchName,
+          branchTimezone: branchTimezone,
           orgRole: orgRole,
           personName: accountName,
           email: email,
@@ -181,6 +183,7 @@ class _SettingsRecordPlate extends StatelessWidget {
   const _SettingsRecordPlate({
     required this.orgName,
     required this.branchName,
+    required this.branchTimezone,
     required this.orgRole,
     required this.personName,
     required this.email,
@@ -189,6 +192,7 @@ class _SettingsRecordPlate extends StatelessWidget {
 
   final String orgName;
   final String branchName;
+  final String branchTimezone;
   final Role? orgRole;
   final String personName;
   final String email;
@@ -265,6 +269,30 @@ class _SettingsRecordPlate extends StatelessWidget {
                 Flexible(
                   child: Text(
                     branchName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.meta.copyWith(
+                      color: WsPalette.card.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (branchTimezone.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(
+                  Icons.schedule,
+                  size: 14,
+                  color: WsPalette.card.withValues(alpha: 0.8),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    branchTimezone,
+                    key: const Key('settings-branch-timezone'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: type.meta.copyWith(

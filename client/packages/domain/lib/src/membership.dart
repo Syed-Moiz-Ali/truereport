@@ -7,6 +7,7 @@ class Membership {
     required this.role,
     this.organisationId,
     this.organisationName,
+    this.timezone,
   });
 
   final String workshopId;
@@ -18,11 +19,15 @@ class Membership {
   final String? organisationId;
   final String? organisationName;
 
+  /// M0-05 additive: the branch's IANA timezone when served; null on old payloads.
+  final String? timezone;
+
   factory Membership.fromJson(Map<String, dynamic> json) => Membership(
     workshopId: json['workshopId'] as String,
     workshopName: json['workshopName'] as String,
     role: Role.fromApi(json['role'] as String?),
     organisationId: json['organisationId'] as String?,
     organisationName: json['organisationName'] as String?,
+    timezone: json['timezone'] as String?,
   );
 }

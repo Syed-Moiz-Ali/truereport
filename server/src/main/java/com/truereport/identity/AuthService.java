@@ -296,7 +296,8 @@ public class AuthService {
                             : organisations.findById(organisationId).map(Organisation::getName).orElse(null);
                     return new MembershipDto(membership.getWorkshopId(), workshopName,
                             membership.getRole().name(), organisationId, organisationName,
-                            organisationId == null ? null : orgRoles.get(organisationId));
+                            organisationId == null ? null : orgRoles.get(organisationId),
+                            workshop == null ? null : workshop.getTimezone());
                 })
                 .toList();
     }
