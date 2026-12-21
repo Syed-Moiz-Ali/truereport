@@ -538,6 +538,45 @@ class SnapshotPinGuaranteesIntegrationTest {
                 "the pin freezes the captured version's item rows");
     }
 
+    @Test
+    void multiPointLabelsAreServedFromThePinWithTheDefaultFallback() {
+        Seeded seeded = seedPublishedTemplate();
+        Branch branch = branch();
+
+        // One item with explicit labels, one multi-point item left unset.
+        jdbc.update("""
+                UPDATE platform_item_versions
+                SET multi_point = TRUE, multi_point_labels_json = ?
+                WHERE id = ?
+                """, "[\"LEFT\",\"RIGHT\"]", seeded.item1VersionId());
+        jdbc.update("""
+                UPDATE platform_item_versions
+                SET multi_point = TRUE, multi_point_labels_json = NULL
+                WHERE id = ?
+                """, seeded.item2VersionId());
+
+        String jobId = createAcceptedJob(branch, seeded.versionId());
+        CurrentUser tech = technician(branch);
+        ChecklistDto pinned = technicianInspection.checklist(tech, jobId);
+        assertEquals(List.of("LEFT", "RIGHT"),
+                pointIndexes(pinned, seeded.item1VersionId()),
+                "the configured labels are served, in order");
+        assertEquals(List.of("FL", "FR", "RL", "RR"),
+                pointIndexes(pinned, seeded.item2VersionId()),
+                "an unset list keeps the historical default");
+
+        // A live edit after the pin must not reach the job: the labels are
+        // frozen with the item in the snapshot pin like every other config.
+        jdbc.update("""
+                UPDATE platform_item_versions SET multi_point_labels_json = ?
+                WHERE id = ?
+                """, "[\"A\",\"B\"]", seeded.item1VersionId());
+        assertEquals(List.of("LEFT", "RIGHT"),
+                pointIndexes(technicianInspection.checklist(tech, jobId),
+                        seeded.item1VersionId()),
+                "the pin keeps the labels it froze");
+    }
+
     // ------------------------------------------------------------ helpers
 
     private interface ApiCall {
@@ -550,8 +589,7 @@ class SnapshotPinGuaranteesIntegrationTest {
         assertEquals(409, exception.status().value());
     }
 
-    private int pinCount(String jobId) {
-        Integer count = jdbc.queryForObject(
+    private int pinCount(String jobId) {        Integer count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM platform_job_checklists WHERE job_id = ?",
                 Integer.class, jobId);
         return count == null ? 0 : count;
@@ -567,6 +605,12 @@ class SnapshotPinGuaranteesIntegrationTest {
         return jdbc.queryForObject(
                 "SELECT snapshot_hash FROM platform_job_checklists WHERE job_id = ?",
                 String.class, jobId);
+    }
+
+    private List<String> pointIndexes(ChecklistDto checklist, String itemVersionId) {
+        return checklist.items().stream()
+                .filter(item -> item.itemVersionId().equals(itemVersionId))
+                .findFirst().orElseThrow().multiPointIndexes();
     }
 
     private String categoryIdOf(String itemVersionId) {

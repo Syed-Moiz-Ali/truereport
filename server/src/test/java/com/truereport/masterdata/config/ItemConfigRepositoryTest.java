@@ -298,12 +298,14 @@ class ItemConfigRepositoryTest {
         cols.put("allow_free_text_note", true);
         cols.put("sort_order", 9);
         cols.put("guide_image_id", "img-1");
+        cols.put("multi_point_labels_json", "[\"LEFT\",\"RIGHT\"]");
 
         var dto = repository.metadataMapper().mapRow(rs(cols), 0);
         assertEquals("i1", dto.itemId());
         assertEquals(6, dto.maxTyreAgeYears());
         assertEquals(9, dto.sortOrder());
         assertEquals("img-1", dto.guideImageId());
+        assertEquals(List.of("LEFT", "RIGHT"), dto.multiPointLabels());
         Mockito.verify(translations).view(eq("ITEM"), eq("i1"), eq(Map.of("standardSpec", "")));
     }
 

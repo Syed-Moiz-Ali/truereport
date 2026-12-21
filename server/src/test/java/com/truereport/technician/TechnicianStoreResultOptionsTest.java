@@ -35,7 +35,7 @@ class TechnicianStoreResultOptionsTest {
     private static ItemRow itemRow(String versionId) {
         return new ItemRow(versionId, "item-1", "ITEM-1", "cat-1", "CAT", "Category", "الفئة",
                 1, 1, "Label", "العنوان", "Instruction", "", "", "", null, null,
-                false, false, false, "OPTIONAL", "[]", "tpl-v1", List.of());
+                false, false, false, "OPTIONAL", "[]", "tpl-v1", List.of(), List.of());
     }
 
     private static ResultSet optionRs(String versionId, String code) throws SQLException {

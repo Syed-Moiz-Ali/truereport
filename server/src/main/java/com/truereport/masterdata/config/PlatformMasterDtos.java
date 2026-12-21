@@ -28,7 +28,9 @@ public final class PlatformMasterDtos {
             String guideImageId,
             Map<String, Map<String, String>> translations,
             String standardSpecEn,
-            String standardSpecAr
+            String standardSpecAr,
+            /** REC-05: ordered measurement-point labels; empty = served default. */
+            List<String> multiPointLabels
     ) {
     }
 
@@ -44,7 +46,9 @@ public final class PlatformMasterDtos {
             Integer sortOrder,
             String guideImageId,
             String standardSpecEn,
-            String standardSpecAr
+            String standardSpecAr,
+            /** REC-05: null = keep the stored labels; otherwise the full ordered list. */
+            List<String> multiPointLabels
     ) {
     }
 

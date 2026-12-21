@@ -385,7 +385,9 @@ public class ItemConfigRepository {
                     rs.getString("sensor_tool"), standardSpec, rs.getBoolean("safety_critical"),
                     rs.getBoolean("multi_point"), (Integer) rs.getObject("max_tyre_age_years"),
                     rs.getBoolean("allow_free_text_note"), rs.getInt("sort_order"),
-                    rs.getString("guide_image_id"), fields, standardSpec, standardSpecAr);
+                    rs.getString("guide_image_id"), fields, standardSpec, standardSpecAr,
+                    com.truereport.shared.measurement.MultiPointLabels.fromJson(
+                            rs.getString("multi_point_labels_json")));
         };
     }
 

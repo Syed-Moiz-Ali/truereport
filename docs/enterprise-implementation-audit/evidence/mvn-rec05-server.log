@@ -1,0 +1,24 @@
+﻿# REC-05 (MPI-01) server test evidence - 2026-12-21
+
+# 1) Targeted run of the new tests:
+# mvn "-Djacoco.skip=true" -Dtest=MultiPointLabelsTest,MultiPointLabelsMigrationTest,MasterdataConfigCoverageTest#multiPointLabelsRoundTripAndInvalidListsAreRejected,SnapshotPinGuaranteesIntegrationTest#multiPointLabelsAreServedFromThePinWithTheDefaultFallback test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.508 s -- in com.truereport.masterdata.config.MasterdataConfigCoverageTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.69 s -- in com.truereport.masterdata.MultiPointLabelsMigrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.truereport.shared.measurement.MultiPointLabelsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.619 s -- in com.truereport.technician.SnapshotPinGuaranteesIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+# 2) Full verify, excluding the two classes that already fail on base 96baacf4:
+# mvn -B "-Dtest=!PlatformOptionSetKindRulesTest,!PlatformOptionSetServiceBranchesTest" verify
+[INFO] Tests run: 1310, Failures: 0, Errors: 0, Skipped: 2
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS
+
+# 3) Full verify over every class: mvn -B verify -> 1349 run, 2 failures, 2 skipped.
+# Both failures reproduce unchanged at base 96baacf4 (worktree run: 39 run, 2 failures):
+#   PlatformOptionSetKindRulesTest.createRejectsDuplicateCode:170 expected OPTION_SET_EXISTS but was NAME_REQUIRED
+#   PlatformOptionSetServiceBranchesTest.addValueWithBlankCodeIsValidation:232 expected ApiException but was NullPointerException
+[ERROR]   PlatformOptionSetKindRulesTest.createRejectsDuplicateCode:170 expected: <OPTION_SET_EXISTS> but was: <NAME_REQUIRED>
+[ERROR]   PlatformOptionSetServiceBranchesTest.addValueWithBlankCodeIsValidation:232 Unexpected exception type thrown, expected: <com.truereport.shared.error.ApiException> but was: <java.lang.NullPointerException>
+[ERROR] Tests run: 1349, Failures: 2, Errors: 0, Skipped: 2

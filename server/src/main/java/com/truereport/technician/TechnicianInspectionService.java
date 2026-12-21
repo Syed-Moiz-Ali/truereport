@@ -1651,7 +1651,8 @@ public class TechnicianInspectionService {
         if (!item.multiPoint()) {
             return List.of();
         }
-        LinkedHashSet<String> indexes = new LinkedHashSet<>(List.of("FL", "FR", "RL", "RR"));
+        // REC-05: the configured point labels (frozen in the pin), not code.
+        LinkedHashSet<String> indexes = new LinkedHashSet<>(item.resolvedMultiPointLabels());
         if (assessment != null) {
             for (MeasurementRow measurement : store.measurements(assessment.id())) {
                 if (measurement.valueIndex() != null && !measurement.valueIndex().isBlank()) {

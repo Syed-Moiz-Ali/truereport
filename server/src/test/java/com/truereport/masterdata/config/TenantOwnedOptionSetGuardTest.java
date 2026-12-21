@@ -56,7 +56,8 @@ class TenantOwnedOptionSetGuardTest {
 
     private static VersionRow draftVersion() {
         return new VersionRow("v1", ITEM_ID.toString(), 1, "DRAFT", null, null, null, null,
-                null, false, false, null, false, null, null, null, null, 0, null, null, null, 0);
+                null, false, false, null, false, null, null, null, null, 0, null, null, null, 0,
+                List.of());
     }
 
     @BeforeEach

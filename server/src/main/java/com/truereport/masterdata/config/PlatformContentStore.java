@@ -70,7 +70,9 @@ public class PlatformContentStore {
             String applicabilityJson, String noteRequirement,
             String evidenceRequirement, int minPhotos,
             String guideImageId, LocalDateTime publishedAt, String publishedBy,
-            int rowVersion) {
+            int rowVersion,
+            /** REC-05: ordered measurement-point labels; empty = served default. */
+            List<String> multiPointLabels) {
     }
 
     public record GuideImageRow(String id, String storageKey, byte[] contentHash, String mime,
@@ -643,12 +645,14 @@ public class PlatformContentStore {
                     (id, item_id, version_no, status, label, instruction, standard_spec,
                      measurement_unit, sensor_tool,
                      safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
+                     multi_point_labels_json,
                      severity_policy_json, applicability_json,
                      note_requirement, evidence_requirement, min_photos,
                      guide_image_id, published_at, published_by, created_at, updated_at, version)
                 SELECT ?, item_id, ?, 'DRAFT', label, instruction, standard_spec,
                        measurement_unit, sensor_tool,
                        safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
+                       multi_point_labels_json,
                        severity_policy_json, applicability_json,
                        note_requirement, evidence_requirement, min_photos,
                        guide_image_id, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
@@ -685,12 +689,14 @@ public class PlatformContentStore {
                     (id, item_id, version_no, status, label, instruction, standard_spec,
                      measurement_unit, sensor_tool,
                      safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
+                     multi_point_labels_json,
                      severity_policy_json, applicability_json,
                      note_requirement, evidence_requirement, min_photos,
                      guide_image_id, published_at, published_by, created_at, updated_at, version)
                 SELECT ?, ?, 1, 'DRAFT', ?, instruction, standard_spec,
                        measurement_unit, sensor_tool,
                        safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
+                       multi_point_labels_json,
                        severity_policy_json, applicability_json,
                        note_requirement, evidence_requirement, min_photos,
                        guide_image_id, NULL, NULL,
@@ -767,18 +773,21 @@ public class PlatformContentStore {
                                      Map<String, Map<String, String>> fieldTranslations,
                                      boolean safetyCritical, boolean multiPoint,
                                      Integer maxTyreAgeYears, boolean allowFreeTextNote,
-                                     String guideImageId) {
+                                     String guideImageId, List<String> multiPointLabels) {
         requireDraft(itemId, versionId);
         jdbc.update("""
                 UPDATE platform_item_versions
                 SET measurement_unit = ?, sensor_tool = ?, standard_spec = ?,
                     safety_critical = ?, multi_point = ?, max_tyre_age_years = ?,
-                    allow_free_text_note = ?, guide_image_id = ?, updated_at = CURRENT_TIMESTAMP,
+                    allow_free_text_note = ?, guide_image_id = ?,
+                    multi_point_labels_json = ?, updated_at = CURRENT_TIMESTAMP,
                     version = version + 1
                 WHERE id = ?
                 """, measurementUnit, sensorTool, standardSpec, safetyCritical,
                 multiPoint, maxTyreAgeYears, allowFreeTextNote,
                 guideImageId == null || guideImageId.isBlank() ? null : guideImageId,
+                multiPointLabels == null || multiPointLabels.isEmpty() ? null
+                        : com.truereport.shared.measurement.MultiPointLabels.toJson(multiPointLabels),
                 versionId.toString());
         // Q125: the standard spec is a source column too; mark its overlays
         // stale before the request translations are upserted with the new hash.
@@ -867,6 +876,7 @@ public class PlatformContentStore {
                    measurement_unit, sensor_tool, safety_critical, multi_point, max_tyre_age_years,
                    allow_free_text_note, severity_policy_json, applicability_json,
                    note_requirement, evidence_requirement, min_photos, guide_image_id,
+                   multi_point_labels_json,
                    published_at, published_by, version
             FROM platform_item_versions
             """;
@@ -909,7 +919,9 @@ public class PlatformContentStore {
             rs.getInt("min_photos"),
             rs.getString("guide_image_id"),
             rs.getObject("published_at", LocalDateTime.class), rs.getString("published_by"),
-            rs.getInt("version"));
+            rs.getInt("version"),
+            com.truereport.shared.measurement.MultiPointLabels.fromJson(
+                    rs.getString("multi_point_labels_json")));
 
     private Map<String, String> itemSources(VersionRow row) {
         Map<String, String> sources = new LinkedHashMap<>();

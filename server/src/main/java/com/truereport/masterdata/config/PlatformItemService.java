@@ -15,6 +15,7 @@ import com.truereport.masterdata.config.PlatformContentStore.VersionRow;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
+import com.truereport.shared.measurement.MultiPointLabels;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.OrgPermission;
 import jakarta.servlet.http.HttpServletRequest;
@@ -77,6 +78,9 @@ public class PlatformItemService {
         if (request.sortOrder() != null) {
             content.updateItemSortOrder(itemId.toString(), sortOrder);
         }
+        List<String> multiPointLabels = request.multiPointLabels() == null
+                ? current.multiPointLabels()
+                : requireMultiPointLabels(request.multiPointLabels());
         String standardSpec = request.translations() != null
                 && request.translations().get("standardSpec") != null
                 ? translations.source(request.translations(), "standardSpec", current.standardSpec())
@@ -95,7 +99,8 @@ public class PlatformItemService {
                 request.maxTyreAgeYears() == null ? current.maxTyreAgeYears() : request.maxTyreAgeYears(),
                 request.allowFreeTextNote() == null
                         ? current.allowFreeTextNote() : request.allowFreeTextNote(),
-                request.guideImageId() == null ? current.guideImageId() : request.guideImageId());
+                request.guideImageId() == null ? current.guideImageId() : request.guideImageId(),
+                multiPointLabels);
         audit.record(actor, "MASTER_ITEM_METADATA_UPDATED", "MASTER_ITEM_VERSION",
                 current.id(), null, updated, null, http);
         return metadataFrom(updated, sortOrder);
@@ -299,7 +304,10 @@ public class PlatformItemService {
                 request.allowFreeTextNote() == null
                         ? current.allowFreeTextNote() : request.allowFreeTextNote(),
                 request.guideImageId() == null
-                        ? current.guideImageId() : request.guideImageId());
+                        ? current.guideImageId() : request.guideImageId(),
+                request.multiPointLabels() == null
+                        ? current.multiPointLabels()
+                        : requireMultiPointLabels(request.multiPointLabels()));
     }
 
     /**
@@ -322,6 +330,15 @@ public class PlatformItemService {
             if (meta.sortOrder() != null && meta.sortOrder() < 0) {
                 issues.add(FieldIssue.of("metadata.sortOrder", "NEGATIVE_VALUE",
                         "error.validation.failed"));
+            }
+            if (meta.multiPointLabels() != null) {
+                try {
+                    MultiPointLabels.normalize(meta.multiPointLabels());
+                } catch (IllegalArgumentException invalid) {
+                    issues.add(new FieldIssue("metadata.multiPointLabels",
+                            "MULTI_POINT_LABELS_INVALID", "error.validation.failed",
+                            invalid.getMessage(), null));
+                }
             }
         }
         collectPartIssues(issues, "evidenceRules",
@@ -433,7 +450,16 @@ public class PlatformItemService {
                 version.sensorTool(), source,
                 version.safetyCritical(), version.multiPoint(), version.maxTyreAgeYears(),
                 version.allowFreeTextNote(), sortOrder, version.guideImageId(),
-                fieldTranslations, source, translatedAr);
+                fieldTranslations, source, translatedAr, version.multiPointLabels());
+    }
+
+    private static List<String> requireMultiPointLabels(List<String> labels) {
+        try {
+            return MultiPointLabels.normalize(labels);
+        } catch (IllegalArgumentException invalid) {
+            throw ApiException.unprocessable("MULTI_POINT_LABELS_INVALID",
+                    "Invalid measurement points: " + invalid.getMessage());
+        }
     }
 
     private static String first(String value, String fallback) {

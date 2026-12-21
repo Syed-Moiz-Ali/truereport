@@ -72,7 +72,7 @@ Map<String, ApiFieldError> fieldErrorsByCode(Object failure) {
 /// sheet used internally).
 extension ItemAssessmentDerived on ItemAssessmentController {
   /// Served points for every measurement field (T-07: whatever list the
-  /// server serves - FL/FR/RL/RR today, any dynamic list tomorrow; an
+  /// server serves - REC-05 makes it the item's configured point labels; an
   /// empty list on a multi-point item degrades to one unlabelled slot).
   List<String?> get measurementIndexes =>
       item.multiPoint && item.multiPointIndexes.isNotEmpty

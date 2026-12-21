@@ -20,6 +20,7 @@ import 'item_bands_section.dart';
 import 'item_draft_save_banners.dart';
 import 'item_evidence_section.dart';
 import 'item_fields_section.dart';
+import 'item_multi_point_labels_section.dart';
 import 'item_parameter_pickers.dart';
 import 'master_item_error_messages.dart';
 
@@ -191,6 +192,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
       allowFreeTextNote: base.allowFreeTextNote,
       sortOrder: base.sortOrder,
       guideImageId: base.guideImageId,
+      multiPointLabels: base.multiPointLabels,
     );
     final expectedVersion = _optimisticVersion ?? version.rowVersion;
     final body = <String, dynamic>{
@@ -961,14 +963,32 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(itemConfigProvider(key)),
           ),
-          data: (config) => MeasurementBandsSection(
-            key: _bandsKey,
-            bands: config.measurementBands,
-            issueFields: config.issueFields,
-            defaultUnit: config.metadata.measurementUnit,
-            editable: editable,
-            onSave: (bands) =>
-                _saveAssembled(version, config, measurementBands: bands),
+          data: (config) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (config.metadata.multiPoint) ...[
+                MultiPointLabelsSection(
+                  key: const Key('item-edit-multi-point-labels'),
+                  labels: config.metadata.multiPointLabels,
+                  editable: editable,
+                  onSave: (labels) => _saveAssembled(
+                    version,
+                    config,
+                    metadata: config.metadata.withMultiPointLabels(labels),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+              MeasurementBandsSection(
+                key: _bandsKey,
+                bands: config.measurementBands,
+                issueFields: config.issueFields,
+                defaultUnit: config.metadata.measurementUnit,
+                editable: editable,
+                onSave: (bands) =>
+                    _saveAssembled(version, config, measurementBands: bands),
+              ),
+            ],
           ),
         );
       case ItemEditStep.review:
@@ -1289,6 +1309,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
           allowFreeTextNote: false,
           sortOrder: parsedOrder ?? 0,
           guideImageId: '',
+          multiPointLabels: widget.metadata.multiPointLabels,
         ),
       );
       if (!mounted) return;

@@ -105,6 +105,14 @@ class MasterdataConfigCoverageTest {
         }
     }
 
+    private static List<String> textList(JsonNode array) {
+        List<String> values = new ArrayList<>();
+        if (array != null) {
+            array.forEach(node -> values.add(node.asText()));
+        }
+        return values;
+    }
+
     private ResponseEntity<String> raw(String method, String path, String token, Object body) {
         var req = switch (method) {
             case "GET" -> client().get().uri(path);
@@ -388,6 +396,62 @@ class MasterdataConfigCoverageTest {
         assertEquals("Assembled label", json("GET",
                 "/api/v1/platform/master/items/" + itemId, plat, null)
                 .path("versions").get(0).path("label").asText());
+    }
+
+    @Test
+    void multiPointLabelsRoundTripAndInvalidListsAreRejected() {
+        String plat = tokenOf("platform@truereport.test");
+        JsonNode item = createItem(plat, createCategory(plat), "MPT");
+        String itemId = itemIdOf(item);
+        String versionId = versionIdOf(item);
+        String metaPath = "/api/v1/platform/master/items/" + itemId + "/metadata";
+
+        JsonNode updated = json("PUT", metaPath, plat, Map.of(
+                "multiPoint", true,
+                "multiPointLabels", List.of(" LEFT ", "Right", "Inner")));
+        assertEquals(List.of("LEFT", "Right", "Inner"),
+                textList(updated.path("multiPointLabels")), updated.toString());
+        JsonNode reread = json("GET", metaPath, plat, null);
+        assertEquals(List.of("LEFT", "Right", "Inner"),
+                textList(reread.path("multiPointLabels")), reread.toString());
+        assertTrue(reread.path("multiPoint").asBoolean(), reread.toString());
+
+        // One is too few, thirteen too many, blanks and case-duplicates invalid.
+        for (List<String> invalid : List.of(
+                List.of("ONLY_ONE"),
+                List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"),
+                List.of("LEFT", " "),
+                List.of("LEFT", "left"))) {
+            expectFail("MULTI_POINT_LABELS_INVALID", 422,
+                    () -> raw("PUT", metaPath, plat, Map.of("multiPointLabels", invalid)));
+        }
+        assertEquals(List.of("LEFT", "Right", "Inner"),
+                textList(json("GET", metaPath, plat, null).path("multiPointLabels")),
+                "a rejected save changes nothing");
+
+        // The assembled editor save persists the same list and reports it back.
+        String assembledPath = itemPath(itemId, versionId, "assembled");
+        JsonNode saved = json("PUT", assembledPath, plat, Map.of(
+                "metadata", Map.of("multiPointLabels", List.of("Front", "Rear"))));
+        assertEquals(List.of("Front", "Rear"),
+                textList(saved.path("config").path("metadata").path("multiPointLabels")),
+                saved.toString());
+        assertEquals(List.of("Front", "Rear"),
+                textList(json("GET", itemPath(itemId, versionId, "config"), plat, null)
+                        .path("metadata").path("multiPointLabels")));
+
+        // Assembled saves collect the invalid part into one 422.
+        try {
+            raw("PUT", assembledPath, plat,
+                    Map.of("metadata", Map.of("multiPointLabels", List.of("Front", "front"))));
+            fail("expected 422 ITEM_DRAFT_INVALID");
+        } catch (HttpClientErrorException e) {
+            assertEquals(422, e.getStatusCode().value(), e.getResponseBodyAsString());
+            assertTrue(e.getResponseBodyAsString().contains("ITEM_DRAFT_INVALID"),
+                    e.getResponseBodyAsString());
+            assertTrue(e.getResponseBodyAsString().contains("metadata.multiPointLabels"),
+                    e.getResponseBodyAsString());
+        }
     }
 
     @Test

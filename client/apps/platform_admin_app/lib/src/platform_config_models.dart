@@ -539,6 +539,7 @@ class ItemMetadata {
     required this.guideImageId,
     this.standardSpec = '',
     String? standardSpecEn,
+    this.multiPointLabels = const <String>[],
   }) : _legacyStandardSpec = standardSpecEn ?? '';
 
   final String itemId;
@@ -555,10 +556,32 @@ class ItemMetadata {
   final int sortOrder;
   final String guideImageId;
 
+  /// REC-05: ordered measurement-point labels; empty = server default.
+  final List<String> multiPointLabels;
+
   final String _legacyStandardSpec;
 
   String get standardSpecEn =>
       standardSpec.isNotEmpty ? standardSpec : _legacyStandardSpec;
+
+  /// The labels the technician will see: configured list or the default.
+  List<String> get effectiveMultiPointLabels =>
+      multiPointLabels.isEmpty ? defaultMultiPointLabels : multiPointLabels;
+
+  ItemMetadata withMultiPointLabels(List<String> labels) => ItemMetadata(
+    itemId: itemId,
+    measurementUnit: measurementUnit,
+    sensorTool: sensorTool,
+    standardSpec: standardSpec,
+    standardSpecEn: standardSpecEn,
+    safetyCritical: safetyCritical,
+    multiPoint: multiPoint,
+    maxTyreAgeYears: maxTyreAgeYears,
+    allowFreeTextNote: allowFreeTextNote,
+    sortOrder: sortOrder,
+    guideImageId: guideImageId,
+    multiPointLabels: labels,
+  );
 
   factory ItemMetadata.fromJson(Map<String, dynamic> json) => ItemMetadata(
     itemId: _str(json['itemId']),
@@ -575,6 +598,9 @@ class ItemMetadata {
     allowFreeTextNote: json['allowFreeTextNote'] as bool? ?? false,
     sortOrder: _int(json['sortOrder']),
     guideImageId: _str(json['guideImageId']),
+    multiPointLabels: (json['multiPointLabels'] as List<dynamic>? ?? const [])
+        .map((value) => value.toString())
+        .toList(growable: false),
   );
 
   Map<String, dynamic> toJson() => {
@@ -588,8 +614,12 @@ class ItemMetadata {
     'allowFreeTextNote': allowFreeTextNote,
     'sortOrder': sortOrder,
     'guideImageId': guideImageId.trim().isEmpty ? null : guideImageId.trim(),
+    if (multiPointLabels.isNotEmpty) 'multiPointLabels': multiPointLabels,
   };
 }
+
+/// REC-05: the server's fallback when an item has no configured point labels.
+const List<String> defaultMultiPointLabels = <String>['FL', 'FR', 'RL', 'RR'];
 
 /// Optional positive seconds from a text field; null when empty or invalid.
 int? evidenceDurationSeconds(String raw) {

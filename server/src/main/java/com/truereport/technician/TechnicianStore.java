@@ -95,7 +95,17 @@ public class TechnicianStore {
             String standardSpecAr, String measurementUnit, String sensorTool,
             boolean safetyCritical, boolean multiPoint, boolean allowFreeTextNote,
             String noteRequirement, String resultOptionsJson, String templateVersionId,
-            List<String> reasonCodes) {
+            List<String> reasonCodes,
+            /**
+             * REC-05: ordered measurement-point labels frozen with the item in
+             * the pin. Null in pins written before the field existed.
+             */
+            List<String> multiPointLabels) {
+
+        /** The served point labels: configured list, else the historical default. */
+        public List<String> resolvedMultiPointLabels() {
+            return com.truereport.shared.measurement.MultiPointLabels.resolve(multiPointLabels);
+        }
 
         /**
          * C7-01: the options come from {@code platform_item_version_result_options}
@@ -107,7 +117,7 @@ public class TechnicianStore {
                     categoryNameEn, categoryNameAr, categorySortOrder, itemSortOrder, labelEn,
                     labelAr, instructionEn, instructionAr, standardSpecEn, standardSpecAr,
                     measurementUnit, sensorTool, safetyCritical, multiPoint, allowFreeTextNote,
-                    noteRequirement, value, templateVersionId, reasonCodes);
+                    noteRequirement, value, templateVersionId, reasonCodes, multiPointLabels);
         }
 
         /** TPL4-02: served reason codes for the blocked-reason picker. */
@@ -120,7 +130,8 @@ public class TechnicianStore {
                     categoryNameEn, categoryNameAr, categorySortOrder, itemSortOrder, labelEn,
                     labelAr, instructionEn, instructionAr, standardSpecEn, standardSpecAr,
                     measurementUnit, sensorTool, safetyCritical, multiPoint, allowFreeTextNote,
-                    noteRequirement, resultOptionsJson, templateVersionId, value);
+                    noteRequirement, resultOptionsJson, templateVersionId, value,
+                    multiPointLabels);
         }
     }
 
@@ -446,7 +457,7 @@ public class TechnicianStore {
                           AND pt.field_name = 'standardSpec' AND pt.lang = 'ar') AS standard_spec_ar,
                        v.measurement_unit, v.sensor_tool,
                        v.safety_critical, v.multi_point, v.allow_free_text_note,
-                       v.note_requirement
+                       v.note_requirement, v.multi_point_labels_json
                 FROM platform_template_items ti
                 JOIN platform_item_versions v ON v.id = ti.item_version_id
                 JOIN platform_items i ON i.id = v.item_id
@@ -548,7 +559,9 @@ public class TechnicianStore {
                 rs.getString("measurement_unit"), rs.getString("sensor_tool"),
                 rs.getBoolean("safety_critical"), rs.getBoolean("multi_point"),
                 rs.getBoolean("allow_free_text_note"), rs.getString("note_requirement"),
-                "[]", templateVersionId, null);
+                "[]", templateVersionId, null,
+                com.truereport.shared.measurement.MultiPointLabels.fromJson(
+                        rs.getString("multi_point_labels_json")));
     }
 
     public Optional<ItemRow> itemByCode(String templateVersionId, String itemCode) {
