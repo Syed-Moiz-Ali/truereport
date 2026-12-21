@@ -1,0 +1,2882 @@
+[
+  {
+    "cardId": "C0-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/c-simplification/C0-AUDIT.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "C1-01",
+    "backend": [
+      {
+        "test": "CategoryDraftRevisionTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "MasterContentCoverageTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "C2-01",
+    "backend": [
+      {
+        "test": "ItemConfigRepositoryTest",
+        "result": "PASS 16/16"
+      },
+      {
+        "test": "ItemVersionConfigAuthorityMigrationTest",
+        "result": "PASS 2/0"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "C3-01",
+    "backend": [
+      {
+        "test": "ItemDuplicationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "C3-02",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:measurement_band_rules_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "C3-03",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:item_edit_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:item_edit_shots_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "C4-01",
+    "backend": [
+      {
+        "test": "FieldRoleBackfillMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "FieldRoleTest",
+        "result": "PASS 7/7"
+      }
+    ],
+    "client": [
+      {
+        "test": "technician_app:field_role_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:finding_note_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "C5-01",
+    "backend": [
+      {
+        "test": "CompatibilityRegressionTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [
+      {
+        "test": "technician_app:compatibility_regression_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "C6-01",
+    "backend": [
+      {
+        "test": "TenantOwnedOptionSetGuardTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "MasterContentTenantOwnershipTest",
+        "result": "PASS 9/9"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "C7-01",
+    "backend": [
+      {
+        "test": "ItemVersionConfigAuthorityMigrationTest",
+        "result": "PASS 2/0"
+      },
+      {
+        "test": "MasterContentCoverageTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "TechnicianStoreResultOptionsTest",
+        "result": "PASS 4/4"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "C8-01",
+    "backend": [
+      {
+        "test": "CategoryItemMatrixQaTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "JC-01",
+    "backend": [
+      {
+        "test": "JobCreationRateLimitTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "JobCreationTechnicianCoreTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "JobSourceMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "WorkshopJobAdminCoverageTest",
+        "result": "PASS 7/7"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "JC-02",
+    "backend": [
+      {
+        "test": "JobCreationTechnicianCoreTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "TechnicianJobCreateHttpTest",
+        "result": "PASS 21/21"
+      },
+      {
+        "test": "TechnicianJobCreateRateLimitHttpTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "JC-03",
+    "backend": [
+      {
+        "test": "TechnicianTemplatePinIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "TechnicianJobCreateHttpTest",
+        "result": "PASS 21/21"
+      },
+      {
+        "test": "TemplateSelfServiceMigrationTest",
+        "result": "PASS 1/0"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "JC-04",
+    "backend": [
+      {
+        "test": "TechnicianJobCreateHttpTest",
+        "result": "PASS 21/21"
+      },
+      {
+        "test": "TechnicianCreationTogglesMigrationTest",
+        "result": "PASS 1/0"
+      }
+    ],
+    "client": [
+      {
+        "test": "workshop_admin_app:settings_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "JC-05",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:offline_job_replay_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "JC-06",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:new_job_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:new_job_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:new_job_support.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "technician_app:offline_job_replay_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:shell_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:sync_status_strip_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "JC-07",
+    "backend": [
+      {
+        "test": "TechnicianJobCreateHttpTest",
+        "result": "PASS 21/21"
+      }
+    ],
+    "client": [
+      {
+        "test": "workshop_admin_app:notifications_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "JC-08",
+    "backend": [
+      {
+        "test": "EntitlementServiceTest",
+        "result": "PASS 19/19"
+      },
+      {
+        "test": "SuspensionSweepTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "SuspensionSweepIntegrationTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "L0-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/loc-simplification/L0-INVENTORY.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "L1-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "l10n:arb_fallback_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:arb_parity_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:ui_bridge_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L1-02",
+    "backend": [],
+    "client": [
+      {
+        "test": "l10n:l10n_gates_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:arb_parity_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:l10n_gate_lib.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "l10n:l10n_gate_mapping.dart",
+        "result": "not found in suite log"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L2-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:dashboard_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_shell_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "platform_admin_app:shot.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "technician_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:ui_bridge_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L2-02",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:admin_api_http_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:overview_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:settings_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:ws_shell_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "workshop_admin_app:shot.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "workshop_admin_app:templates_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:ui_bridge_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L2-03",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:signin_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:bay_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:profile_page_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:ui_bridge_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L3-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:inline_translation_tabs_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:checklist_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L3-02",
+    "backend": [
+      {
+        "test": "TranslationGateCoverageTest",
+        "result": "PASS 9/9"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "L4-01",
+    "backend": [
+      {
+        "test": "OrganisationLanguageIntegrationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "OrganisationLanguageServiceTest",
+        "result": "PASS 9/9"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:language_scope_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:profile_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:profile_page_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:settings_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "l10n:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L5-01",
+    "backend": [
+      {
+        "test": "LocalizationCoverageTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "LocalizationServiceBranchesTest",
+        "result": "PASS 7/7"
+      },
+      {
+        "test": "TranslationBacklogCoverageTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:w6_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "L6-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "l10n:bundled_locale_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": [
+      {
+        "document": "docs/qa/loc-simplification/L6-READINESS.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M0-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "run-backend.ps1",
+        "result": "EXISTS"
+      },
+      {
+        "document": "tools/qa/api_up.ps1",
+        "result": "EXISTS"
+      },
+      {
+        "document": "tools/qa/api_test_env.ps1",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M0-02",
+    "backend": [],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M0-03",
+    "backend": [
+      {
+        "test": "ProductionSafetyGuardTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "SecretPlaceholderConfigTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M0-04",
+    "backend": [
+      {
+        "test": "ActuatorPrometheusSecurityTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M0-05",
+    "backend": [
+      {
+        "test": "WorkshopTimezoneIntegrationTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M0-06",
+    "backend": [
+      {
+        "test": "PasswordResetIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "PasswordResetPageTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "AuthRateLimitIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M0-07",
+    "backend": [
+      {
+        "test": "AuthRateLimitFilterTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "AuthRateLimitIntegrationTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "ClientIpResolverTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M0-08",
+    "backend": [
+      {
+        "test": "PasswordResetPageTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:forgot_password_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "technician_app:forgot_password_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:auth_sample.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "workshop_admin_app:forgot_password_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M0-09",
+    "backend": [
+      {
+        "test": "MigrationIntegrityTest",
+        "result": "PASS 2/0"
+      },
+      {
+        "test": "SecretPlaceholderConfigTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "HermeticMysql",
+        "result": "not executed"
+      },
+      {
+        "test": "HermeticMysqlListener",
+        "result": "not executed"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M0-10",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/enterprise-plan/PROGRESS.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M1-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:platform_guard_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_app:platform_guard_router_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:workshop_guard_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_guard_router_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_guard_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:workshop_guard_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M1-02",
+    "backend": [],
+    "client": [
+      {
+        "test": "auth:domain_v2_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M1-03",
+    "backend": [
+      {
+        "test": "JwtV2ScopeIntegrationTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "SsoLoginIntegrationTest",
+        "result": "PASS 12/12"
+      },
+      {
+        "test": "OrgPermissionTest",
+        "result": "PASS 6/6"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M1-04",
+    "backend": [
+      {
+        "test": "OrgBackfillMigrationTest",
+        "result": "PASS 3/0"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M1-05",
+    "backend": [
+      {
+        "test": "OrganisationCreateIntegrationTest",
+        "result": "PASS 7/7"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M1-06",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:tenant_switch_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:tenant_switch_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:selection_switch_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M1-07",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:platform_router_shell_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_app:platform_dock_navigation_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_router_shell_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "platform_admin_app:shot.dart",
+        "result": "not found in suite log"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M1-08",
+    "backend": [
+      {
+        "test": "EvidenceUploadLimitHttpTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "EvidenceUploadLimitInterceptorTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "UploadLimitConfigTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M1-09",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/enterprise-plan/localization-simplification.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M1-10",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:reference_taxonomy_persistence_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:reference_taxonomy_persistence_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:reference_taxonomy_persistence_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:reference_taxonomy_persistence_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M1-11",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:offline_scope_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:offline_schema_v2_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:sign_out_cleanup_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M1-12",
+    "backend": [
+      {
+        "test": "OptionSnapshotRegressionTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "JobConcurrencyIntegrationTest",
+        "result": "PASS 11/11"
+      },
+      {
+        "test": "TechnicianTemplatePinIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "EvidenceRuleMinimumsTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "HistoricalPinFixtureTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "SnapshotPinGuaranteesIntegrationTest",
+        "result": "PASS 8/8"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M2-01",
+    "backend": [
+      {
+        "test": "BillingInvoiceApiIntegrationTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "PlatformBillingApiIntegrationTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "PlatformAdminApprovalTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "PlatformRoleMigrationTest",
+        "result": "PASS 2/0"
+      },
+      {
+        "test": "PlatformSubRolesIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "ActuatorPrometheusSecurityTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M2-02",
+    "backend": [
+      {
+        "test": "CustomerBillingApiIntegrationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "ApiKeyAuthIntegrationTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "AuditOrgColumnsMigrationTest",
+        "result": "PASS 2/0"
+      },
+      {
+        "test": "AuditUnificationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "PlatformSubRolesIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "OrgPermissionTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "TaxonomyVocabularyTest",
+        "result": "PASS 7/7"
+      },
+      {
+        "test": "OrgBrandingServiceTest",
+        "result": "PASS 13/13"
+      }
+    ],
+    "client": [
+      {
+        "test": "technician_app:bay_page_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:bay_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:taxonomy_mirror_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M2-03",
+    "backend": [
+      {
+        "test": "MasterContentCoverageTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "PlatformTaxonomyMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "HybridParityTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M2-03A",
+    "backend": [
+      {
+        "test": "HybridParityTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "PlatformTaxonomyMigrationTest",
+        "result": "PASS 1/0"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M2-03B",
+    "backend": [
+      {
+        "test": "HybridParityTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "ReportServiceCoverageTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M2-04",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:workshops_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_app:workshop_record_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:admin_api_http_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_guard_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_router_shell_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      },
+      {
+        "test": "auth:domain_v2_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M2-05",
+    "backend": [
+      {
+        "test": "LegacyJobsRetirementTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "TaxonomyVocabularyTest",
+        "result": "PASS 7/7"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M2-06",
+    "backend": [
+      {
+        "test": "ManagementTransferIntegrationTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M3-01",
+    "backend": [
+      {
+        "test": "BillingFoundationIntegrationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "BillingPlansSubscriptionsMigrationTest",
+        "result": "PASS 2/0"
+      },
+      {
+        "test": "SubscriptionLifecycleTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "SubscriptionServiceTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "SignupIntegrationTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "OrganisationCreateIntegrationTest",
+        "result": "PASS 7/7"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M3-02",
+    "backend": [
+      {
+        "test": "DunningSchedulerTest",
+        "result": "PASS 13/13"
+      },
+      {
+        "test": "EntitlementEnforcementIntegrationTest",
+        "result": "FAIL f0 e1"
+      },
+      {
+        "test": "EntitlementServiceTest",
+        "result": "PASS 19/19"
+      },
+      {
+        "test": "SuspensionPublicLinkTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "UsageServiceTest",
+        "result": "PASS 7/7"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M3-03",
+    "backend": [
+      {
+        "test": "BillingInvoiceApiIntegrationTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "BillingInvoicesMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "InvoiceMoneyTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "InvoicePdfTemplateTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "InvoicingIntegrationTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "PlatformBillingApiIntegrationTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:billing_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M3-04",
+    "backend": [
+      {
+        "test": "DunningSchedulerIntegrationTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "DunningSchedulerTest",
+        "result": "PASS 13/13"
+      },
+      {
+        "test": "PaymentWebhookIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "SubscriptionServiceTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "SuspensionSweepIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "SuspensionSweepTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M3-05",
+    "backend": [
+      {
+        "test": "DunningSchedulerIntegrationTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "DunningSchedulerTest",
+        "result": "PASS 13/13"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M3-06",
+    "backend": [
+      {
+        "test": "CustomerBillingApiIntegrationTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M3-07",
+    "backend": [
+      {
+        "test": "PlatformBillingApiIntegrationTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:billing_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:billing_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:platform_guard_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_admin_app:overrides.dart",
+        "result": "not found in suite log"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M3-08",
+    "backend": [
+      {
+        "test": "PaymentWebhookIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "PaymentWebhookMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "ProductionSafetyGuardTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M4-01",
+    "backend": [
+      {
+        "test": "BrandAssetServiceTest",
+        "result": "PASS 12/12"
+      },
+      {
+        "test": "OrganisationBrandMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "OrganisationBrandPersistenceTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M4-02",
+    "backend": [
+      {
+        "test": "OrgPermissionTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "BrandContrastTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "OrgBrandingApiIntegrationTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "OrgBrandingServiceTest",
+        "result": "PASS 13/13"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M4-03",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:brand_theme_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:tenant_branding_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:org_brand_providers_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M4-04",
+    "backend": [],
+    "client": [
+      {
+        "test": "auth:tenant_host_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:brand_document_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:brand_theme_shots_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M4-05",
+    "backend": [
+      {
+        "test": "BrandedReportRenderTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "BrandProfileTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "BrandResolverTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "PublicBrandingApiIntegrationTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M4-06",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:settings_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:admin_router_tabs_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:settings_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:settings_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M4-07",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:shell_brand_name_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:brand_source_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:brand_theme_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:signin_brand_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:shell_brand_name_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M5-01",
+    "backend": [
+      {
+        "test": "OrganisationSsoConfigMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "PlatformSsoConfigIntegrationTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "SsoConfigServiceTest",
+        "result": "PASS 9/9"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M5-02",
+    "backend": [
+      {
+        "test": "ApiKeyAuthIntegrationTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "ApiKeyServiceTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "ApiKeysMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "InMemoryRateLimitStoreTest",
+        "result": "PASS 9/9"
+      },
+      {
+        "test": "ApiKeyAuthenticationFilterTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "ApiKeyRateLimiterTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M5-03",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:webhooks_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:integrations_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin_app:integrations_shots_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M5-04",
+    "backend": [
+      {
+        "test": "WebhookIntegrationTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "WebhooksMigrationTest",
+        "result": "PASS 1/0"
+      }
+    ],
+    "client": [
+      {
+        "test": "workshop_admin_app:webhooks_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M5-05",
+    "backend": [
+      {
+        "test": "EntitlementServiceTest",
+        "result": "PASS 19/19"
+      },
+      {
+        "test": "PlanFeatureColumnsMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "E164Test",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "HttpSmsProviderTest",
+        "result": "PASS 7/7"
+      },
+      {
+        "test": "SmsDeliveryProviderTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "SmsProviderConfiguredConditionTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "SmsProviderSelectionTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "SmsDeliveryIntegrationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "ProductionSafetyGuardTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M5-06",
+    "backend": [
+      {
+        "test": "EntitlementServiceTest",
+        "result": "PASS 19/19"
+      },
+      {
+        "test": "HttpWhatsAppProviderTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "WhatsAppDeliveryProviderTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "WhatsAppProviderConfiguredConditionTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "WhatsAppProviderSelectionTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "WhatsAppDeliveryIntegrationTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "ProductionSafetyGuardTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M5-07",
+    "backend": [
+      {
+        "test": "EntitlementServiceTest",
+        "result": "PASS 19/19"
+      },
+      {
+        "test": "DeviceTokenApiIntegrationTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "DeviceTokensMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "HttpPushProviderTest",
+        "result": "PASS 11/11"
+      },
+      {
+        "test": "LoggingPushProviderTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "PushProviderConfiguredConditionTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "PushProviderSelectionTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "PushRateLimiterTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "PushSenderIntegrationTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "ProductionSafetyGuardTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M5-08",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/enterprise-plan/M5-enterprise.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M5-09",
+    "backend": [
+      {
+        "test": "IdTokenVerifierTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "OidcProviderClientTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "SsoLoginIntegrationTest",
+        "result": "PASS 12/12"
+      },
+      {
+        "test": "SsoLoginSchemaMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "AuthRateLimitFilterTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M6-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "deploy/proxy/Caddyfile",
+        "result": "EXISTS"
+      },
+      {
+        "document": "deploy/REVERSE-PROXY.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M6-02",
+    "backend": [
+      {
+        "test": "BackupCryptoTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "BackupRestoreDrillTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "BackupScriptsTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "BackupCrypto",
+        "result": "not executed"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M6-03",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "deploy/docker-compose.staging.yml",
+        "result": "EXISTS"
+      },
+      {
+        "document": "deploy/STAGING.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M6-04",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "deploy/promote.ps1",
+        "result": "EXISTS"
+      },
+      {
+        "document": "deploy/IMAGE-PIPELINE.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M6-05",
+    "backend": [
+      {
+        "test": "DemoRefreshSchedulerTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "WorkerLeaseIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "WorkerLeaseServiceTest",
+        "result": "PASS 9/9"
+      },
+      {
+        "test": "RetentionServiceCoverageTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "RetentionServiceTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M6-06",
+    "backend": [
+      {
+        "test": "InMemoryRateLimitStoreTest",
+        "result": "PASS 9/9"
+      },
+      {
+        "test": "JdbcRateLimitStoreIntegrationTest",
+        "result": "PASS 9/9"
+      },
+      {
+        "test": "RateLimitStoreConfigTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "RateLimitStoreContract",
+        "result": "not executed"
+      },
+      {
+        "test": "ApiKeyRateLimiterTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M6-07",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "deploy/observability/prometheus/alerts.yml",
+        "result": "EXISTS"
+      },
+      {
+        "document": "deploy/OBSERVABILITY.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M6-08",
+    "backend": [
+      {
+        "test": "ApiExceptionHandlerErrorTrackingTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "DefaultErrorTrackingServiceTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "PiiSanitizerTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "SentryEnvelopeSenderTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "ActuatorPrometheusSecurityTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "MdcUserFilterTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "RequestIdFilterTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M6-09",
+    "backend": [
+      {
+        "test": "OrgDataRightsIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "RetentionPolicyIntegrationTest",
+        "result": "PASS 6/6"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M6-10",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/m6-10/LEGACY-DROP-RUNBOOK.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M6-11",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/m6-11/PEN-TEST-READINESS.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M6-12",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/m6-12/STORAGE-SIZING-REVIEW.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M7-01",
+    "backend": [
+      {
+        "test": "SignupIntegrationTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "SignupRateLimitIntegrationTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "SignupServiceGateTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "AuthRateLimitFilterTest",
+        "result": "PASS 10/10"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M7-02",
+    "backend": [
+      {
+        "test": "DisposableEmailDomainsTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "SignupAbuseControlsIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "SignupCaptchaVerifierTest",
+        "result": "PASS 9/9"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M7-03",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:signup_wizard_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:onboarding_checklist_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:signup_flow_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M7-04",
+    "backend": [
+      {
+        "test": "SuspensionSweepTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "UsageServiceTest",
+        "result": "PASS 7/7"
+      },
+      {
+        "test": "DemoOrgMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "DemoOrgServiceIntegrationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "DemoRefreshSchedulerTest",
+        "result": "PASS 4/4"
+      },
+      {
+        "test": "PlatformDemoEndpointIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M7-05",
+    "backend": [
+      {
+        "test": "PublicPlansEndpointTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "M7-06",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "marketing/terms.html",
+        "result": "EXISTS"
+      },
+      {
+        "document": "marketing/privacy.html",
+        "result": "EXISTS"
+      },
+      {
+        "document": "marketing/dpa.html",
+        "result": "EXISTS"
+      },
+      {
+        "document": "marketing/help.html",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "M7-07",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:support_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "M7-08",
+    "backend": [
+      {
+        "test": "DemoOrgServiceIntegrationTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "SignupIntegrationTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "ActivationMetricsIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "O0-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/o-simplification/O0-AUDIT.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "O1-01",
+    "backend": [
+      {
+        "test": "PlatformOptionSetKindRulesTest",
+        "result": "PASS 15/15"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "O1-02",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/o-simplification/O0-AUDIT.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "O2-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:option_sets_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "platform_app:option_sets_shots_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "O2-02",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:option_sets_flows_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "O3-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "platform_app:item_field_option_picker_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "O3-02",
+    "backend": [
+      {
+        "test": "FieldScopedOptionSetTest",
+        "result": "PASS 8/8"
+      },
+      {
+        "test": "MasterdataConfigCoverageTest",
+        "result": "PASS 7/7"
+      },
+      {
+        "test": "OptionSetRepositoryTest",
+        "result": "PASS 12/12"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "O4-01",
+    "backend": [
+      {
+        "test": "OptionSnapshotRegressionTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "O5-01",
+    "backend": [
+      {
+        "test": "ContentLocalizerTest",
+        "result": "PASS 11/11"
+      },
+      {
+        "test": "OptionSetTenantOwnershipTest",
+        "result": "PASS 10/10"
+      },
+      {
+        "test": "TenantOwnedOptionSetGuardTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "O6-01",
+    "backend": [
+      {
+        "test": "TenantOwnedOptionSetGuardTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "O7-01",
+    "backend": [
+      {
+        "test": "OptionMatrixQaTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "R0-01",
+    "backend": [
+      {
+        "test": "JobSecurityIntegrationTest",
+        "result": "PASS 31/30"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "R1-01",
+    "backend": [
+      {
+        "test": "HistoricalReportRegressionTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "DocumentTypesRetirementTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "JobSecurityIntegrationTest",
+        "result": "PASS 31/30"
+      },
+      {
+        "test": "StagedReportIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [
+      {
+        "test": "workshop_admin_app:job_publish_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "R2-01",
+    "backend": [
+      {
+        "test": "JobSecurityIntegrationTest",
+        "result": "PASS 31/30"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "R2-02",
+    "backend": [
+      {
+        "test": "JobSecurityIntegrationTest",
+        "result": "PASS 31/30"
+      },
+      {
+        "test": "DocumentLinkSignerTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "PublicDocumentSharingTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [
+      {
+        "test": "workshop_admin_app:job_review_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "R3-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "workshop_admin:job_report_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "workshop_admin:report_shots_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "R4-01",
+    "backend": [
+      {
+        "test": "HistoricalReportRegressionTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "DocumentTypesRetirementTest",
+        "result": "PASS 2/2"
+      }
+    ],
+    "client": [
+      {
+        "test": "platform_admin_app:w6_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "R5-01",
+    "backend": [
+      {
+        "test": "HistoricalReportRegressionTest",
+        "result": "PASS 3/3"
+      },
+      {
+        "test": "HistoricalSnapshotFixtureTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "HistoricalPinFixtureTest",
+        "result": "PASS 3/3"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "T-01",
+    "backend": [
+      {
+        "test": "TechnicianSkipStatesTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [
+      {
+        "test": "technician_app:baseline_defects_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:item_sheet_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:stage_block_rules_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:offline_skip_persistence_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-02",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:item_assessment_controller_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:item_sheet_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:baseline_defects_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-03",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:item_score_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:baseline_defects_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-04",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:sync_backoff_persistence_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:sync_backoff_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:conflict_preservation_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:item_sync_indicator_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-05",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:storage_lifecycle_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:shell_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:shell_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-06",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:field_role_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-07",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:measurement_execution_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-08",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:bay_page_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:queue_grouping_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:job_board_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:vehicle_photo_gate_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-09",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:evidence_unified_shots_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:evidence_state_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:key_parity_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-10",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:stage_grouping_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:stage_block_rules_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:job_stage_display_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "technician_app:job_board_shots_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "T-11",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:compatibility_regression_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": [
+      {
+        "document": "docs/qa/t-simplification/T11-READINESS.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "T0-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "technician_app:baseline_defects_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "TPL0-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/tpl-simplification/TPL0-AUDIT.md",
+        "result": "EXISTS"
+      }
+    ]
+  },
+  {
+    "cardId": "TPL1-01",
+    "backend": [
+      {
+        "test": "PlatformTemplateServiceTest",
+        "result": "PASS 13/13"
+      },
+      {
+        "test": "TemplateItemEligibilityTest",
+        "result": "PASS 4/4"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL1-02",
+    "backend": [
+      {
+        "test": "PlatformAdminApprovalTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "PlatformTemplateServiceTest",
+        "result": "PASS 13/13"
+      },
+      {
+        "test": "TemplatePublishGovernanceTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "UnifiedTemplateWorkflowIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL2-01",
+    "backend": [
+      {
+        "test": "TechnicianTemplatePinIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "TemplateOrganisationOwnershipMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "OrgTemplateOwnershipIntegrationTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "TemplateAvailabilityTest",
+        "result": "PASS 6/6"
+      },
+      {
+        "test": "TemplatePublishGovernanceTest",
+        "result": "PASS 6/6"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL2-02",
+    "backend": [
+      {
+        "test": "TemplateCloneProvenanceMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "TemplateCloneProvenanceIntegrationTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [
+      {
+        "test": "workshop_admin_app:templates_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "auth:domain_v2_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "TPL3-01",
+    "backend": [],
+    "client": [
+      {
+        "test": "template_editor:editor_controller_test.dart",
+        "result": "PASS (suite log)"
+      },
+      {
+        "test": "template_editor:version_view_test.dart",
+        "result": "PASS (suite log)"
+      }
+    ],
+    "documents": []
+  },
+  {
+    "cardId": "TPL3-02",
+    "backend": [
+      {
+        "test": "PlatformAdminApprovalTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "TemplateUsageAndStatusFilterIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL4-01",
+    "backend": [
+      {
+        "test": "TemplateStageMigrationTest",
+        "result": "PASS 2/0"
+      },
+      {
+        "test": "TemplateStageIntegrationTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "TemplateStageValidatorTest",
+        "result": "PASS 13/13"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL4-02",
+    "backend": [
+      {
+        "test": "TechnicianTemplatePinIntegrationTest",
+        "result": "PASS 5/5"
+      },
+      {
+        "test": "StagePrerequisiteMigrationTest",
+        "result": "PASS 1/0"
+      },
+      {
+        "test": "RoadTestSafetyIntegrationTest",
+        "result": "PASS 1/1"
+      },
+      {
+        "test": "TemplateStageIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL5-01",
+    "backend": [
+      {
+        "test": "TechnicianTemplatePinIntegrationTest",
+        "result": "PASS 5/5"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL6-01",
+    "backend": [
+      {
+        "test": "HistoricalSnapshotFixtureTest",
+        "result": "PASS 2/2"
+      },
+      {
+        "test": "StagedReportIntegrationTest",
+        "result": "PASS 1/1"
+      }
+    ],
+    "client": [],
+    "documents": []
+  },
+  {
+    "cardId": "TPL7-01",
+    "backend": [],
+    "client": [],
+    "documents": [
+      {
+        "document": "docs/qa/tpl-simplification/TPL7-READINESS.md",
+        "result": "EXISTS"
+      }
+    ]
+  }
+]

@@ -1,0 +1,147 @@
+cardId,initiative,titles,dependencies,progressStatus,branch,mergedIntoMain,sourceCount
+C0-01,C0,,,,feat/c0-01-categories-audit,true,3
+C1-01,C1,,,,feat/c1-01-category-draft-fix,true,4
+C2-01,C2,,,,feat/c2-01-backend-consolidation,true,2
+C3-01,C3,,,,feat/c3-01-presets,true,2
+C3-02,C3,,,,feat/c3-02-preset-defaults,true,4
+C3-03,C3,,,,feat/c3-03-assembled-save,true,2
+C4-01,C4,,,,feat/c4-01-field-role-metadata,true,14
+C5-01,C5,,,,feat/c5-01-compatibility-pack,true,5
+C6-01,C6,,,,feat/c6-01-enterprise-ownership,true,4
+C7-01,C7,,,,feat/c7-01-json-cleanup,true,2
+C8-01,C8,,,,feat/c8-01-categories-qa,true,1
+JC-01,JC,Shared creation core + source column,One create path both actors (J-03/J-10); Shared creation core + source column,DONE,feat/jc-01-shared-creation-core,true,50
+JC-02,JC,Technician create endpoint (J-02/J-09),POST /technician/jobs + ACCEPTED + 20/h limit + consent required; Technician create endpoint + ACCEPTED self-assignment,DONE,feat/jc-02-technician-create-endpoint,true,18
+JC-03,JC,Self-service template list,GET technician templates + opt-in column (V166); Self-service template list + opt-in flag,DONE,feat/jc-03-self-service-templates,true,12
+JC-04,JC,Creation toggles,Branch default ON + per-tech override (V166); Branch toggle + per-tech override enforcement,DONE,feat/jc-04-creation-toggles,true,7
+JC-05,JC,Offline jobs replay,offline_jobs table + job_create op (J-05); Offline schema v2 + job_create replay,DONE,feat/jc-05-offline-jobs-replay,true,14
+JC-06,JC,Technician New Job screens,Form+picker+states (§2.5); Technician New Job screens,DONE,feat/jc-06-technician-new-job-screens,true,24
+JC-07,JC,Admin visibility for technician-created jobs,Source badge; creator; admin notification (J-07); Admin visibility,DONE,feat/jc-07-admin-visibility,true,18
+JC-08,JC,M3,Meter/suspension enforcement,TODO,,,23
+L0-01,L0,,,DONE,feat/l0-01-localization-inventory,true,9
+L1-01,L1,,,DONE,feat/l1-01-arb-foundation,true,6
+L1-02,L1,,,DONE,feat/l1-02-l10n-ci-gates,true,4
+L2-01,L2,,,DONE,feat/l2-01-platform-arb-migration,true,4
+L2-02,L2,,,DONE,feat/l2-02-workshop-arb-migration,true,4
+L2-03,L2,,,DONE,feat/l2-03-technician-arb-migration,true,5
+L3-01,L3,,,DONE,feat/l3-01-inline-item-translations,true,14
+L3-02,L3,,,DONE,feat/l3-02-publish-coverage-gates,true,4
+L4-01,L4,,,DONE,feat/l4-01-org-language-config,true,9
+L5-01,L5,,,DONE,feat/l5-01-legacy-localization-removal,true,5
+L6-01,L6,,,DONE,feat/l6-01-full-matrix-readiness,true,3
+M0-01,M0,Env-only scripts,Kill tracked literals,DONE,,,8
+M0-02,M0,Secret rotation + purge,Old secrets dead,DONE (rotation) — purge deferred (exception),,,17
+M0-03,M0,Fail-fast prod config,Placeholders can't boot prod,DONE,feat/m0-03-fail-fast-prod-config,true,19
+M0-04,M0,Protect prometheus,Kill B3,DONE,feat/m0-04-protect-prometheus,true,5
+M0-05,M0,Timezone fix,Persist zone end-to-end,DONE,feat/m0-05-timezone-fix,true,6
+M0-06,M0,Forgot-password backend,Self-service reset,DONE,feat/m0-06-forgot-password-backend,true,5
+M0-07,M0,Auth rate limiting,Per-IP throttle,DONE,feat/m0-07-auth-rate-limit,true,33
+M0-08,M0,Client forgot + release guard,Screens + fail-loud releases,DONE,feat/m0-08-client-forgot-release,true,29
+M0-09,M0,Hermetic CI,Tests actually run,DONE,feat/m0-09-hermetic-ci,false,23
+M0-10,M0,Legacy freeze + flag honesty,Pin; don't delete,CLOSED,,,13
+M1-01,M1,Platform guard + pure guard extraction,Close P-G1; make guards testable,DONE,feat/m1-01-platform-guard-pure,true,15
+M1-02,M1,Domain/session v2,Six roles; org memberships; active triple (W-G2/W-G3/E-02),DONE,feat/m1-02-domain-session-v2,true,12
+M1-03,M1,Backend JWT v2 + CurrentUser v2 + select endpoints,oid/scope claims; scope resolution; dual-accept old tokens,DONE,feat/m1-03-jwt-v2-select,true,18
+M1-04,M1,Org schema + backfill,organisations/memberships/branches tables; workshop+job org FKs,DONE,feat/m1-04-org-schema-backfill,true,27
+M1-05,M1,Atomic org+branch+owner creation,Replace two-step workshop+admin creation (P-G7/B-G8),DONE,feat/m1-05-atomic-org-creation,true,13
+M1-06,M1,Tenant-keyed providers + switch protocol,No cross-branch cache leaks (W-G5/R-1/R-2),DONE,feat/m1-06-tenant-keyed-providers,true,28
+M1-07,M1,Platform shell hoist + nav model,Router ShellRoute; predicate nav (P-G3/P-G4/W-G4),DONE,feat/m1-07-platform-shell-hoist,true,6
+M1-08,M1,Upload-limit alignment (decision #10),Multipart 50/55MB + octet cap 50MB,DONE,feat/m1-08-upload-limits,true,10
+M1-09,M1,Locale init + i18n fallback,Manifest-driven date locales; en fallback (T-G5/T-G6/P-G5),SUPERSEDED → L1/L2,,,9
+M1-10,M1,Persist reference taxonomy (workshop/platform),Parity with technician (W-G8/P-G10),DONE,feat/m1-10-persist-reference-taxonomy,true,6
+M1-11,M1,Drift schema v2 (T-G1),Org/workshop/user columns everywhere; sign-out wipe,DONE,feat/m1-11-drift-v2,true,39
+M1-12,M1,,,DONE,feat/m1-12-snapshot-pin-guarantees,true,9
+M2-01,M2,Platform sub-roles + matchers (B-G1/B-G3/B-G13),OWNER/BILLING/SUPPORT_RO end-to-end auth,DONE,feat/m2-01-platform-subroles-matchers,true,21
+M2-02,M2,Permissions + audit unification + vocabulary freeze (B-G9/B-G10/X-G2/X-G3/X-G4),OrgPermission catalogue; single audit writer; canonical statuses,DONE,feat/m2-02-permissions-audit-vocabulary,true,18
+M2-03,M2,Hybrid service splits (B-G4/W-G9),Clean-first reports/public/master; publish-readiness from server,DONE,feat/m2-03-hybrid-splits,true,32
+M2-03A,M2,,,,,,7
+M2-03B,M2,,,,,,2
+M2-04,M2,Platform console completion + AdminApi split (W-G6/P-G8),Full org screens; transferUser; workshop binary diet,DONE,feat/m2-04-platform-console-adminapi-split,true,10
+M2-05,M2,Legacy retirement evidence + 410 (B-G5),Prove zero legacy traffic/callers; then 410,DONE,feat/m2-05-legacy-retirement-410,true,15
+M2-06,M2,,,DONE,feat/m2-06-transfer-cockpit,true,3
+M3-01,M3,Plans + subscriptions schema/seed,V170–V171 tables + proposed price seed,DONE,feat/m3-01-plans-subscriptions-schema,true,12
+M3-02,M3,Entitlement service + counters (JC-08 core),Check points in shared creation service; usage_counters tx increments,DONE,feat/m3-02-entitlements-meters,true,10
+M3-03,M3,Manual invoicing + VAT + PDF,Issue/pay/void lifecycle; numbering; invoice PDF,DONE,feat/m3-03-manual-invoicing-vat,true,4
+M3-04,M3,Suspension enforcement sweep,Decision #9 at publish/create/invite points,DONE,feat/m3-04-suspension-sweep,true,6
+M3-05,M3,Dunning + period rollover scheduler,Trial/grace emails; counter reset; next-period drafts,DONE,feat/m3-05-dunning-rollover,true,6
+M3-06,M3,Customer billing screens (workshop app),View-only plan & usage + invoices,DONE,feat/m3-06-customer-billing-screens,true,3
+M3-07,M3,Platform billing console,Plans admin; subscription actions; invoices; record payment,DONE,feat/m3-07-platform-billing-console,true,3
+M3-08,M3,Gateway seam (no live gateway),PaymentProvider iface + webhook skeleton,DONE,feat/m3-08-gateway-seam,true,7
+M4-01,M4,Brand schema + logo storage,V174 columns; org-prefix logo put/get/delete + validation,DONE,feat/m4-01-brand-schema-logo,true,10
+M4-02,M4,Branding endpoints + contrast validation,Public/org GET; PUT; logo POST/DELETE (§F),DONE,feat/m4-02-branding-endpoints,true,10
+M4-03,M4,Runtime theming engine,Brand → AppBrandColors override + fallbacks,DONE,feat/m4-03-runtime-theming,true,7
+M4-04,M4,Subdomain resolution + web title/favicon,Host→slug→brand before sign-in; legacy dual-resolve,,feat/m4-04-subdomain-resolution,true,22
+M4-05,M4,PDF + public page + email parameterisation,Every §A server literal from brand model,DONE,feat/m4-05-pdf-email-public-branding,true,8
+M4-06,M4,Settings split + brand screens,Org section (edit) vs branch (view) (W-G10),DONE,feat/m4-06-settings-split,true,7
+M4-07,M4,Client brand sweep + golden re-baseline,Zero §A literals left; hygiene allowlist empty (E-01/R-6),DONE,feat/m4-07-client-brand-sweep,true,8
+M5-01,M5,SSO schema + platform config (design landed),V175 tables; config CRUD (platform),DONE,feat/m5-01-sso-schema,true,7
+M5-02,M5,API keys backend,V176; key auth filter; scope checks,DONE,feat/m5-02-api-keys-backend,true,6
+M5-03,M5,API keys + webhooks admin UI (workshop),Org settings sections (§I),DONE,feat/m5-03-api-keys-webhooks-ui,true,5
+M5-04,M5,Outbound webhooks + outbox writers,V178; writers in job/report txs; deliverer,DONE,feat/m5-04-outbound-webhooks,true,5
+M5-05,M5,SMS provider,Bean behind registry + plan/cap gates,DONE,feat/m5-05-sms-provider,true,7
+M5-06,M5,WhatsApp provider,Same seam; whatsapp bean,DONE,feat/m5-06-whatsapp-provider,true,4
+M5-07,M5,Push notifications,V179 device_tokens; FCM/APNs sender; tech registration,DONE,feat/m5-07-push-notifications,true,3
+M5-08,M5,Payment gateway go-live,Razorpay/Stripe behind M3 seam (Q79 founder pick first),,,,7
+M5-09,M5,SSO login flow build (fast-follow) + Q49 checkpoint,Browser OIDC flow + identity linking; record Q49 decision,DONE,feat/m5-09-sso-login,true,8
+M6-01,M6,Reverse proxy + wildcard TLS/DNS (Q86),Caddy (or nginx) in Compose: wildcard cert via DNS-01; HTTPS redirect; ≥50MB body; security headers; private actuator,DONE (proxy config),feat/m6-01-reverse-proxy,true,18
+M6-02,M6,Automated encrypted backups + restore drill,Nightly DB+storage; off-host copy; quarterly drill (RPO 24h/RTO 4h),DONE,feat/m6-02-backups-restore,true,11
+M6-03,M6,Staging environment,Parity compose overlay (own DB/volumes/ports; seed-lite org),DONE,feat/m6-03-staging-env,true,7
+M6-04,M6,Image pipeline + deploy promotion,CI build/push on tag → staging → prod promote; rollback by digest,DONE,feat/m6-04-image-pipeline,true,6
+M6-05,M6,Worker leases (B-G6),Claim-safe schedulers for multi-instance,DONE,feat/m6-05-worker-leases,true,9
+M6-06,M6,Externalised rate limits (on 2nd instance),Redis-backed auth/public/API-key limiters,DONE (seam) — trigger not met (single instance),feat/m6-06-externalized-rate-limits,true,2
+M6-07,M6,Dashboards + alerting,Prometheus→Grafana dashboards + alert rules (§K),DONE,feat/m6-07-dashboards-alerting,true,4
+M6-08,M6,Error tracking + log aggregation + uptime,GlitchTip (Q92); Loki/journald aggregation 30d; external uptime,DONE,feat/m6-08-error-tracking,true,4
+M6-09,M6,Retention defaults + PDPL/GDPR export/delete,V180 org retention cols; export/delete services (§E/F),DONE,feat/m6-09-retention-export,true,9
+M6-10,M6,Legacy drops after evidence (V181),Drop audit_events/platform_admin-bool/legacy job tables,TOOLING DONE; DROPS DEFERRED (evidence window) — TODO: the actual drops,feat/m6-10-legacy-drops,true,6
+M6-11,M6,Pen-test readiness pack,§J checklist executed; scans in CI; RoE + test tenants,DONE (pack) - engagement = founder/external follow-up,feat/m6-11-pen-test-pack,true,8
+M6-12,M6,Storage growth + sizing review (quarterly ops card),Headroom report vs triggers §C,DONE (2026-12-18 cycle) — RECURRING; next due 2027-03-18,feat/m6-12-storage-review,true,4
+M7-01,M7,Signup backend (verify + atomic provision),V182 tokens; SignupService (§E),DONE,feat/m7-01-signup-backend,true,7
+M7-02,M7,Abuse controls,Rate limits; disposable blocklist; optional captcha (§E),DONE,feat/m7-02-abuse-controls,true,5
+M7-03,M7,Onboarding wizard (workshop app),4-step skippable wizard + checklist (§I),DONE,feat/m7-03-onboarding-wizard,true,4
+M7-04,M7,Demo org + weekly refresh,Labelled demo tenant; meter-exempt (§E),DONE,feat/m7-04-demo-org,true,6
+M7-05,M7,Marketing site + pricing page,Net-new static site; plans from API (§I),,feat/m7-05-marketing-site,true,7
+M7-06,M7,Legal + help centre pages,Terms/privacy/DPA/subprocessors/help routes (content founder-supplied),DONE (templates) - founder/legal review pending,feat/m7-06-legal-help,true,5
+M7-07,M7,Support process + in-app contact,support@ routing; settings support card; upgrade/contact-sales prompts,DONE - placeholders pending Q98,feat/m7-07-support-process,true,6
+M7-08,M7,Activation metrics + pilot gate,Funnel from audit events; pilot checklist (§N),DONE,feat/m7-08-activation-pilot-gate,true,9
+O0-01,O0,,,,feat/o0-01-options-audit,false,1
+O1-01,O1,,,,feat/o1-01-kind-aware-writes,true,3
+O1-02,O1,,,,,,3
+O2-01,O2,,,,feat/o2-01-inspection-options-ui,true,2
+O2-02,O2,,,,feat/o2-02-option-flows,true,1
+O3-01,O3,,,,feat/o3-01-item-editor-picker,true,1
+O3-02,O3,,,,feat/o3-02-field-specific-options,true,3
+O4-01,O4,,,,feat/o4-01-snapshot-regression,true,1
+O5-01,O5,,,,feat/o5-01-tenant-ownership,true,3
+O6-01,O6,,,,feat/o6-01-options-legacy-cleanup,true,1
+O7-01,O7,,,,feat/o7-01-options-full-matrix,true,1
+R0-01,R0,R0,Freeze Document Types creates; generation counters proving duplicate types produce identical content hash per snapshot,,feat/r0-01-document-types-freeze,true,4
+R1-01,R1,R1,Single primary generation (loop removal; PRIMARY type/code kept for storage compat),,feat/r1-01-single-primary-generation,true,8
+R2-01,R2,R2,DOCUMENT evidence publication path (derivatives/listing for documents; workshop-visible),,feat/r2-01-evidence-ux,true,5
+R2-02,R2,R2,Customer sharing flag + public-report document links (signed; per-doc),,feat/r2-02-customer-sharing,true,5
+R3-01,R3,R3,Workshop report page simplification (one report; language; retry; sharing),,feat/r3-01-workshop-report-page,true,1
+R4-01,R4,R4,Document Types module removal (UI+API 410; then delete),,feat/r4-01-document-types-removal,true,1
+R5-01,R5,R5,Historical regression (old multi-type links/PDFs still resolve; snapshot fixtures),,feat/r5-01-historical-regression,true,2
+T-01,T,T1,Persisted skip/N-A/unable states + completion-blocker semantics,,feat/t-01-persisted-skip-states,true,4
+T-02,T,T1,Autosave text/numeric + exit protection + crash recovery,,feat/t-02-autosave-exit-protection,true,3
+T-03,T,T1,Score consistency rule (client/server),,feat/t-03-score-consistency,true,4
+T-04,T,T2,Sync reliability: persisted backoff; conflict preservation; per-item indicators,,feat/t-04-sync-reliability,true,3
+T-05,T,T2,Storage lifecycle: quota; eviction; post-confirm cleanup,,feat/t-05-storage-lifecycle,true,3
+T-06,T,T3,Field-role metadata replaces magic codes (+seed mapping),,feat/t-06-field-roles-technician,true,4
+T-07,T,T3,Dynamic measurement execution (field-scoped bands; points; precision),,feat/t-07-dynamic-measurement,true,4
+T-08,T,T5,Home/board/start-flow redesign (assignment sheet; explicit Start),,feat/t-08-home-board-redesign,true,3
+T-09,T,T5,Evidence UX unification (vehicle/item/document states),,feat/t-09-evidence-ux,true,1
+T-10,T,T7,Stage display (pre-drive/road/post-drive grouping + blocked reasons),,feat/t-10-stage-display,true,5
+T-11,T,T8,Full-matrix QA (offline; migration; RTL; tenant switch),,feat/t-11-full-matrix-qa,true,1
+T0-01,T0,T0,Baseline defect tests (skip loss; autosave hole; score mismatch fixtures),,feat/t0-01-baseline-defect-tests,true,4
+TPL0-01,TPL0,TPL0,Audit re-verification T1–T11 against repo,PROPOSED,feat/tpl0-01-audit,true,11
+TPL1-01,TPL1,TPL1,Platform published-item + inclusion validation parity,PROPOSED,feat/tpl1-01-inclusion-validation,true,9
+TPL1-02,TPL1,TPL1,Governance decision record + publish restrictions,PROPOSED,feat/tpl1-02-governance-publish,true,3
+TPL2-01,TPL2,TPL2,Org template ownership scope + availability service,PROPOSED,feat/tpl2-01-org-template-ownership,true,8
+TPL2-02,TPL2,TPL2,Clone into permitted scope + provenance,PROPOSED,feat/tpl2-02-clone-provenance,true,3
+TPL3-01,TPL3,TPL3,Shared editor extraction (one implementation),PROPOSED,feat/tpl3-01-shared-editor,true,6
+TPL3-02,TPL3,TPL3,List/detail usage info + status-filter API fix,PROPOSED,feat/tpl3-02-usage-statusfix,true,5
+TPL4-01,TPL4,TPL4,Stage configuration (schema+validator+UI),PROPOSED,feat/tpl4-01-stage-config,true,7
+TPL4-02,TPL4,TPL4,Road-test safety handling,PROPOSED,feat/tpl4-02-road-test-safety,true,2
+TPL5-01,TPL5,TPL5,Job/technician integration + snapshot immutability verify,PROPOSED,feat/tpl5-01-job-integration,true,6
+TPL6-01,TPL6,TPL6,Report integration fixtures,PROPOSED,feat/tpl6-01-report-fixtures,true,5
+TPL7-01,TPL7,TPL7,Cleanup + full QA,PROPOSED,feat/tpl7-01-cleanup-qa,true,4

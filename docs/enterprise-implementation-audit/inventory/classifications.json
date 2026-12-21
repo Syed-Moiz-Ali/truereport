@@ -1,0 +1,468 @@
+{
+  "C0-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "C1-01": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Draft revision verified; legacy nameAr/labelAr fold-in still active; category code still typed."
+  },
+  "C2-01": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Config authority verified; the planned 8-service split of MasterContentService was not delivered."
+  },
+  "C3-01": {
+    "classification": "VERIFIED_COMPLETE",
+    "note": "Presets/duplication verified; item code still typed in the create form (DEC-01)."
+  },
+  "C3-02": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Measurement editing verified; multi-point labels still hardcoded server-side."
+  },
+  "C3-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "C4-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "C5-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "C6-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "C7-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "C8-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-02": {
+    "classification": "VERIFIED_COMPLETE",
+    "note": "Create response now carries the additive source field (JC-02-SRC closed 2026-12-21)."
+  },
+  "JC-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-07": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "JC-08": {
+    "classification": "VERIFIED_COMPLETE",
+    "note": "Delivered via M3-02/M3-04; the PROGRESS row still says TODO."
+  },
+  "L0-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L1-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L1-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L2-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L2-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L2-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L3-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L3-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L4-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L5-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "L6-01": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Matrix 14 covered / 1 blocked; Playwright on staging blocked by the absent staging host."
+  },
+  "M0-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-02": {
+    "classification": "DEFERRED_BY_APPROVED_DECISION",
+    "note": "Rotation done, history purge deferred by 2026-12-15 founder decision; rotation itself cannot be runtime-verified from the repo."
+  },
+  "M0-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-05": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Backend complete and tested; the workshop-admin read-only timezone display was deferred."
+  },
+  "M0-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-07": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-08": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-09": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M0-10": {
+    "classification": "SUPERSEDED",
+    "note": "Closed by founder 2026-12-15 (legacy screens deleted by the 2026-12 UI rebuild)."
+  },
+  "M1-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-07": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-08": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-09": {
+    "classification": "SUPERSEDED",
+    "note": "Folded into L1/L2."
+  },
+  "M1-10": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-11": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M1-12": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-03A": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-03B": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M2-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-07": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M3-08": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M4-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M4-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M4-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M4-04": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Client-side host resolution done; no server Host->slug filter; deployment pending Q86."
+  },
+  "M4-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M4-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M4-07": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M5-07": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Server push complete; technician client token registration absent."
+  },
+  "M5-08": {
+    "classification": "DEFERRED_BY_APPROVED_DECISION",
+    "note": "Gateway live deferred: manual invoicing decision #3 and vendor pick Q79."
+  },
+  "M5-09": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M6-01": {
+    "classification": "IMPLEMENTED_BUT_RUNTIME_UNVERIFIED"
+  },
+  "M6-02": {
+    "classification": "IMPLEMENTED_BUT_RUNTIME_UNVERIFIED"
+  },
+  "M6-03": {
+    "classification": "IMPLEMENTED_BUT_RUNTIME_UNVERIFIED"
+  },
+  "M6-04": {
+    "classification": "IMPLEMENTED_BUT_RUNTIME_UNVERIFIED"
+  },
+  "M6-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M6-06": {
+    "classification": "DEFERRED_BY_APPROVED_DECISION",
+    "note": "Trigger-gated by the plan (second instance); seam shipped and tested."
+  },
+  "M6-07": {
+    "classification": "IMPLEMENTED_BUT_RUNTIME_UNVERIFIED"
+  },
+  "M6-08": {
+    "classification": "IMPLEMENTED_BUT_RUNTIME_UNVERIFIED"
+  },
+  "M6-09": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M6-10": {
+    "classification": "DEFERRED_BY_APPROVED_DECISION",
+    "note": "Drop tooling done; actual legacy drops gated on the 14-day evidence window."
+  },
+  "M6-11": {
+    "classification": "BLOCKED_BY_EXTERNAL_DEPENDENCY",
+    "note": "Readiness pack shipped; external pen-test engagement pending."
+  },
+  "M6-12": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M7-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M7-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M7-03": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M7-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M7-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "M7-06": {
+    "classification": "BLOCKED_BY_EXTERNAL_DEPENDENCY",
+    "note": "Legal/help templates shipped with founder-legal markers; review/publication pending."
+  },
+  "M7-07": {
+    "classification": "BLOCKED_BY_EXTERNAL_DEPENDENCY",
+    "note": "Support process done; mailbox/domain are Q98 placeholders."
+  },
+  "M7-08": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Activation metrics verified; pilot gate not signed (deployment/external rows)."
+  },
+  "O0-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O1-01": {
+    "classification": "VERIFIED_COMPLETE",
+    "note": "Kind-aware writes verified; automatic option code generation not implemented (DEC-01)."
+  },
+  "O1-02": {
+    "classification": "SUPERSEDED",
+    "note": "Never existed (recorded in O0-AUDIT)."
+  },
+  "O2-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O2-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O3-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O3-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O4-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O5-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O6-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "O7-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "R0-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "R1-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "R2-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "R2-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "R3-01": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "One action blocked: no server endpoint to regenerate a report in another language."
+  },
+  "R4-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "R5-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-03": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Client mirrors server; server still recomputes instead of rejecting; override has no reason field."
+  },
+  "T-04": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-05": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-06": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-07": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Execution verified; point labels hardcoded (schema only has multi_point boolean)."
+  },
+  "T-08": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Client redesign done; no server Start endpoint."
+  },
+  "T-09": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-10": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "T-11": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "Matrix green locally; staging E2E row blocked."
+  },
+  "T0-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL0-01": {
+    "classification": "PARTIALLY_IMPLEMENTED",
+    "note": "T1-T11 source audit unavailable; 9 architectural claims re-verified instead."
+  },
+  "TPL1-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL1-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL2-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL2-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL3-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL3-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL4-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL4-02": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL5-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL6-01": {
+    "classification": "VERIFIED_COMPLETE"
+  },
+  "TPL7-01": {
+    "classification": "VERIFIED_COMPLETE"
+  }
+}
