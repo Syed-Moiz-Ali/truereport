@@ -388,6 +388,33 @@ class TechnicianJobCreateHttpTest {
                 String.class, jobId));
     }
 
+    @Test
+    void explicitStartIsServerSideAndIdempotent() {
+        String techToken = login(TECH);
+        String adminToken = login(ADMIN);
+        String templateVersionId = availableTemplateVersion(adminToken);
+        setSelfService(templateVersionId, true);
+
+        JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(templateVersionId), null);
+        String jobId = created.get("id").asText();
+        jobIds.add(jobId);
+        assertEquals("ASSIGNED", created.get("status").asText());
+        assertEquals("TECHNICIAN", created.get("source").asText());
+
+        JsonNode started = post("/api/v1/technician/jobs/" + jobId + "/start",
+                techToken, null, null);
+        assertEquals("IN_PROGRESS", started.get("status").asText(), started.toString());
+        assertFalse(started.get("startedAt").isNull(), started.toString());
+        int versionAfterStart = started.get("version").asInt();
+
+        JsonNode again = post("/api/v1/technician/jobs/" + jobId + "/start",
+                techToken, null, null);
+        assertEquals(versionAfterStart, again.get("version").asInt(),
+                "a second start is a no-op");
+        assertEquals("IN_PROGRESS", again.get("status").asText());
+    }
+
     // ---------------------------------------- JC-07 admin visibility
 
     /** Recipients of every notification referencing [jobId]. */
@@ -544,13 +571,16 @@ class TechnicianJobCreateHttpTest {
 
     @Test
     void orgScopeTechnicianTokenIsRejected() {
-        String techToken = login(TECH);
-        JsonNode selected = post("/api/v1/auth/select-organisation", techToken,
+        // DEC-02: a technician can no longer select an organisation, so the
+        // ORG-scope token comes from a management login instead.
+        String adminToken = login(ADMIN);
+        String templateVersionId = availableTemplateVersion(adminToken);
+        JsonNode selected = post("/api/v1/auth/select-organisation", adminToken,
                 Map.of("organisationId", workshopOrgUuid("Workshop A")), null);
         String orgToken = selected.get("accessToken").asText();
         assertFalse(orgToken.isBlank());
         expectError(403, "FORBIDDEN", "/api/v1/technician/jobs", orgToken,
-                validBody(availableTemplateVersion(login(ADMIN))));
+                validBody(templateVersionId));
     }
 
     @Test

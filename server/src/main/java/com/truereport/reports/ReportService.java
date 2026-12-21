@@ -106,9 +106,15 @@ public class ReportService {
         ReportSnapshot content = withLanguage(
                 ReportSnapshotSupport.parse(objectMapper, version.snapshotJson()),
                 job.preferredLanguage());
+        // REP-01: never advertise a PDF the endpoint would 409 on - a stored
+        // version with an empty/absent snapshot is not renderable even when a
+        // public link exists.
+        String snapshotJson = version.snapshotJson() == null ? "" : version.snapshotJson().trim();
+        boolean renderable = !snapshotJson.isEmpty() && !snapshotJson.equals("{}");
+        boolean pdfReady = renderable && active != null;
         return new ReportAdminDto(
                 uuid(version.id()), jobId, job.reference(), version.versionNo(),
-                generationStatus, generationError, 0, true, active != null,
+                generationStatus, generationError, 0, true, pdfReady,
                 link != null && link.pdfDownloadEnabled(), linkState,
                 job.consentGranted() ? "GRANTED" : "MISSING_OR_NOT_GRANTED",
                 null, finalizedAt, version.snapshotHash(),

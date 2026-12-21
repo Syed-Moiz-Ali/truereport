@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -63,6 +64,11 @@ class EntitlementEnforcementIntegrationTest {
 
     private String templateVersionId;
     private Boolean templateSelfServiceOriginal;
+    private boolean planCaptured;
+    private Integer planSeatsOriginal;
+    private Integer planJobsOriginal;
+    private boolean subscriptionCaptured;
+    private String subscriptionStatusOriginal;
 
     @AfterEach
     void restoreTemplate() {
@@ -70,6 +76,18 @@ class EntitlementEnforcementIntegrationTest {
             jdbc.update("UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
                     templateSelfServiceOriginal, templateVersionId);
         }
+        // TI-01: the class mutates the shared dev-seeded plan and subscription;
+        // restore them so the next method (or run) starts clean.
+        if (planCaptured) {
+            jdbc.update("UPDATE plans SET included_seats = ?, included_jobs_monthly = ? WHERE id ="
+                            + " (SELECT plan_id FROM subscriptions WHERE organisation_id = UUID_TO_BIN(?, 0))",
+                    planSeatsOriginal, planJobsOriginal, organisationId().toString());
+        }
+        if (subscriptionCaptured) {
+            jdbc.update("UPDATE subscriptions SET status = ? WHERE organisation_id = UUID_TO_BIN(?, 0)",
+                    subscriptionStatusOriginal, organisationId().toString());
+        }
+        entityManager.clear();
     }
 
     // ------------------------------------------------------------- fixtures
@@ -140,6 +158,9 @@ class EntitlementEnforcementIntegrationTest {
     }
 
     private void setPlanLimits(Integer seats, Integer jobs) {
+        if (seats != null || jobs != null) {
+            capturePlan();
+        }
         if (seats != null) {
             jdbc.update("UPDATE plans SET included_seats = ? WHERE id ="
                     + " (SELECT plan_id FROM subscriptions WHERE organisation_id = UUID_TO_BIN(?, 0))",
@@ -156,8 +177,27 @@ class EntitlementEnforcementIntegrationTest {
     }
 
     private void suspendSubscription() {
+        if (!subscriptionCaptured) {
+            subscriptionStatusOriginal = jdbc.queryForObject(
+                    "SELECT status FROM subscriptions WHERE organisation_id = UUID_TO_BIN(?, 0)",
+                    String.class, organisationId().toString());
+            subscriptionCaptured = true;
+        }
         jdbc.update("UPDATE subscriptions SET status = 'SUSPENDED'"
                 + " WHERE organisation_id = UUID_TO_BIN(?, 0)", organisationId().toString());
+    }
+
+    private void capturePlan() {
+        if (planCaptured) {
+            return;
+        }
+        Map<String, Object> row = jdbc.queryForMap(
+                "SELECT included_seats, included_jobs_monthly FROM plans WHERE id ="
+                        + " (SELECT plan_id FROM subscriptions WHERE organisation_id = UUID_TO_BIN(?, 0))",
+                organisationId().toString());
+        planSeatsOriginal = ((Number) row.get("included_seats")).intValue();
+        planJobsOriginal = ((Number) row.get("included_jobs_monthly")).intValue();
+        planCaptured = true;
     }
 
     private int overLimitFlags() {

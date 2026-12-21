@@ -299,7 +299,7 @@ public class TechnicianInspectionService {
         com.truereport.jobs.PlatformJobStore.JobRow created =
                 jobCreation.createTechnicianJob(caller, request);
         JobSummaryDto dto = jobSummary(store.findJob(workshopId, actorId, created.id())
-                .orElseThrow());
+                .orElseThrow()).withSource("TECHNICIAN");
         idempotency.store(actorId, endpoint, idempotencyKey, 201, dto);
         return dto;
     }
@@ -818,6 +818,31 @@ public class TechnicianInspectionService {
         }
         return new ReviewDto(job.id(), job.status(), blockers, List.of(), findings,
                 conflictRows.stream().map(this::conflictDto).toList());
+    }
+
+    /**
+     * T-08: explicit Start. The former client gate becomes a server transition:
+     * IN_PROGRESS + started_at are set once, idempotently, after the assignment
+     * is accepted. The first saved assessment keeps calling the same store step.
+     */
+    @Transactional
+    public JobSummaryDto startJob(CurrentUser caller, String jobId) {
+        JobRow job = requireLockedJob(caller, jobId);
+        if (job.startedAt() != null) {
+            return jobSummary(job);
+        }
+        if (!EDITABLE_STATUSES.contains(job.status())) {
+            throw notEditable();
+        }
+        if (!"ACCEPTED".equals(job.assignmentStatus())) {
+            throw ApiException.conflict("ASSIGNMENT_NOT_ACCEPTED",
+                    "Accept the assignment before starting the inspection");
+        }
+        store.startJob(jobId);
+        store.insertHistory(jobId, job.status(), "IN_PROGRESS", caller.userId().toString(), null);
+        audit.record(caller, "JOB_STARTED", "JOB", jobId, null,
+                Map.of("status", "IN_PROGRESS"), null, null);
+        return jobSummary(requireLockedJob(caller, jobId));
     }
 
     @Transactional
@@ -1784,7 +1809,8 @@ public class TechnicianInspectionService {
                 completed,
                 totalItems,
                 job.version(),
-                job.assignmentStatus());
+                job.assignmentStatus(),
+                null);
     }
 
     private Validation validate(JobRow job, ItemRow item, ItemConfig config,

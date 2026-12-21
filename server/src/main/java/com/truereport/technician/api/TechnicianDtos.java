@@ -43,7 +43,20 @@ public final class TechnicianDtos {
             int completedItems,
             int totalItems,
             int version,
-            String assignmentStatus) {}
+            String assignmentStatus,
+            String source) {
+
+        /** JC-02: the create response carries the origin; other paths omit it. */
+        public JobSummaryDto withSource(String origin) {
+            return new JobSummaryDto(id, reference, status, reviewStatus, templateVersionId,
+                    templateName, templateVersionNo, assignedTechnicianId, customerName,
+                    customerPhone, customerEmail, vehicleVin, vehicleMake, vehicleModel,
+                    vehicleYear, vehiclePlate, odometerValue, odometerUnit, transmission,
+                    fuelType, vehicleType, preferredLanguage, scheduledAt, startedAt,
+                    assessmentState, completedItems, totalItems, version, assignmentStatus,
+                    origin);
+        }
+    }
 
     public record AssignmentDecisionRequest(Integer version, String reason) {}
 

@@ -154,11 +154,11 @@ class ContentReviewBackfillCoverageTest {
         insertTranslation("CATEGORY", categoryId, "name", "fr", "Machine FR",
                 "MACHINE", "STALE");
 
-        JsonNode queue = json("GET", BASE + "/review?lang=es&state=PENDING_REVIEW", plat, null);
-        assertTrue(queue.toString().contains(categoryId), queue.toString());
-        JsonNode filtered = json("GET", BASE + "/review?lang=es&state=PENDING_REVIEW"
+        // TI-01: the queue is global and paged; filter to the entity type this
+        // test writes so unrelated accumulated rows cannot push it off page one.
+        JsonNode queue = json("GET", BASE + "/review?lang=es&state=PENDING_REVIEW"
                 + "&entityType=CATEGORY", plat, null);
-        assertTrue(filtered.toString().contains(categoryId));
+        assertTrue(queue.toString().contains(categoryId), queue.toString());
         expectFail("REVIEW_STATE_INVALID", 422,
                 () -> raw("GET", BASE + "/review?lang=es&state=BOGUS", plat, null));
         expectFail("LANGUAGE_UNKNOWN", 422,

@@ -109,6 +109,16 @@ public class TechnicianInspectionController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * T-08: explicit Start. Sets IN_PROGRESS and started_at server-side once the
+     * assignment is ACCEPTED; idempotent when the job has already started.
+     */
+    @PostMapping("/jobs/{id}/start")
+    public JobSummaryDto startJob(JwtAuthenticationToken authentication,
+                                  @PathVariable String id) {
+        return service.startJob(currentUserService.require(authentication), id);
+    }
+
     @GetMapping("/jobs/{id}")
     public JobSummaryDto job(JwtAuthenticationToken authentication, @PathVariable String id) {
         return service.job(currentUserService.require(authentication), id);
