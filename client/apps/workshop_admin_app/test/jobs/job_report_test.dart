@@ -24,6 +24,7 @@ import '../support/shot.dart';
 class _RecordingReportApi implements AdminApi {
   int pdfCalls = 0;
   int retryReportCalls = 0;
+  String? lastRetryLanguage;
   int sendCalls = 0;
   String? lastSendChannel;
   String? lastSendLanguage;
@@ -42,8 +43,9 @@ class _RecordingReportApi implements AdminApi {
   }
 
   @override
-  Future<ReportAdmin> retryReport(String jobId) async {
+  Future<ReportAdmin> retryReport(String jobId, {String? language}) async {
     retryReportCalls++;
+    lastRetryLanguage = language;
     return _readyReport;
   }
 
@@ -219,6 +221,7 @@ const Map<String, String> _messages = <String, String>{
   'navMain': 'Main navigation',
   'commonBack': 'Back',
   'cancel': 'Cancel',
+  'commonConfirm': 'Confirm',
   'commonYes': 'Yes',
   'commonNo': 'No',
   'commonNotAvailable': '—',
@@ -1003,11 +1006,12 @@ void main() {
   testWidgets(
     'language switch re-renders the report independently of the UI locale',
     (tester) async {
+      final api = _RecordingReportApi();
       await pumpShot(
         tester,
         size: const Size(1440, 900),
         locale: const Locale('ar'),
-        overrides: _reportOverrides(),
+        overrides: _reportOverrides(api: api),
         messages: _messages,
         child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
       );
@@ -1024,6 +1028,58 @@ void main() {
 
       expect(find.text('╪¬┘è┘ä ╪º┘ä┘ü╪▒╪º┘à┘ä ╪º┘ä╪ú┘à╪º┘à┘è'), findsOneWidget);
       expect(find.text('╪º┘ä┘ü╪▒╪º┘à┘ä ┘ê╪º┘ä╪¬╪╣┘ä┘è┘é'), findsOneWidget);
+
+      // Viewing in another language is not regenerating it: the confirm is
+      // offered, and cancelling keeps the change view-only.
+      expect(
+        find.byKey(const Key('report-language-regenerate-confirm')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('report-language-regenerate-cancel')),
+      );
+      await tester.pumpAndSettle();
+      expect(api.retryReportCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'language change confirms and regenerates through retry with the language',
+    (tester) async {
+      final api = _RecordingReportApi();
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: _reportOverrides(api: api),
+        messages: _messages,
+        child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('report-language-ar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('report-language-ar')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('report-language-regenerate-confirm')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('report-language-regenerate-confirm-action')),
+      );
+      await tester.pumpAndSettle();
+      expect(api.retryReportCalls, 1);
+      expect(api.lastRetryLanguage, 'ar');
+
+      // The report's own language is a no-op: no confirm, no server call.
+      await tester.ensureVisible(find.byKey(const Key('report-language-en')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('report-language-en')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('report-language-regenerate-confirm')),
+        findsNothing,
+      );
+      expect(api.retryReportCalls, 1);
     },
   );
 

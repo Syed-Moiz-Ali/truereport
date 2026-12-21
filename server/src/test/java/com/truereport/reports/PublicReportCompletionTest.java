@@ -318,6 +318,49 @@ class PublicReportCompletionTest {
     }
 
     @Test
+    void printPageLanguageChangesChromeButKeepsSnapshotContent() throws Exception {
+        ReportSnapshot snap = snapshot(UUID.randomUUID(), UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID());
+        ReportVersion version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 1,
+                "PRINT-LANG-TEST", new byte[]{9}, JSON.writeValueAsString(snap), new byte[]{8},
+                LocalDateTime.of(2026, 12, 1, 7, 0));
+        ReportViewMapper mapper = new ReportViewMapper(JSON);
+
+        Map<String, Object> unchanged = mapper.printPage(version, List.of());
+        assertEquals("en", unchanged.get("lang"),
+                "without a language the snapshot language is kept");
+
+        Map<String, Object> arabic = mapper.printPage(version, List.of(), null, null, null, "ar");
+        assertEquals("ar", arabic.get("lang"), "the requested print language wins");
+        assertEquals("rtl", arabic.get("dir"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> labels = (Map<String, Object>) arabic.get("labels");
+        assertEquals(ReportMessages.label("ar", "summary"), labels.get("summary"),
+                "print chrome labels come from the Arabic bundle");
+
+        String html = renderPrint(arabic);
+        assertTrue(html.contains("dir=\"rtl\""), "print page renders RTL");
+        assertTrue(html.contains(ReportMessages.label("ar", "title")),
+                "Arabic chrome reaches the printed document");
+        assertTrue(html.contains("Engine Oil"),
+                "snapshot item text is not re-translated by the print language");
+    }
+
+    private String renderPrint(Map<String, Object> page) {
+        page.put("fontCss", "");
+        FileTemplateResolver resolver = new FileTemplateResolver();
+        resolver.setPrefix("src/main/resources/templates/");
+        resolver.setSuffix(".html");
+        resolver.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        resolver.setTemplateMode("HTML");
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.setTemplateResolver(resolver);
+        org.thymeleaf.context.Context context = new org.thymeleaf.context.Context();
+        context.setVariable("r", page);
+        return engine.process("report/print-report", context);
+    }
+
+    @Test
     void requestedArabicChromeLanguageFlipsDirectionAndKeepsStoredHash() throws Exception {
         ReportSnapshot snap = snapshot(UUID.randomUUID(), UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID());

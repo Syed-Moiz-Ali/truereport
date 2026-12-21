@@ -1764,6 +1764,19 @@ public class PlatformJobStore {
                 """, enabled, now(), linkId);
     }
 
+    /**
+     * Re-points a link at a newer render revision (REC-12 language
+     * regeneration). The previous version row and its stored PDF stay
+     * untouched; only the link's served version moves forward.
+     */
+    public void updateLinkReportVersion(String linkId, String reportVersionId) {
+        jdbc.update("""
+                UPDATE platform_public_links
+                SET report_version_id = ?, updated_at = ?, version = version + 1
+                WHERE id = ?
+                """, reportVersionId, now(), linkId);
+    }
+
     // ------------------------------------------------------------ documents
 
     public List<DocumentTypeRow> activeDocumentTypes() {

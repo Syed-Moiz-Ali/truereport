@@ -39,8 +39,10 @@ public class WorkshopReportController {
     }
 
     @PostMapping("/retry")
-    public ReportAdminDto retry(JwtAuthenticationToken authentication, @PathVariable UUID jobId) {
-        return service.retry(currentUserService.require(authentication), jobId);
+    public ReportAdminDto retry(JwtAuthenticationToken authentication, @PathVariable UUID jobId,
+                                @RequestBody(required = false) RetryReportRequest request) {
+        return service.retry(currentUserService.require(authentication), jobId,
+                request == null ? null : request.language());
     }
 
     @PostMapping("/link")

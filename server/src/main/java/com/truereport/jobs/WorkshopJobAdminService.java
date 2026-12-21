@@ -2058,38 +2058,7 @@ public class WorkshopJobAdminService {
                     (com.fasterxml.jackson.databind.node.ObjectNode)
                             objectMapper.readTree(version.snapshotJson());
             var original = objectMapper.writeValueAsString(root);
-            var rows = store.reportItems(job.id());
-            var byCode =
-                    rows.stream()
-                            .collect(
-                                    java.util.stream.Collectors.toMap(
-                                            ReportItemRow::itemCode,
-                                            java.util.function.Function.identity()));
-            for (var category : root.path("categories")) {
-                String categoryId = category.path("categoryId").asText("");
-                if (categoryId.isBlank()) {
-                    var first = category.path("items").path(0);
-                    var row = byCode.get(first.path("stableCode").asText());
-                    if (row != null) categoryId = row.categoryId();
-                }
-                if (!categoryId.isBlank())
-                    ((com.fasterxml.jackson.databind.node.ObjectNode) category)
-                            .put(
-                                    "label",
-                                    contentTranslations.resolve(
-                                            "CATEGORY",
-                                            categoryId,
-                                            "name",
-                                            language,
-                                            category.path("labelEn").asText()));
-                for (var item : category.path("items")) localizeReportItem(item, byCode, language);
-            }
-            for (var item : root.path("keyFindings")) localizeReportItem(item, byCode, language);
-            // TPL6-01: the stage section repeats item rows; localize them with
-            // the rest of the report so the stage table never mixes languages.
-            for (var stage : root.path("stages")) {
-                for (var item : stage.path("items")) localizeReportItem(item, byCode, language);
-            }
+            localizeSnapshotLabels(root, job, language);
             if (original.equals(objectMapper.writeValueAsString(root))) return version;
             int next = store.nextReportVersionNo(job.id());
             root.put("reportVersion", next);
@@ -2109,6 +2078,93 @@ public class WorkshopJobAdminService {
         } catch (JsonProcessingException exception) {
             throw ApiException.conflict(
                     "REPORT_SNAPSHOT_INVALID", "The approved report cannot be read");
+        }
+    }
+
+    /**
+     * REC-12 language regeneration. Creates a new render revision of the
+     * latest report version in {@code language}: the stored snapshot is
+     * copied, its display labels are resolved for the language and its
+     * recorded language is updated. The inspection data, results and evidence
+     * are never re-evaluated, and historical versions and their PDFs are never
+     * overwritten (a new version gets a new document row and storage key).
+     * The active public link follows the new version when one exists.
+     */
+    @Transactional
+    public ReportVersionRow regenerateReportLanguage(CurrentUser caller, String jobId,
+                                                     String language) {
+        String workshopId = requireWorkshop(caller);
+        JobRow job = requireLockedJob(workshopId, jobId);
+        ReportVersionRow version = store.latestReportVersion(jobId).orElseThrow(
+                () -> new ApiException(HttpStatus.CONFLICT, "REPORT_NOT_READY",
+                        "error.report.notReady", "The report is not ready"));
+        String normalized = languageCatalog.normalize(language);
+        // Same governance as publish: a non-default render language must not
+        // bypass the safety-critical translation review gate.
+        if (!normalized.equals(languageCatalog.defaultLanguage())) {
+            reviewGate.assertJobPublish(store.reportItems(jobId).stream()
+                    .map(ReportItemRow::itemVersionId)
+                    .filter(id -> id != null && !id.isBlank())
+                    .toList(), normalized);
+        }
+        var root = (com.fasterxml.jackson.databind.node.ObjectNode) readJson(
+                version.snapshotJson(), "REPORT_SNAPSHOT_INVALID",
+                "The approved report cannot be read");
+        String previousLanguage = root.path("language").asText("");
+        localizeSnapshotLabels(root, job, normalized);
+        int next = store.nextReportVersionNo(jobId);
+        root.put("reportVersion", next);
+        root.put("language", normalized);
+        String json = json(root);
+        String newVersionId =
+                store.insertReportVersion(jobId, next, json, sha256(json),
+                        caller.userId().toString());
+        documents.generateForVersion(job, newVersionId, normalized);
+        LinkRow active = store.activeLink(jobId).orElse(null);
+        if (active != null) {
+            store.updateLinkReportVersion(active.id(), newVersionId);
+        }
+        audit.record(caller, "REPORT_GENERATED", "JOB", jobId,
+                Map.of("reportVersion", version.versionNo(),
+                        "language", previousLanguage),
+                Map.of("reportVersion", next, "language", normalized), null, null);
+        return store.findReportVersion(newVersionId).orElseThrow();
+    }
+
+    /** Resolves the snapshot's stored display labels for {@code language}, in place. */
+    private void localizeSnapshotLabels(
+            com.fasterxml.jackson.databind.node.ObjectNode root, JobRow job, String language) {
+        var rows = store.reportItems(job.id());
+        var byCode =
+                rows.stream()
+                        .collect(
+                                java.util.stream.Collectors.toMap(
+                                        ReportItemRow::itemCode,
+                                        java.util.function.Function.identity()));
+        for (var category : root.path("categories")) {
+            String categoryId = category.path("categoryId").asText("");
+            if (categoryId.isBlank()) {
+                var first = category.path("items").path(0);
+                var row = byCode.get(first.path("stableCode").asText());
+                if (row != null) categoryId = row.categoryId();
+            }
+            if (!categoryId.isBlank())
+                ((com.fasterxml.jackson.databind.node.ObjectNode) category)
+                        .put(
+                                "label",
+                                contentTranslations.resolve(
+                                        "CATEGORY",
+                                        categoryId,
+                                        "name",
+                                        language,
+                                        category.path("labelEn").asText()));
+            for (var item : category.path("items")) localizeReportItem(item, byCode, language);
+        }
+        for (var item : root.path("keyFindings")) localizeReportItem(item, byCode, language);
+        // TPL6-01: the stage section repeats item rows; localize them with
+        // the rest of the report so the stage table never mixes languages.
+        for (var stage : root.path("stages")) {
+            for (var item : stage.path("items")) localizeReportItem(item, byCode, language);
         }
     }
 

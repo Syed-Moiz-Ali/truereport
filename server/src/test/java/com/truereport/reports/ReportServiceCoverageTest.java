@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.jobs.PlatformJobStore;
 import com.truereport.jobs.PlatformJobTokenService;
 import com.truereport.shared.security.PiiCipher;
+import com.truereport.shared.storage.ObjectStorage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +20,15 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -57,6 +61,8 @@ class ReportServiceCoverageTest {
     private PlatformJobTokenService tokens;
     @Autowired
     private PiiCipher pii;
+    @Autowired
+    private ObjectStorage storage;
 
     @LocalServerPort
     private int port;
@@ -307,12 +313,137 @@ class ReportServiceCoverageTest {
                 () -> raw("GET", reportPath(jobId), null, null));
     }
 
+    @Test
+    void retryWithLanguageCreatesNewVersionsAndKeepsHistory() throws Exception {
+        String wsA = tokenOf("admin.a@truereport.test");
+        String jobId = insertJob("-LANG");
+        String versionId = insertVersion(jobId, true, "en");
+        String linkId = platformJobs.insertLink(jobId, versionId, tokens.hash("tok"),
+                tokens.encrypt("tok"), true);
+
+        // Stand-in for the already-generated artifact of version 1.
+        byte[] oldPdf = "%PDF-OLD-VERSION".getBytes(StandardCharsets.UTF_8);
+        String oldKey = "rec12/" + jobId + "/old.pdf";
+        storage.put(oldKey, oldPdf, "application/pdf");
+        String oldDocumentId = platformJobs.insertDocument(versionId, "REPORT_PDF", "en");
+        platformJobs.markDocumentReady(oldDocumentId, oldKey, "application/pdf", oldPdf.length);
+
+        Map<String, Object> oldVersion = jdbc.queryForMap(
+                "SELECT version_no, snapshot_json, snapshot_hash FROM platform_report_versions"
+                        + " WHERE id = ?", versionId);
+        Map<String, Object> oldDocument = jdbc.queryForMap(
+                "SELECT language, status, storage_key FROM platform_report_documents"
+                        + " WHERE id = ?", oldDocumentId);
+
+        int expectedVersion = 1;
+        for (String language : List.of("ar", "es", "fr")) {
+            expectedVersion++;
+            JsonNode regenerated = json("POST", reportPath(jobId) + "/retry", wsA,
+                    Map.of("language", language));
+            assertEquals(expectedVersion, regenerated.path("version").asInt(),
+                    regenerated.toString());
+            assertEquals(language, regenerated.path("content").path("language").asText(),
+                    regenerated.toString());
+
+            String newVersionId = jdbc.queryForObject(
+                    "SELECT id FROM platform_report_versions WHERE job_id = ? AND version_no = ?",
+                    String.class, jobId, expectedVersion);
+            Map<String, Object> newDocument = jdbc.queryForMap(
+                    "SELECT language, status, storage_key FROM platform_report_documents"
+                            + " WHERE report_version_id = ?", newVersionId);
+            assertEquals(language, newDocument.get("language"));
+            assertEquals("READY", newDocument.get("status"), String.valueOf(newDocument));
+            assertNotEquals(oldKey, newDocument.get("storage_key"),
+                    "a new version writes a new artifact");
+            byte[] newPdf = storage.get((String) newDocument.get("storage_key"));
+            assertTrue(newPdf.length > 4 && newPdf[0] == '%' && newPdf[1] == 'P'
+                    && newPdf[2] == 'D' && newPdf[3] == 'F', "PDF magic bytes expected");
+            // The active public link follows the regenerated version.
+            assertEquals(newVersionId, jdbc.queryForObject(
+                    "SELECT report_version_id FROM platform_public_links WHERE id = ?",
+                    String.class, linkId));
+        }
+
+        // Historical version, document row and stored PDF are byte-identical.
+        assertEquals(oldVersion, jdbc.queryForMap(
+                "SELECT version_no, snapshot_json, snapshot_hash FROM platform_report_versions"
+                        + " WHERE id = ?", versionId));
+        assertEquals(oldDocument, jdbc.queryForMap(
+                "SELECT language, status, storage_key FROM platform_report_documents"
+                        + " WHERE id = ?", oldDocumentId));
+        assertArrayEquals(oldPdf, storage.get(oldKey));
+        assertEquals(3, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code = 'REPORT_GENERATED'"
+                        + " AND entity_id = ?", Integer.class, jobId));
+    }
+
+    @Test
+    void retryWithSameLanguageIsANoOp() throws Exception {
+        String wsA = tokenOf("admin.a@truereport.test");
+        String jobId = insertJob("-NOOP");
+        insertVersion(jobId, true, "en");
+
+        JsonNode result = json("POST", reportPath(jobId) + "/retry", wsA,
+                Map.of("language", "en"));
+
+        assertEquals(1, result.path("version").asInt(), result.toString());
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_report_versions WHERE job_id = ?",
+                Integer.class, jobId), "no duplicate version for the same language");
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_report_documents d JOIN platform_report_versions v"
+                        + " ON v.id = d.report_version_id WHERE v.job_id = ?",
+                Integer.class, jobId), "no document generated by a no-op");
+    }
+
+    @Test
+    void retryWithUnknownLanguageIsUnprocessable() throws Exception {
+        String wsA = tokenOf("admin.a@truereport.test");
+        String jobId = insertJob("-BADLANG");
+        insertVersion(jobId, true, "en");
+
+        expectFail("REPORT_LANGUAGE_INVALID", 422, () -> raw("POST",
+                reportPath(jobId) + "/retry", wsA, Map.of("language", "zz")));
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_report_versions WHERE job_id = ?",
+                Integer.class, jobId), "a rejected language creates no version");
+    }
+
+    @Test
+    void retryWithLanguageIsRoleAndTenantScoped() throws Exception {
+        String wsB = tokenOf("admin.b@truereport.test");
+        String tech = tokenOf("tech.a@truereport.test");
+        String jobId = insertJob("-LANGX");
+        insertVersion(jobId, true, "en");
+
+        expectFail("FORBIDDEN", 403, () -> raw("POST", reportPath(jobId) + "/retry",
+                tech, Map.of("language", "ar")));
+        expectFail("NOT_FOUND", 404, () -> raw("POST", reportPath(jobId) + "/retry",
+                wsB, Map.of("language", "ar")));
+        expectFail("NOT_FOUND", 404, () -> raw("POST",
+                reportPath(UUID.randomUUID().toString()) + "/retry", wsB,
+                Map.of("language", "ar")));
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_report_versions WHERE job_id = ?",
+                Integer.class, jobId), "neither rejected request created a version");
+    }
+
     @AfterEach
     void cleanup() {
         try {
             jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
             try {
                 for (String jobId : jobIds) {
+                    for (String key : jdbc.queryForList(
+                            "SELECT d.storage_key FROM platform_report_documents d"
+                                    + " JOIN platform_report_versions v ON v.id = d.report_version_id"
+                                    + " WHERE v.job_id = ? AND d.storage_key IS NOT NULL",
+                            String.class, jobId)) {
+                        try {
+                            storage.delete(key);
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
                     jdbc.update("DELETE FROM platform_report_documents WHERE report_version_id IN "
                             + "(SELECT id FROM platform_report_versions WHERE job_id = ?)", jobId);
                     jdbc.update("DELETE FROM platform_public_links WHERE job_id = ?", jobId);

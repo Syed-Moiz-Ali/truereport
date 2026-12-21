@@ -214,7 +214,7 @@ abstract class AdminApi {
 
   Future<ReportAdmin> report(String jobId);
 
-  Future<ReportAdmin> retryReport(String jobId);
+  Future<ReportAdmin> retryReport(String jobId, {String? language});
 
   Future<ReportLinkResult> activateReportLink(String jobId);
 
@@ -1098,8 +1098,11 @@ class HttpAdminApi implements AdminApi {
   }
 
   @override
-  Future<ReportAdmin> retryReport(String jobId) async {
-    final data = await _api.postDynamic(_endpoints.workshopReportRetry(jobId));
+  Future<ReportAdmin> retryReport(String jobId, {String? language}) async {
+    final data = await _api.postDynamic(
+      _endpoints.workshopReportRetry(jobId),
+      body: language == null ? null : <String, dynamic>{'language': language},
+    );
     return ReportAdmin.fromJson(data as Map<String, dynamic>);
   }
 

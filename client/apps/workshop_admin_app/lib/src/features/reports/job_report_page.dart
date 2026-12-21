@@ -134,6 +134,82 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
     }
   }
 
+  /// REC-12: the report card's language control is two things at once.
+  ///
+  /// The view language re-renders the in-app preview and the send-sheet
+  /// default immediately (never the app UI locale). Independently of that, a
+  /// language different from the report's own generated language offers to
+  /// regenerate it: the server creates a NEW report version in that language
+  /// (historical versions and PDFs stay), so the action is confirmed first.
+  /// The report's current language is a no-op - there is nothing to
+  /// regenerate, only something to view.
+  Future<void> _onLanguageChanged(ReportAdmin report, String code) async {
+    setState(() => _viewLanguage = code);
+    final current = (report.preferredLanguage ?? '').trim().toLowerCase();
+    if (code.trim().toLowerCase() == current) return;
+    final t = UiStrings.of(context);
+    final registry = ref.read(workshopLanguagesProvider).asData?.value;
+    final label = resolvedLanguageLabel(registry, code) ?? code.toUpperCase();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('report-language-regenerate-confirm'),
+        title: Text(t(WorkshopAdminKeys.jobsReportRetryGeneration)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${t(WorkshopAdminKeys.jobsDocumentLanguage)}: $label'),
+            const SizedBox(height: 6),
+            Text(
+              '${t(WorkshopAdminKeys.reportVersionLabel)}: '
+              '${wsLtr('v${report.version}')} → ${wsLtr('v${report.version + 1}')}',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            key: const Key('report-language-regenerate-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(t(WorkshopAdminKeys.cancel)),
+          ),
+          FilledButton(
+            key: const Key('report-language-regenerate-confirm-action'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(t(WorkshopAdminKeys.commonConfirm)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _regenerateInLanguage(code);
+  }
+
+  Future<void> _regenerateInLanguage(String code) async {
+    final t = UiStrings.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(adminApiProvider)
+          .retryReport(widget.jobId, language: code);
+      if (!mounted) return;
+      ref.invalidate(reportProvider(widget.jobId));
+      ref.invalidate(jobDocumentsProvider(widget.jobId));
+      ref.invalidate(cleanJobProvider(widget.jobId));
+      _toast(t(WorkshopAdminKeys.jobsDocumentRetried));
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _error = jobErrorCopy(t, error));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
   Future<void> _togglePdf(bool enabled) async {
     final t = UiStrings.of(context);
     setState(() {
@@ -372,7 +448,7 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
                   onCopyLink: () => _copyLink(loadedReport),
                   onTogglePdf: _togglePdf,
                   onLanguageChanged: (code) =>
-                      setState(() => _viewLanguage = code),
+                      _onLanguageChanged(loadedReport, code),
                   onDownloadPdf: _downloadPdf,
                   onRetryGeneration: _retryGeneration,
                   onSend: () => _openSendSheet(loadedReport),

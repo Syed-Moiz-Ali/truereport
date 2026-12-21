@@ -50,8 +50,18 @@ public class ReportPdfService {
     public byte[] render(ReportVersion version, List<EvidenceDerivative> derivatives,
                          String customerName, byte[] heroPhoto, String heroMime)
             throws Exception {
+        return render(version, derivatives, customerName, heroPhoto, heroMime, null);
+    }
+
+    /**
+     * @param pageLanguage page-chrome language for the printed document;
+     *                     {@code null} keeps the snapshot's own language.
+     */
+    public byte[] render(ReportVersion version, List<EvidenceDerivative> derivatives,
+                         String customerName, byte[] heroPhoto, String heroMime,
+                         String pageLanguage) throws Exception {
         Map<String, Object> root = viewMapper.printPage(version, derivatives, customerName,
-                heroPhoto, heroMime);
+                heroPhoto, heroMime, pageLanguage);
         Map<UUID, EvidenceDerivative> byId = new LinkedHashMap<>();
         for (EvidenceDerivative derivative : derivatives) {
             if (derivative.getPurpose().equals("PUBLIC_FULL")) {

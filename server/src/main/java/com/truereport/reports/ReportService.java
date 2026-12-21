@@ -42,6 +42,7 @@ public class ReportService {
     private final PlatformJobDocumentService platformDocuments;
     private final PlatformReportPdfRenderer platformPdf;
     private final WorkshopJobAdminService workshopJobs;
+    private final ReportLanguageCatalog languages;
     private final ObjectMapper objectMapper;
     private final LegacyReportService legacy;
 
@@ -49,12 +50,14 @@ public class ReportService {
                          PlatformJobDocumentService platformDocuments,
                          PlatformReportPdfRenderer platformPdf,
                          WorkshopJobAdminService workshopJobs,
+                         ReportLanguageCatalog languages,
                          ObjectMapper objectMapper,
                          LegacyReportService legacy) {
         this.platformJobs = platformJobs;
         this.platformDocuments = platformDocuments;
         this.platformPdf = platformPdf;
         this.workshopJobs = workshopJobs;
+        this.languages = languages;
         this.objectMapper = objectMapper;
         this.legacy = legacy;
     }
@@ -152,31 +155,90 @@ public class ReportService {
 
     @Transactional
     public ReportAdminDto retry(CurrentUser caller, UUID jobId) {
+        return retry(caller, jobId, null);
+    }
+
+    /**
+     * Retries report generation. Without a language this is the historical
+     * behaviour (failed document rows regenerate in place). With a language
+     * (REC-12) a new report version is created in that language; see
+     * {@link #retryPlatform}.
+     */
+    @Transactional
+    public ReportAdminDto retry(CurrentUser caller, UUID jobId, String requestedLanguage) {
         JobRow platform = platformJob(caller, jobId);
         if (platform != null) {
-            return retryPlatform(platform, jobId);
+            return retryPlatform(caller, platform, jobId, requestedLanguage);
+        }
+        if (requestedLanguage != null && !requestedLanguage.isBlank()) {
+            // Language regeneration exists only on the current report pipeline.
+            // A job outside the caller's workshop stays the same neutral 404 as
+            // an unknown one, so scoping never leaks through this branch.
+            throw ApiException.notFound();
         }
         return legacy.retry(caller, jobId);
     }
 
     /**
-     * Regenerates only the failed document rows for a platform job. Rendering is
-     * synchronous, so the caller gets the refreshed admin DTO in the same request.
+     * Regenerates a platform job's report.
+     *
+     * <p>Without a language: only the failed document rows are regenerated.
+     * Rendering is synchronous, so the caller gets the refreshed admin DTO in
+     * the same request.</p>
+     *
+     * <p>With a language (REC-12): the language must be LIVE in the report
+     * catalog (422 otherwise). When the latest version already has a ready
+     * document in that language - or no document yet and the snapshot is
+     * already in it - nothing is regenerated (no-op). Otherwise a NEW report
+     * version is created from the same snapshot with the labels resolved for
+     * the language, its own document and PDF key are generated, and the
+     * active public link follows it. Historical versions and their PDFs are
+     * never overwritten.</p>
      */
-    private ReportAdminDto retryPlatform(JobRow job, UUID jobId) {
+    private ReportAdminDto retryPlatform(CurrentUser caller, JobRow job, UUID jobId,
+                                         String requestedLanguage) {
         ReportVersionRow version = platformJobs.latestReportVersion(job.id())
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "REPORT_NOT_READY",
                         "error.report.notReady", "The report is not ready"));
-        Set<String> failedTypes = new HashSet<>();
-        for (DocumentRow document : platformJobs.documents(version.id())) {
-            if ("FAILED".equals(document.status())) {
-                failedTypes.add(document.documentTypeCode());
+        if (requestedLanguage == null || requestedLanguage.isBlank()) {
+            Set<String> failedTypes = new HashSet<>();
+            for (DocumentRow document : platformJobs.documents(version.id())) {
+                if ("FAILED".equals(document.status())) {
+                    failedTypes.add(document.documentTypeCode());
+                }
             }
+            for (String type : failedTypes) {
+                platformDocuments.retry(job, version.id(), type);
+            }
+            return requirePlatformAdmin(job, jobId);
         }
-        for (String type : failedTypes) {
-            platformDocuments.retry(job, version.id(), type);
+        String language = languages.resolve(requestedLanguage);
+        if (language == null) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "REPORT_LANGUAGE_INVALID", "error.report.languageInvalid",
+                    "The report language is not available");
         }
+        List<DocumentRow> documents = platformJobs.documents(version.id());
+        boolean readyInLanguage = documents.stream()
+                .anyMatch(document -> "READY".equals(document.status())
+                        && language.equals(document.language()));
+        boolean snapshotInLanguage = language.equals(snapshotLanguage(version));
+        if (readyInLanguage || (documents.isEmpty() && snapshotInLanguage)) {
+            // Already generated in this language: report it, never duplicate it.
+            return requirePlatformAdmin(job, jobId);
+        }
+        workshopJobs.regenerateReportLanguage(caller, job.id(), language);
         return requirePlatformAdmin(job, jobId);
+    }
+
+    /** The snapshot's recorded report language, or the empty string. */
+    private String snapshotLanguage(ReportVersionRow version) {
+        try {
+            return objectMapper.readTree(version.snapshotJson()).path("language").asText("")
+                    .trim().toLowerCase(java.util.Locale.ROOT);
+        } catch (Exception unreadable) {
+            return "";
+        }
     }
 
     @Transactional

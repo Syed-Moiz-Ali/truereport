@@ -60,12 +60,23 @@ public class PlatformJobDocumentService {
 
     @Transactional
     public void generateForVersion(JobRow job, String reportVersionId) {
+        generateForVersion(job, reportVersionId, jobLanguage(job));
+    }
+
+    /**
+     * Generates the primary document for one report version in an explicit
+     * language (REC-12 language regeneration). The language drives both the
+     * document row and the page-chrome language of the rendered PDF; the
+     * snapshot content is whatever that version stored.
+     */
+    @Transactional
+    public void generateForVersion(JobRow job, String reportVersionId, String requestedLanguage) {
+        String language = normalize(requestedLanguage);
         DocumentTypeRow primary = primaryDocumentType();
         if (primary == null) {
             // Nothing to name the row after; assertReady reports the failure.
             return;
         }
-        String language = jobLanguage(job);
         // One primary document per version+language. Re-publishing finds the
         // existing row and regenerates it instead of inserting a duplicate.
         DocumentRow row = store.documents(reportVersionId).stream()
@@ -200,7 +211,8 @@ public class PlatformJobDocumentService {
                                 derivatives,
                                 job.customerName(),
                                 heroBytes,
-                                hero == null ? null : hero.mime());
+                                hero == null ? null : hero.mime(),
+                                language);
             storageKey = "platform-reports/" + job.id() + "/" + document.reportVersionId()
                     + "/" + document.documentTypeCode() + "-" + language + ".pdf";
             storage.put(storageKey, bytes, "application/pdf");

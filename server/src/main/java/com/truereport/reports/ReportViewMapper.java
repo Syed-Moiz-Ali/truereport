@@ -215,8 +215,22 @@ public class ReportViewMapper {
     public Map<String, Object> printPage(ReportVersion version, List<EvidenceDerivative> derivatives,
                                          String customerName, byte[] heroPhotoBytes,
                                          String heroMime) throws Exception {
+        return printPage(version, derivatives, customerName, heroPhotoBytes, heroMime, null);
+    }
+
+    /**
+     * @param pageLanguage   page-chrome language (labels, dates, direction);
+     *                       {@code null} or blank keeps the snapshot's own
+     *                       recorded language. Stored snapshot content (item
+     *                       labels, notes) is never re-resolved here.
+     */
+    public Map<String, Object> printPage(ReportVersion version, List<EvidenceDerivative> derivatives,
+                                         String customerName, byte[] heroPhotoBytes,
+                                         String heroMime, String pageLanguage) throws Exception {
         ReportSnapshot snapshot = objectMapper.readValue(version.getSnapshotJson(), ReportSnapshot.class);
-        String language = snapshotLanguage(snapshot);
+        String language = pageLanguage == null || pageLanguage.isBlank()
+                ? snapshotLanguage(snapshot)
+                : pageLanguage.trim().toLowerCase(Locale.ROOT);
         Map<UUID, EvidenceDerivative> byEvidence = derivatives.stream()
                 .filter(d -> d.getPurpose().equals("PUBLIC_FULL"))
                 .collect(Collectors.toMap(EvidenceDerivative::getEvidenceAssetId, Function.identity(),

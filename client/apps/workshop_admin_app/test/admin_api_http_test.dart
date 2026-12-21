@@ -443,6 +443,8 @@ void main() {
       final report = await api.report('j1');
       expect(report.generationStatus, 'READY');
       await api.retryReport('j1');
+      await api.retryReport('j1', language: 'ar');
+      expect((fake.last.body as Map)['language'], 'ar');
 
       fake.response = {
         'state': 'ACTIVE',

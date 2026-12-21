@@ -115,7 +115,9 @@ class ReportSummaryCard extends StatelessWidget {
                     variant: option.code == languageCode
                         ? WsButtonVariant.tonal
                         : WsButtonVariant.ghost,
-                    onPressed: () => onLanguageChanged(option.code),
+                    onPressed: busy
+                        ? null
+                        : () => onLanguageChanged(option.code),
                   ),
               ],
             )
