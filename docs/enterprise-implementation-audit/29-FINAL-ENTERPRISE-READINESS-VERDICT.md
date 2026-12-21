@@ -9,17 +9,17 @@ remediation state; `23` remains the audit-revision record.
 Six separate verdicts, each with its own denominator. Superseded requirements (3)
 are always excluded; approved deferrals are never counted as implemented.
 
-## 1. Implementation completion - 87.4%
+## 1. Implementation completion - 88.1%
 
 | State | Cards | Of 143 non-superseded |
 |---|---|---|
-| Fully implemented (verified + runtime-unverified + external deliverable) | 125 | **87.4%** |
-| Partially implemented | 14 | 9.8% |
+| Fully implemented (verified + runtime-unverified + external deliverable) | 126 | **88.1%** |
+| Partially implemented | 13 | 9.1% |
 | Deferred by approved decision (not implemented functionality) | 4 | 2.8% |
 
-This pass raised the full-implementation count from 123 to 125 (DEC-01's O1-01
+This pass raised the full-implementation count from 123 to 126 (DEC-01's O1-01
 and C3-01 moved to verified; TCH-02/JC-02 are server-complete).
-Verdict: **NOT COMPLETE** - 14 cards remain partial.
+Verdict: **NOT COMPLETE** - 13 cards remain partial.
 
 ## 2. Acceptance-criteria satisfaction - roll-up only
 
@@ -29,18 +29,19 @@ Verdict: **NOT COMPLETE** - 14 cards remain partial.
 owning cards, so it is an aggregate, not an individual proof.
 Verdict: **NOT SATISFIED** at criterion level (51 roll up partial).
 
-## 3. Runtime verification coverage - 81.1%
+## 3. Runtime verification coverage - 81.8%
 
 | State | Cards | Of 143 |
 |---|---|---|
-| Verified with current evidence | 116 | **81.1%** |
+| Verified with current evidence | 117 | **81.8%** |
 | Implemented but runtime-unverified (deployment-dependent M6) | 6 | 4.2% |
-| Partially verified | 14 | 9.8% |
+| Partially verified | 13 | 9.1% |
 | Verification blocked externally | 3 | 2.1% |
 | Deferred | 4 | 2.8% |
 
-Executed this pass: 55 targeted backend tests green on fresh MySQL 8.4,
-platform 556, technician sign-in suite 11, plus the earlier full runs
+Executed this pass: 55 targeted backend tests, `ReportServiceCoverageTest` 5/5,
+the workshop suite 505/505 and the technician sign-in suite 11/11 - all green
+(backend runs on fresh MySQL 8.4), plus the earlier full runs
 (`22-TEST-EVIDENCE-REGISTER.md`). Not proven: the full suite on a fresh container
 (OOM) and the final JaCoCo gate.
 Verdict: **PARTIAL COVERAGE** - no staging/browser or native-device proof exists.
@@ -73,8 +74,8 @@ C-DELTA-1, DOC-01, and the external M7 rows.
 
 | Status | Items |
 |---|---|
-| Verified complete (new this pass) | DEC-02, DEC-01 (O1-01, C3-01), TCH-02 (server), JC-02-SRC, TI-01, TI-02 (closed observation) |
-| Partially implemented | M0-05, M4-04, M5-07, L6-01, C1-01, C2-01, C3-02, R3-01, T-03, T-07, T-08, T-11, TPL0-01, M7-08 |
+| Verified complete (new this pass) | DEC-02, DEC-01 (O1-01, C3-01), TCH-02 (server), JC-02-SRC, REP-01, M0-05, TI-01, TI-02 (closed observation) |
+| Partially implemented | M4-04, M5-07, L6-01, C1-01, C2-01, C3-02, R3-01, T-03, T-07, T-08, T-11, TPL0-01, M7-08 |
 | Runtime unverified | M6-01, M6-02, M6-03, M6-04, M6-07, M6-08 |
 | Externally blocked | M6-11, M7-06, M7-07 |
 | Founder decision required | OFF-01 mitigation, F6 pricing, N14 template governance, M7-08 signature, TPL0-01 basis |
@@ -84,8 +85,8 @@ C-DELTA-1, DOC-01, and the external M7 rows.
 ## Final statement
 
 The remediated code is green on every executed suite and no approved decision is
-contradicted any more. The enterprise plan is **not** complete: 14 cards remain
+contradicted any more. The enterprise plan is **not** complete: 13 cards remain
 partial and the pilot/launch gates are open on founder and external items.
-The honest completion figure is **87.4% fully implemented / 81.1% verified**, not
+The honest completion figure is **88.1% fully implemented / 81.8% verified**, not
 100%; remaining work is enumerated in `24-REMEDIATION-ROADMAP.md`,
 `26-REMEDIATION-EXECUTION-LEDGER.md` and `28-REMAINING-FOUNDER-AND-EXTERNAL-BLOCKERS.md`.

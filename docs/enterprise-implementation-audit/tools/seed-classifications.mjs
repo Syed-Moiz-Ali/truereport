@@ -23,7 +23,7 @@ const defaults = {
   M: V, JC: V, L: V, O: V, C: V, R: V, T: V, TPL: V, GAP: U,
 };
 const overrides = {
-  'M0-02': D, 'M0-05': P, 'M0-10': S,
+  'M0-02': D, 'M0-10': S,
   'M1-09': S, 'JC-08': V,
   'M4-04': P,
   'M5-07': P, 'M5-08': D,

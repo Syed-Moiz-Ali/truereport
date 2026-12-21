@@ -9,16 +9,16 @@ not software requirements.
 
 | AC | Section | Disposition | Cards | Criterion |
 |---|---|---|---|---|
-| AC-0001 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | No literal secrets in tracked files (grep pattern clean) + full-history gitleaks clean |
-| AC-0002 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Prod boot fails on placeholder webhook secret / TOTP-off |
-| AC-0003 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Prometheus requires platform admin |
-| AC-0004 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Forgot-password E2E (request→reset→login, sessions revoked) |
-| AC-0005 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Auth burst → 429 in test |
-| AC-0006 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Timezone create/update round-trip via API + DTO field present |
-| AC-0007 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Release builds crash on localhost API base (guard) and technician release has no cleartext |
-| AC-0008 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | CI: `mvn -B verify` + all 3 Flutter suites green, zero `localhost:3306` in tests |
-| AC-0009 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Legacy freeze markers + feature-flag honesty done; zero legacy deletions |
-| AC-0010 | N. Acceptance criteria | PARTIALLY_IMPLEMENTED | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Coverage artifact published |
+| AC-0001 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | No literal secrets in tracked files (grep pattern clean) + full-history gitleaks clean |
+| AC-0002 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Prod boot fails on placeholder webhook secret / TOTP-off |
+| AC-0003 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Prometheus requires platform admin |
+| AC-0004 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Forgot-password E2E (request→reset→login, sessions revoked) |
+| AC-0005 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Auth burst → 429 in test |
+| AC-0006 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Timezone create/update round-trip via API + DTO field present |
+| AC-0007 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Release builds crash on localhost API base (guard) and technician release has no cleartext |
+| AC-0008 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | CI: `mvn -B verify` + all 3 Flutter suites green, zero `localhost:3306` in tests |
+| AC-0009 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Legacy freeze markers + feature-flag honesty done; zero legacy deletions |
+| AC-0010 | N. Acceptance criteria | DEFERRED_BY_APPROVED_DECISION | M0-01, M0-02, M0-03, M0-04, M0-05, M0-06, M0-07, M0-08, M0-09, M0-10 | Coverage artifact published |
 | AC-0011 | N. Acceptance criteria | SUPERSEDED | M1-01, M1-02, M1-03, M1-04, M1-05, M1-06, M1-07, M1-08, M1-09, M1-10, M1-11, M1-12 | Platform app rejects non-platform sessions (test) |
 | AC-0012 | N. Acceptance criteria | SUPERSEDED | M1-01, M1-02, M1-03, M1-04, M1-05, M1-06, M1-07, M1-08, M1-09, M1-10, M1-11, M1-12 | Org roles reach workshop shell; technician/platform sessions still rejected there |
 | AC-0013 | N. Acceptance criteria | SUPERSEDED | M1-01, M1-02, M1-03, M1-04, M1-05, M1-06, M1-07, M1-08, M1-09, M1-10, M1-11, M1-12 | Multi-org user: select org→branch works, branch switch swaps token + caches with zero stale data (test) |

@@ -32,17 +32,19 @@ Completed and verified (details `26-REMEDIATION-EXECUTION-LEDGER.md`,
 | REC-03 (OFF-01) | Written data-protection assessment delivered; mitigation choice is a founder decision, gate stays open. |
 | REC-10 (TCH-02) | Idempotent `POST /technician/jobs/{id}/start` with history + audit; covered by a new HTTP test. |
 | REC-14 (JC-02-SRC) | Additive `source` on the technician create response. |
+| REC-08 (REP-01) | `pdfReady` now requires a renderable snapshot; regression test added (`ReportServiceCoverageTest` 5/5). |
+| REC-13 (M0-TZ) | Branch timezone served in `MembershipDto` and shown in the workshop settings plate (workshop suite 505/505). |
 | REC-16 (TI-01) | The two shared-DB tests restore their state; both pass on a fresh container. |
 | REC-17 (TI-02) | Closed as an observation: no coverage loss (individual runs sum exactly to the suite totals); logs are UTF-16LE. |
 
 Verification: final targeted backend batch **55/55 green on fresh Testcontainers
-MySQL 8.4**; platform suite **556/556**; technician sign-in **11/11**;
-`flutter analyze` clean. Targeted Maven runs end with the JaCoCo coverage check
+MySQL 8.4**, plus `ReportServiceCoverageTest` 5/5; platform suite **556/556**;
+workshop suite **505/505**; technician sign-in **11/11**; `flutter analyze` clean. Targeted Maven runs end with the JaCoCo coverage check
 failing by design (subset coverage), not test failures.
 
 Outstanding (actionable): REC-04 (INT-01 client chooser), REC-05 (MPI-01),
-REC-06 (TCH-01), REC-07 (M5-PUSH), REC-08 test (REP-01), REC-09 (BRND-01),
-REC-11 (TCH-03), REC-12 (R3-LANG), REC-13 (M0-TZ), REC-15 (DOC-01 final).
+REC-06 (TCH-01), REC-07 (M5-PUSH), REC-09 (BRND-01),
+REC-11 (TCH-03), REC-12 (R3-LANG), REC-15 (DOC-01 final).
 Founder/external: OFF-01 mitigation, pricing, template governance, pilot gate,
 staging/TLS/backups/pen-test/legal/support (`28-REMAINING-FOUNDER-AND-EXTERNAL-BLOCKERS.md`).
 
@@ -50,8 +52,8 @@ staging/TLS/backups/pen-test/legal/support (`28-REMAINING-FOUNDER-AND-EXTERNAL-B
 
 | Measure | Result |
 |---|---|
-| Implementation completion (143 applicable cards) | **87.4%** |
-| Runtime verification coverage | **81.1%** |
+| Implementation completion (143 applicable cards) | **88.1%** |
+| Runtime verification coverage | **81.8%** |
 | Founder-decision compliance (29 applicable) | **86.2%** (no contradiction remains) |
 | Acceptance-criteria roll-up | 19 verified / 51 partial of 156 |
 | Controlled-pilot readiness | **NOT READY** |

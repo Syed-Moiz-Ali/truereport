@@ -1,5 +1,9 @@
 # 26 - Remediation Execution Ledger
 
+Remediation commits on `feat/enterprise-remediation` (2026-12-21):
+`741b8b62` DEC-02 · `110c3003` DEC-01 · `073dd41c` TCH-02/JC-02-SRC/REP-01/TI-01 ·
+`92378b51` audit documents.
+
 One row per remediation card (REC IDs from `25-RECONCILIATION-REGISTER.md` §5).
 Status: `DONE` (implemented + tests executed and recorded), `IN PROGRESS`,
 `FOUNDER DECISION`, `BLOCKED` (with reason), `TODO`.
@@ -13,12 +17,12 @@ Status: `DONE` (implemented + tests executed and recorded), `IN PROGRESS`,
 | REC-05 | MPI-01 configurable points | TODO | - | - | - |
 | REC-06 | TCH-01 score tolerance + reason | TODO | - | - | - |
 | REC-07 | M5-PUSH client push | TODO (also needs APNs/FCM credentials) | - | - | - |
-| REC-08 | REP-01 pdfReady guard | IN PROGRESS | `ReportService.platformAdminForJob`: `pdfReady = renderable(snapshot) && active link` | Not yet covered by a dedicated test | `ReportService.java:106-116` |
+| REC-08 | REP-01 pdfReady guard | **DONE** | `ReportService.platformAdminForJob`: `pdfReady = renderable(snapshot) && active link` | `ReportServiceCoverageTest` 5/5 on a fresh MySQL 8.4 container, incl. the new empty-snapshot assertion (`pdfReady=false`, PDF endpoint 409) | `evidence/mvn-rep01-tests.log` |
 | REC-09 | BRND-01 server subdomain filter | TODO (design decision recorded: client-side resolution shipped) | - | - | - |
 | REC-10 | TCH-02 server Start endpoint | **DONE** (server); client not yet wired | `POST /api/v1/technician/jobs/{id}/start` in `TechnicianInspectionController`; idempotent `TechnicianInspectionService.startJob`; `JOB_STARTED` audit + history | `TechnicianJobCreateHttpTest.explicitStartIsServerSideAndIdempotent` in the 22/22 green class | `evidence/mvn-remediation-final-batch.log` |
 | REC-11 | TCH-03 evidence residuals | TODO | - | - | - |
 | REC-12 | R3-LANG report language | TODO | - | - | - |
-| REC-13 | M0-TZ timezone display | TODO | - | - | - |
+| REC-13 | M0-TZ timezone display | **DONE** | MembershipDto.timezone (additive) from the branch, domain Membership.timezone, workshop settings plate row settings-branch-timezone | Workshop settings_test 16/16 (incl. the new timezone case); full workshop suite re-run | client/apps/workshop_admin_app/test/settings/settings_test.dart |
 | REC-14 | JC-02-SRC source field | **DONE** | `JobSummaryDto.source` (additive) + `withSource` set on the technician create response | Asserted in `TechnicianJobCreateHttpTest` (22/22 green) | `evidence/mvn-remediation-final-batch.log` |
 | REC-15 | DOC-01 tracker/docs reconciliation | IN PROGRESS | This audit folder and `PROGRESS.md` updated; the enterprise-plan PROGRESS card table still needs the final reconciliation pass | - | - |
 | REC-16 | TI-01 test isolation | **DONE** (test-only) | `EntitlementEnforcementIntegrationTest` restores the plan limits/subscription status it mutates; `ContentReviewBackfillCoverageTest` filters the global review queue to its entity type | Both classes pass in the final batch on a fresh container | `evidence/mvn-remediation-final-batch.log` |

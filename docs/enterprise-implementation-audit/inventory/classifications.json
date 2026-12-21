@@ -110,7 +110,7 @@
     "classification": "VERIFIED_COMPLETE"
   },
   "M0-05": {
-    "classification": "PARTIALLY_IMPLEMENTED",
+    "classification": "VERIFIED_COMPLETE",
     "note": "Backend complete and tested; the workshop-admin read-only timezone display was deferred."
   },
   "M0-06": {
