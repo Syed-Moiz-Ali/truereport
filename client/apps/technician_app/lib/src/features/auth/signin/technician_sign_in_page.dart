@@ -94,6 +94,10 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
     return switch (code) {
       'AUTH_INVALID_CREDENTIALS' => 'invalidCredentials',
       'RATE_LIMITED' => 'tooManyAttempts',
+      // DEC-02: management controls the technician's workshop assignment.
+      'TECHNICIAN_MANAGED_ASSIGNMENT' => 'assignmentManaged',
+      'TECHNICIAN_ASSIGNMENT_MISSING' => 'assignmentMissing',
+      'TECHNICIAN_ASSIGNMENT_CONFLICT' => 'assignmentConflict',
       'NETWORK' ||
       'CONNECTIONERROR' ||
       'CONNECTIONTIMEOUT' ||
@@ -167,6 +171,9 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
       'genericError' => t(TechnicianKeys.genericError),
       'tooManyAttempts' => t(CommonKeys.authTooManyAttempts),
       'unsupportedStep' => t(TechnicianKeys.technicianSignInUnsupportedStep),
+      'assignmentManaged' => t(TechnicianKeys.technicianContactAdmin),
+      'assignmentMissing' ||
+      'assignmentConflict' => t(TechnicianKeys.technicianSignInAccessLine),
       _ => null,
     };
 

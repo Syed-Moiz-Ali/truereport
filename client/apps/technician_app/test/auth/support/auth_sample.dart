@@ -162,6 +162,7 @@ const _en = <String, String>{
   'technicianSignInOffline': "You're offline. Connect to sign in.",
   'technicianSignInAccessLine':
       'Workshop access only. Contact your admin for access.',
+  'technicianContactAdmin': 'Contact your workshop admin.',
   'technicianSignInProofInspections': '30-point inspections',
   'technicianSignInProofOffline': 'Works offline',
   'technicianSignInProofVerified': 'Workshop-verified',
@@ -189,7 +190,8 @@ const _ar = <String, String>{
   'invalidEmail': 'أدخل بريدًا إلكترونيًا صحيحًا.',
   'forgotPassword': 'هل نسيت كلمة المرور؟',
   'auth.forgotPasswordTitle': 'إعادة تعيين كلمة المرور',
-  'auth.forgotPasswordBody': 'أدخل بريدك الإلكتروني لتسجيل الدخول وسنرسل لك رابط إعادة تعيين.',
+  'auth.forgotPasswordBody':
+      'أدخل بريدك الإلكتروني لتسجيل الدخول وسنرسل لك رابط إعادة تعيين.',
   'auth.forgotPasswordSend': 'إرسال رابط إعادة التعيين',
   'auth.forgotPasswordSent': 'إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين.',
   'auth.tooManyAttempts': 'محاولات كثيرة جدًا. حاول مرة أخرى قريبًا.',

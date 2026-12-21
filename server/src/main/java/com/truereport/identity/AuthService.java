@@ -22,6 +22,7 @@ import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
+import com.truereport.tenancy.WorkshopRole;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,6 +49,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
+
+    /** DEC-02: stable code when a technician attempts organisation/branch selection. */
+    public static final String TECHNICIAN_MANAGED_ASSIGNMENT = "TECHNICIAN_MANAGED_ASSIGNMENT";
 
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
@@ -313,6 +317,7 @@ public class AuthService {
      */
     @Transactional
     public AuthResponse selectOrganisation(CurrentUser caller, UUID organisationId) {
+        rejectManagementSelectForTechnician(caller);
         Organisation organisation = organisations.findById(organisationId)
                 .orElseThrow(AuthService::organisationNotFound);
         if (!currentUserService.rawOrgAccess(caller.userId(), organisationId)) {
@@ -340,6 +345,7 @@ public class AuthService {
      */
     @Transactional
     public AuthResponse selectWorkshop(CurrentUser caller, UUID workshopId, UUID organisationId) {
+        rejectManagementSelectForTechnician(caller);
         Workshop workshop = workshops.findById(workshopId).orElseThrow(AuthService::workshopNotFound);
         if (organisationId != null && !organisationId.equals(workshop.getOrganisationId())) {
             throw workshopNotFound();
@@ -553,6 +559,39 @@ public class AuthService {
     }
 
     /**
+     * DEC-02 (founder 2026-12-16): technicians are bound to the one workshop
+     * assignment set by management. They never select an organisation or a
+     * branch themselves - not in the UI (no switcher exists) and not through
+     * the API. Management roles keep the selection flow.
+     */
+    private void rejectManagementSelectForTechnician(CurrentUser caller) {
+        if (caller.isTechnician()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, TECHNICIAN_MANAGED_ASSIGNMENT,
+                    "error.technicianAssignmentManaged",
+                    "Workshop assignment is managed by your administrator");
+        }
+    }
+
+    /**
+     * DEC-02: a technician-only account has no active organisation membership
+     * and every active branch membership is the TECHNICIAN role. Managers are
+     * never treated as technician-only.
+     */
+    private List<WorkshopMembership> technicianOnlyMemberships(User user) {
+        if (user.isPlatformAdmin()
+                || !currentUserService.activeOrgMemberships(user.getId()).isEmpty()) {
+            return List.of();
+        }
+        List<WorkshopMembership> active =
+                memberships.findByUserIdAndStatus(user.getId(), "ACTIVE");
+        if (active.isEmpty()
+                || !active.stream().allMatch(m -> m.getRole() == WorkshopRole.TECHNICIAN)) {
+            return List.of();
+        }
+        return active;
+    }
+
+    /**
      * M1-03 login auto-select: platform → PLATFORM; exactly one accessible
      * branch → WORKSHOP; otherwise ORG (oid pinned only when a single
      * distinct organisation exists across accessible branches and ACTIVE org
@@ -565,6 +604,26 @@ public class AuthService {
             // M2-01: emit the effective sub-role claim (defensive NULL+true -> OWNER).
             return new Selection("PLATFORM", null, null,
                     "PLATFORM_" + user.effectivePlatformRole(), null);
+        }
+        if (!technicianOnlyMemberships(user).isEmpty()) {
+            // DEC-02 (founder 2026-12-16): a technician is bound to the ONE
+            // workshop assignment set by management. Never fall back to another
+            // membership: exactly one active assignment is required.
+            List<CurrentUserService.AccessibleBranch> assigned =
+                    currentUserService.accessibleBranches(user.getId());
+            if (assigned.size() == 1) {
+                var branch = assigned.get(0);
+                return new Selection("WORKSHOP", branch.organisationId(), branch.workshopId(),
+                        branch.branchRole() != null ? branch.branchRole() : "TECHNICIAN", null);
+            }
+            if (assigned.isEmpty()) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "TECHNICIAN_ASSIGNMENT_MISSING",
+                        "error.technicianAssignmentMissing",
+                        "No active workshop assignment. Contact your manager.");
+            }
+            throw new ApiException(HttpStatus.CONFLICT, "TECHNICIAN_ASSIGNMENT_CONFLICT",
+                    "error.technicianAssignmentConflict",
+                    "More than one workshop assignment found. Contact your manager.");
         }
         List<CurrentUserService.AccessibleBranch> accessible =
                 currentUserService.accessibleBranches(user.getId());
@@ -624,6 +683,17 @@ public class AuthService {
             if (!user.isPlatformAdmin()) throw sessionInactive();
             return new Selection("PLATFORM", null, null,
                     "PLATFORM_" + user.effectivePlatformRole(), null);
+        }
+        if (!technicianOnlyMemberships(user).isEmpty()) {
+            // DEC-02: a technician's session must match the management-assigned
+            // branch. A pre-fix ORG-scope row, or one pointing at a branch the
+            // technician no longer holds, is dead - force a fresh sign-in.
+            Selection assigned = resolveLoginSelection(user);
+            if (!"WORKSHOP".equals(stored.getScope())
+                    || !Objects.equals(stored.getWorkshopId(), assigned.workshopId())) {
+                throw sessionInactive();
+            }
+            return assigned;
         }
         List<CurrentUserService.AccessibleBranch> accessible =
                 currentUserService.accessibleBranches(user.getId());
