@@ -65,3 +65,7 @@ staging/TLS/backups/pen-test/legal/support (`28-REMAINING-FOUNDER-AND-EXTERNAL-B
 2. Continue REC-04..REC-13 in dependency order, then re-run the full
    `mvn -B verify` + JaCoCo + all Flutter suites.
 3. Deploy staging to close the external gate rows and the Playwright/native rows.
+
+## Session log
+
+- 2026-12-23 - REC-15 (DOC-01): enterprise-plan `PROGRESS.md` card table reconciled with the remediation branch (`REC-01…REC-22`, each status citing its commit; REC-03 = implementation DONE with rooted-device acceptance OUTSTANDING, REC-07 = PARTIAL with delivery BLOCKED on push credentials, REC-20 = FOUNDER DECISION), ledger 26 header/row refreshed, inventory regeneration recorded as needing a fresh classification snapshot; `npm run gate` PASS 0.
