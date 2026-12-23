@@ -9,6 +9,7 @@ import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.tenancy.OrganisationRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -69,6 +70,17 @@ class EntitlementEnforcementIntegrationTest {
     private Integer planJobsOriginal;
     private boolean subscriptionCaptured;
     private String subscriptionStatusOriginal;
+
+    @BeforeEach
+    void ensureJobMeterHeadroom() {
+        // REC-23: the shared dev-seeded org accumulates job usage across runs,
+        // so a create could hit the monthly limit before any assertion ran.
+        // Raise the limit above current usage for this class only; the
+        // assertions are unchanged and restoreTemplate() restores the plan.
+        capturePlan();
+        int used = usage.jobsCreated(organisationId());
+        setPlanLimits(null, Math.max(planJobsOriginal == null ? 0 : planJobsOriginal, used + 5));
+    }
 
     @AfterEach
     void restoreTemplate() {

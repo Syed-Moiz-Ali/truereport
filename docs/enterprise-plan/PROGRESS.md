@@ -407,3 +407,4 @@ Spec: `templates-redesign.md`. Governance Q139 PROPOSED.
 | TPL5-01 | TPL5 | Job/technician integration + snapshot verify | M1-12, JC-03, TPL2-01 | PROPOSED | | | | | Consumes M1-12 |
 | TPL6-01 | TPL6 | Report integration fixtures | R1-01, TPL4-01 | PROPOSED | | | | | |
 | TPL7-01 | TPL7 | Cleanup + full QA | TPL1-01..TPL6-01 | PROPOSED | | | | | |
+| 2026-12-23 | REC-23 | DONE - meter test isolation (final verification follow-up) | The unfiltered backend verify on this host (Docker CLI present, daemon NOT running -> Testcontainers unavailable, shared-DB fallback) showed one error: EntitlementEnforcementIntegrationTest.jobMeterIncrements... hit the monthly job limit from accumulated shared-DB usage. Cause established (log: 'Could not find a valid Docker environment' + shared org usage), not a product defect; fixed by giving the class meter headroom in @BeforeEach (assertions untouched). Class now 5/5. |
