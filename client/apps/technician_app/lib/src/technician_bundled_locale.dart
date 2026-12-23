@@ -5,6 +5,8 @@ import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/branding/technician_brand_source.dart';
+import 'package:technician_app/src/push/device_token_api.dart';
+import 'package:technician_app/src/push/push_registration.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
 /// The technician app's bundled language selection (L2-03): seeded from the
@@ -72,6 +74,18 @@ ProviderScope technicianAppScope({
       signOutCleanupProvider.overrideWith(
         (ref) => ref.watch(technicianSignOutCleanupProvider),
       ),
+      // M5-07/REC-07: push device-token registration. No SDK ships yet
+      // (founder sign-off), so the token source is the no-op; the sign-in /
+      // sign-out lifecycle is wired in AuthController.
+      pushRegistrationProvider.overrideWith((ref) {
+        return DeviceTokenPushRegistrationProvider(
+          const NoopPushTokenSource(),
+          DeviceTokenApi(
+            ref.watch(apiClientProvider),
+            ref.watch(apiEndpointsProvider),
+          ),
+        );
+      }),
     ],
     child: child,
   );

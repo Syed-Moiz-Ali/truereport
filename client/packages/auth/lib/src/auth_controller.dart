@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:api_client/api_client.dart';
 import 'package:auth/src/app_env.dart';
 import 'package:auth/src/auth_repository.dart';
+import 'package:auth/src/push_registration.dart';
 import 'package:auth/src/session_store.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +74,12 @@ class AuthController extends AsyncNotifier<Session?> {
   bool _expireRequested = false;
   bool _disposed = false;
 
+  /// The push token registered for this session (M5-07/REC-07), so sign-out
+  /// deactivates exactly that row. In memory only: after a restart the next
+  /// sign-in re-registers (server upsert) and stale rows are deactivated
+  /// server-side on handover or an invalid-token answer.
+  String? _registeredPushToken;
+
   @override
   Future<Session?> build() async {
     _disposed = false;
@@ -117,6 +124,7 @@ class AuthController extends AsyncNotifier<Session?> {
       final result = await _repository.signIn(email, password);
       if (result is AuthSuccess) {
         state = AsyncData(result.session);
+        unawaited(_registerPush());
       } else {
         state = const AsyncData(null);
       }
@@ -133,6 +141,7 @@ class AuthController extends AsyncNotifier<Session?> {
       final result = await _repository.verifyTwoFactor(challengeToken, code);
       if (result is AuthSuccess) {
         state = AsyncData(result.session);
+        unawaited(_registerPush());
       } else {
         state = const AsyncData(null);
       }
@@ -242,6 +251,9 @@ class AuthController extends AsyncNotifier<Session?> {
     // M1-11: wipe account-scoped local data before the revoke round-trip - it
     // is local, must not wait on the network, and must survive a failed call.
     await _runSignOutCleanup();
+    // M5-07/REC-07: deactivate this device's push token while the session can
+    // still authorize the call, before the revoke round-trip.
+    await _unregisterPush();
     // The repository keeps the token for the revoke call and always clears it
     // locally afterwards, so a failed round-trip can never leave a stale token
     // on the wire (that used to make the next request 401 with no way back).
@@ -255,6 +267,36 @@ class AuthController extends AsyncNotifier<Session?> {
       } on Object {
         // Storage unavailable: the in-memory state is still signed out.
       }
+    }
+  }
+
+  /// Best-effort push registration after a successful sign-in (M5-07/REC-07).
+  ///
+  /// Never blocks or fails the sign-in: with no SDK the provider yields no
+  /// token and nothing happens.
+  Future<void> _registerPush() async {
+    try {
+      final push = ref.read(pushRegistrationProvider);
+      final token = await push.obtainToken();
+      if (token == null || token.isEmpty) return;
+      final platform = ref.read(pushPlatformProvider);
+      if (platform == null) return;
+      await push.register(token, platform);
+      _registeredPushToken = token;
+    } on Object {
+      // Push is best-effort; a failed registration never affects the session.
+    }
+  }
+
+  /// Best-effort push unregistration before the session is revoked.
+  Future<void> _unregisterPush() async {
+    final token = _registeredPushToken;
+    if (token == null) return;
+    _registeredPushToken = null;
+    try {
+      await ref.read(pushRegistrationProvider).unregister(token);
+    } on Object {
+      // The server deactivates a stale token on handover or an invalid answer.
     }
   }
 

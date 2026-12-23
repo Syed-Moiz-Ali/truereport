@@ -6,6 +6,7 @@ export 'src/branding/org_brand_providers.dart';
 export 'src/branding/tenant_branding.dart';
 export 'src/branding/tenant_host.dart';
 export 'src/auth_repository.dart';
+export 'src/push_registration.dart';
 export 'src/role_home.dart';
 export 'src/session_store.dart';
 export 'src/signin/forgot_password_dialog.dart';

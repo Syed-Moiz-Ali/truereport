@@ -242,6 +242,11 @@ class ApiEndpoints {
   String technicianCleanVehiclePhotoComplete(String jobId, String photoId) =>
       '$_root/technician/jobs/$jobId/vehicle-photo/$photoId/complete';
 
+  // M5-07: this device's push token lifecycle (register on sign-in,
+  // deactivate on sign-out).
+  String get technicianDevices => '$_root/technician/devices';
+  String technicianDevice(String id) => '$_root/technician/devices/$id';
+
   String get workshopTemplates => '$_root/workshop/templates';
   String get workshopTemplateVersions => '$_root/workshop/templates/versions';
   String workshopTemplate(String id) => '$_root/workshop/templates/$id';
