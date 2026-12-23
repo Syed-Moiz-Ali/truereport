@@ -20,6 +20,12 @@ abstract class TechnicianApi {
 
   Future<JobSummary> technicianJob(String id);
 
+  /// T-08/REC-10: explicit Start. The server sets IN_PROGRESS + startedAt
+  /// once the assignment is accepted and is idempotent for an already-started
+  /// job (it returns the current summary), so callers treat a repeat as
+  /// success. The returned summary is the server truth for status/startedAt.
+  Future<JobSummary> startJob(String jobId);
+
   /// JC-05: creates a job for the signed-in technician. [request] is the
   /// server `CreateJobRequest` body (no `assignedTechnicianId` - the server
   /// forces the caller). [idempotencyKey] must be stable across retries of the
@@ -194,6 +200,12 @@ class HttpTechnicianApi implements TechnicianApi {
   @override
   Future<JobSummary> technicianJob(String id) async {
     final data = await _api.getDynamic(_endpoints.technicianCleanJob(id));
+    return JobSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<JobSummary> startJob(String jobId) async {
+    final data = await _api.postDynamic(_endpoints.technicianCleanStart(jobId));
     return JobSummary.fromJson(data as Map<String, dynamic>);
   }
 

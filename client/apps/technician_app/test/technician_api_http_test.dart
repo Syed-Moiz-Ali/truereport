@@ -181,6 +181,23 @@ void main() {
     expect((fake.last.body as Map)['reason'], 'too far');
   });
 
+  test('start posts the job start endpoint and parses the summary', () async {
+    fake.response = {
+      'id': 'j1',
+      'reference': 'JOB-1',
+      'status': 'IN_PROGRESS',
+      'startedAt': '2026-12-23T10:00:00Z',
+    };
+
+    final job = await api.startJob('j1');
+
+    expect(job.status, 'IN_PROGRESS');
+    expect(job.startedAt, '2026-12-23T10:00:00Z');
+    expect(fake.last.method, 'POST');
+    expect(fake.last.path, '/api/v1/technician/jobs/j1/start');
+    expect(fake.last.body, isNull, reason: 'the start endpoint has no body');
+  });
+
   test('checklist, summary and review parse', () async {
     fake.response = {
       'job': {'id': 'j1'},

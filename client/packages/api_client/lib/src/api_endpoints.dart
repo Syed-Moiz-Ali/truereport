@@ -196,6 +196,7 @@ class ApiEndpoints {
       '$_root/technician/template-versions/available';
   String get technicianCleanJobs => '$_root/technician/jobs';
   String technicianCleanJob(String id) => '$_root/technician/jobs/$id';
+  String technicianCleanStart(String id) => '$_root/technician/jobs/$id/start';
   String technicianCleanChecklist(String id) =>
       '$_root/technician/jobs/$id/checklist';
   String technicianCleanItem(String jobId, String itemCode) =>

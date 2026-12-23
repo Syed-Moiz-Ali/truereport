@@ -40,8 +40,9 @@ class _TechnicianJobBoardPageState
   bool _photoPromptOpen = false;
 
   /// Explicit Start gate: a ready job stays locked until the technician
-  /// starts it. Nothing is sent to the server here - the job's IN_PROGRESS
-  /// transition still happens on the first saved item (no start endpoint).
+  /// starts it on the server (REC-10, [JobStartPanel]). Set after a
+  /// successful start so the board unlocks immediately while the pinned
+  /// checklist refreshes to the server truth (IN_PROGRESS, startedAt).
   bool _started = false;
 
   /// Measured pinned-footer height (T3.1): the scroll list keeps
@@ -142,7 +143,7 @@ class _TechnicianJobBoardPageState
         leading: backButton,
         body: JobStartPanel(
           job: job,
-          onStart: () => setState(() => _started = true),
+          onStarted: () => setState(() => _started = true),
         ),
       );
     }

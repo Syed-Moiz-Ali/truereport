@@ -5,6 +5,9 @@
 /// shows the real count, and empty/error states render designed panels.
 library;
 
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +28,7 @@ import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
+import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -76,6 +80,9 @@ const _enBundle = <String, String>{
   'assignmentDeclineReason': 'Reason for declining',
   'startInspection': 'Start inspection',
   'technicianStartHint': 'Start the inspection when the vehicle and customer details are confirmed.',
+  'networkError': 'Cannot reach the server. Check your connection.',
+  'jobsForbidden': 'You are not allowed to view this job.',
+  'jobsNotFound': 'This job no longer exists.',
 };
 
 const _results = <ReferenceRecord>[
@@ -115,11 +122,12 @@ Checklist _makeChecklist({
   int answeredCount = 5,
   List<Map<String, dynamic>> reviewComments = const [],
   bool emptyChecklist = false,
+  String? jobId,
 }) {
   final base = fixtures.checklist(completed: answeredCount);
   final j = base.job;
   final job = JobSummary(
-    id: j.id,
+    id: jobId ?? j.id,
     reference: j.reference,
     status: status,
     reviewStatus: j.reviewStatus,
@@ -225,6 +233,7 @@ Widget _mount({
   Object? checklistError,
   List<String>? pushedRoutes,
   VoidCallback? onChecklistLoad,
+  TechnicianApi? api,
   Locale locale = const Locale('en'),
 }) {
   final store = OfflineStore(
@@ -268,6 +277,7 @@ Widget _mount({
   return ProviderScope(
     overrides: [
       offlineStoreProvider.overrideWithValue(store),
+      if (api != null) technicianApiProvider.overrideWithValue(api),
       technicianChecklistProvider('job-1').overrideWith((ref) async {
         onChecklistLoad?.call();
         if (checklistError != null) throw checklistError;
@@ -304,6 +314,38 @@ SyncOperation _pendingOp(String id) => SyncOperation(
   lastError: null,
   createdAt: DateTime.utc(2026, 12, 1, 10),
 );
+
+/// Records Start calls; [gate] keeps one in flight, [failure] makes the next
+/// call fail (idempotent repeats are just another successful call).
+class _StartApi implements TechnicianApi {
+  _StartApi({this.failure, this.gate});
+
+  Object? failure;
+  Completer<JobSummary>? gate;
+  int startCalls = 0;
+  String? lastJobId;
+
+  @override
+  Future<JobSummary> startJob(String jobId) {
+    startCalls += 1;
+    lastJobId = jobId;
+    final f = failure;
+    if (f != null) return Future<JobSummary>.error(f);
+    final g = gate;
+    if (g != null) return g.future;
+    return Future<JobSummary>.value(
+      fixtures.jobSummary(
+        id: jobId,
+        status: 'IN_PROGRESS',
+        startedAt: '2026-12-23T10:00:00Z',
+      ),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Unexpected call: ${invocation.memberName}');
+}
 
 void main() {
   setUpAll(() => setRemoteEnglish(_enBundle));
@@ -522,7 +564,11 @@ void main() {
     tester,
   ) async {
     final pushed = <String>[];
-    final checklist = _makeChecklist(status: 'ASSIGNED', answeredCount: 0);
+    final checklist = _makeChecklist(
+      status: 'ASSIGNED',
+      answeredCount: 0,
+      jobId: 'job-1',
+    );
 
     await tester.pumpWidget(_mount(checklist: checklist, pushedRoutes: pushed));
     await tester.pumpAndSettle();
@@ -540,20 +586,158 @@ void main() {
     tester,
   ) async {
     final pushed = <String>[];
-    final checklist = _makeChecklist(status: 'ASSIGNED', answeredCount: 0);
+    final checklist = _makeChecklist(
+      status: 'ASSIGNED',
+      answeredCount: 0,
+      jobId: 'job-1',
+    );
+    final api = _StartApi();
 
-    await tester.pumpWidget(_mount(checklist: checklist, pushedRoutes: pushed));
+    await tester.pumpWidget(
+      _mount(checklist: checklist, pushedRoutes: pushed, api: api),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('job-start-action')));
     await tester.pumpAndSettle();
 
+    expect(api.startCalls, 1);
+    expect(api.lastJobId, 'job-1');
     expect(find.byKey(const Key('job-start-panel')), findsNothing);
     expect(find.byType(JobItemRow), findsWidgets);
 
     await tester.tap(find.byKey(const Key('job-board-primary')));
     await tester.pumpAndSettle();
     expect(pushed.single, startsWith('/jobs/job-1/items/'));
+  });
+
+  testWidgets('Start disables while in flight and calls the endpoint once', (
+    tester,
+  ) async {
+    final checklist = _makeChecklist(
+      status: 'ASSIGNED',
+      answeredCount: 0,
+      jobId: 'job-1',
+    );
+    final gate = Completer<JobSummary>();
+    final api = _StartApi(gate: gate);
+
+    await tester.pumpWidget(_mount(checklist: checklist, api: api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pump();
+    expect(api.startCalls, 1);
+
+    // Busy: the action is disabled, so the second tap never reaches the API.
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pump();
+    expect(api.startCalls, 1);
+
+    gate.complete(
+      fixtures.jobSummary(
+        status: 'IN_PROGRESS',
+        startedAt: '2026-12-23T10:00:00Z',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('job-start-panel')), findsNothing);
+  });
+
+  testWidgets('Start failure stays retryable with a clear message', (
+    tester,
+  ) async {
+    final checklist = _makeChecklist(
+      status: 'ASSIGNED',
+      answeredCount: 0,
+      jobId: 'job-1',
+    );
+    final api = _StartApi(
+      failure: const AppFailure(code: 'NETWORK', messageKey: 'error.network'),
+    );
+
+    await tester.pumpWidget(_mount(checklist: checklist, api: api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pumpAndSettle();
+
+    expect(api.startCalls, 1);
+    expect(find.byKey(const Key('job-start-error')), findsOneWidget);
+    expect(
+      find.text('Cannot reach the server. Check your connection.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('job-start-panel')), findsOneWidget);
+
+    // Retry: the same action stays available and succeeds on the next try.
+    api.failure = null;
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pumpAndSettle();
+
+    expect(api.startCalls, 2);
+    expect(find.byKey(const Key('job-start-panel')), findsNothing);
+  });
+
+  testWidgets('offline Start is blocked with a connect message', (
+    tester,
+  ) async {
+    final checklist = _makeChecklist(
+      status: 'ASSIGNED',
+      answeredCount: 0,
+      jobId: 'job-1',
+    );
+    final api = _StartApi();
+
+    await tester.pumpWidget(
+      _mount(checklist: checklist, api: api, online: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('job-start-offline')), findsOneWidget);
+    expect(
+      find.text('Cannot reach the server. Check your connection.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pumpAndSettle();
+
+    expect(api.startCalls, 0, reason: 'offline never calls the endpoint');
+    expect(find.byKey(const Key('job-start-panel')), findsOneWidget);
+  });
+
+  testWidgets('forbidden and gone starts surface honest messages', (
+    tester,
+  ) async {
+    final checklist = _makeChecklist(
+      status: 'ASSIGNED',
+      answeredCount: 0,
+      jobId: 'job-1',
+    );
+    final api = _StartApi(
+      failure: const AppFailure(
+        code: 'FORBIDDEN',
+        messageKey: 'error.forbidden',
+        statusCode: 403,
+      ),
+    );
+
+    await tester.pumpWidget(_mount(checklist: checklist, api: api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pumpAndSettle();
+    expect(find.text('You are not allowed to view this job.'), findsOneWidget);
+
+    api.failure = const AppFailure(
+      code: 'NOT_FOUND',
+      messageKey: 'error.notFound',
+      statusCode: 404,
+    );
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pumpAndSettle();
+    expect(find.text('This job no longer exists.'), findsOneWidget);
   });
 
   testWidgets('in-progress job has no Start gate', (tester) async {
