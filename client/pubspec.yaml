@@ -22,6 +22,18 @@ workspace:
 dev_dependencies:
   melos: 8.10.0
 
+# REC-03/OFF-01: SQLCipher for the encrypted technician offline database on
+# native targets. package:sqlite3 3.x selects the cipher through its build hook
+# (sqlcipher_flutter_libs 0.7 is a no-op since sqlite3 3.x). The hook reads
+# user defines from the workspace root pubspec only, so this lives here and
+# applies to every app built from this workspace; web builds run no hook and
+# keep plaintext browser storage (documented residual in
+# docs/qa/off-01/OFFLINE-DATA-PROTECTION-ASSESSMENT.md).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher
+
 melos:
   scripts:
     analyze:

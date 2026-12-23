@@ -108,3 +108,36 @@ an optional partial mitigation. B alone is not sufficient.
 
 Founder chooses A (recommended), B, C or D; then the implementation card lands with
 the migration and the rooted-device test. Until then OFF-01 stays OPEN.
+
+## 7. Implementation note (REC-03, 2026-12-23)
+
+Founder decision 2026-12-23: **option A approved** (SQLCipher + secure-storage
+key; web residual documented). Landed in
+`client/apps/technician_app/lib/src/offline/` (`offline_database_key.dart`,
+`offline_database_migrator.dart`, `offline_database_security*.dart`, wired in
+`offline_database.dart`).
+
+- **Compatibility finding (package names):** the assessment's
+  `sqlcipher_flutter_libs` is obsolete with `package:sqlite3` 3.x (0.7.0+eol
+  does nothing; Drift 2.35.3, Flutter 3.47.9 here). SQLCipher is selected
+  through the sqlite3 build hook user define `source: sqlcipher` in the
+  workspace root `client/pubspec.yaml` (hooks read the workspace pubspec only,
+  so the app-level pubspec cannot scope it). Verified on the Windows test host:
+  `PRAGMA cipher_version` = `4.19.0 community`.
+- **Key:** 32 bytes from `Random.secure()`, lower-case hex, created once and
+  stored in `flutter_secure_storage` under `truereport.offline_key`; issued as
+  a SQLCipher raw key (`PRAGMA key = "x'…'"`) before any read. Never in
+  SharedPreferences, the database, or logs.
+- **Migration:** plaintext -> `ATTACH … KEY` + `sqlcipher_export`, verified
+  (per-table row counts including `sync_operations`, `user_version` and
+  `PRAGMA integrity_check`) before a two-rename swap; WAL frames are
+  checkpointed first. The plaintext original is kept as `<db>.bak` (rotated to
+  `.bak.<timestamp>` if a second migration runs) and removed only after the
+  on-device acceptance.
+- **Web build:** drift WASM has no SQLCipher, so web keeps browser storage and
+  logs a warning; `offlineDataProtectionFor(isWeb: true)` is
+  `OfflineDataProtection.webResidual` and no secure-storage key is created
+  there. (sqlite3 3.x publishes a `sqlite3mc.wasm` asset - encrypting the web
+  build is possible in a later card, not claimed here.)
+- **Rooted-device acceptance:** OUTSTANDING - the plan/checklist is
+  `ROOTED-DEVICE-TEST-PLAN.md`; it cannot run without a rooted device.

@@ -1,5 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:technician_app/src/offline/offline_database_key.dart';
+import 'package:technician_app/src/offline/offline_database_security.dart';
 
 /// M1-11: the tenant columns carried by every offline table in schema v2.
 ///
@@ -70,15 +73,55 @@ const Map<String, String> offlineScopeIndexes = <String, String>{
 class OfflineDatabase extends GeneratedDatabase {
   OfflineDatabase(super.executor);
 
-  factory OfflineDatabase.production() => OfflineDatabase(
-    driftDatabase(
-      name: 'truereport_offline',
+  factory OfflineDatabase.production({
+    OfflineKeyStore? keyStore,
+    Future<String> Function()? documentsDirectoryPath,
+  }) => OfflineDatabase(
+    DatabaseConnection.delayed(
+      _openProduction(
+        keyStore: keyStore ?? SecureOfflineKeyStore(),
+        documentsDirectoryPath:
+            documentsDirectoryPath ?? _documentsDirectoryPath,
+      ),
+    ),
+  );
+
+  static const String databaseName = 'truereport_offline';
+
+  static Future<String> _documentsDirectoryPath() async =>
+      (await getApplicationDocumentsDirectory()).path;
+
+  /// REC-03/OFF-01: opens the offline database encrypted on native targets.
+  ///
+  /// The SQLCipher key comes from platform secure storage and is issued as
+  /// `PRAGMA key` before any read (drift's setup hook runs before schema
+  /// access). A pre-existing plaintext database is converted and verified
+  /// first (`prepareOfflineDatabaseSecurity`). The web build has no SQLCipher:
+  /// it keeps drift's browser storage and logs the documented residual.
+  static Future<DatabaseConnection> _openProduction({
+    required OfflineKeyStore keyStore,
+    required Future<String> Function() documentsDirectoryPath,
+  }) async {
+    final security = await prepareOfflineDatabaseSecurity(
+      databaseName: databaseName,
+      keyStore: keyStore,
+      documentsDirectoryPath: documentsDirectoryPath,
+    );
+    final key = security.key;
+    return driftDatabase(
+      name: databaseName,
       web: DriftWebOptions(
         sqlite3Wasm: Uri.parse('sqlite3.wasm'),
         driftWorker: Uri.parse('drift_worker.js'),
       ),
-    ),
-  );
+      native: DriftNativeOptions(
+        databasePath: () async => security.databasePath,
+        setup: key == null
+            ? null
+            : (db) => db.execute(offlineDatabaseKeyPragma(key)),
+      ),
+    );
+  }
 
   @override
   Iterable<TableInfo<Table, dynamic>> get allTables => const [];
