@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -815,8 +816,8 @@ class TechnicianGuardsCoverageTest {
                 Map.of("version", 0, "reason", "again")));
     }
 
-    @Test
-    void completeHappyPathThenJobIsNotEditable() throws Exception {
+    /** Saves one band-consistent assessment (with its evidence) for every item. */
+    private void assessEveryItem() throws Exception {
         String[][] trials = {
                 {"NO_ISSUE_OBSERVED", "9.0"},
                 {"NO_ISSUE_OBSERVED", "5.0"},
@@ -856,14 +857,23 @@ class TechnicianGuardsCoverageTest {
             }
             assertTrue(saved, "some band-consistent assessment accepted for " + code);
         }
+    }
 
+    /** Captures the customer signature, then completes with the given revision. */
+    private JsonNode signAndComplete(long clientRevision, String idempotencyKey)
+            throws Exception {
         String pngB64 = Base64.getEncoder().encodeToString(png(3));
         json("POST", "/api/v1/technician/jobs/" + jobId + "/signature", techTok,
                 Map.of("signerName", "Fx4 Tech", "deviceId", "fx4-device",
                         "mime", "image/png", "signatureBase64", pngB64), null);
+        return json("POST", "/api/v1/technician/jobs/" + jobId + "/complete",
+                techTok, Map.of("clientRevision", clientRevision), idempotencyKey);
+    }
 
-        JsonNode completed = json("POST", "/api/v1/technician/jobs/" + jobId + "/complete",
-                techTok, Map.of("clientRevision", 1), "fx4-complete-" + RUN);
+    @Test
+    void completeHappyPathThenJobIsNotEditable() throws Exception {
+        assessEveryItem();
+        JsonNode completed = signAndComplete(1L, "fx4-complete-" + RUN);
         assertEquals("PENDING_REVIEW", completed.path("status").asText(), completed.toString());
         assertTrue(completed.path("score").isNumber(), completed.toString());
 
@@ -874,6 +884,53 @@ class TechnicianGuardsCoverageTest {
         expectFail("JOB_NOT_EDITABLE", 409, () -> raw("PUT",
                 "/api/v1/technician/jobs/" + jobId + "/items/BRK-PAD-01", techTok,
                 assessBody(itemByCode("BRK-PAD-01"), "NO_ISSUE_OBSERVED", 9.0)));
+    }
+
+    /**
+     * REC-22: the technician lifecycle end to end over HTTP - invitation,
+     * accept, explicit Start (idempotent), execution, sign-off/complete,
+     * workshop approval, consent and publication of the report.
+     */
+    @Test
+    void assignedJobLifecycleFromInvitationToPublishedReport() throws Exception {
+        JsonNode invited = createJob(techUserId(), false);
+        jobId = invited.get("id").asText();
+        expectFail("ASSIGNMENT_NOT_ACCEPTED", 409,
+                () -> raw("POST", "/api/v1/technician/jobs/" + jobId + "/start", techTok, null));
+
+        json("POST", "/api/v1/technician/jobs/" + jobId + "/accept", techTok,
+                Map.of("version", invited.get("version").asInt()), null);
+
+        JsonNode started = json("POST", "/api/v1/technician/jobs/" + jobId + "/start",
+                techTok, null);
+        assertEquals("IN_PROGRESS", started.path("status").asText(), started.toString());
+        assertFalse(started.path("startedAt").isNull(), started.toString());
+        JsonNode restarted = json("POST", "/api/v1/technician/jobs/" + jobId + "/start",
+                techTok, null);
+        assertEquals(started.path("version").asInt(), restarted.path("version").asInt(),
+                "a second Start is a no-op");
+        assertEquals(started.path("startedAt").asText(), restarted.path("startedAt").asText());
+
+        checklistItems = json("GET", "/api/v1/technician/jobs/" + jobId + "/checklist",
+                techTok, null).get("items");
+        assessEveryItem();
+        JsonNode completed = signAndComplete(1L, "fx4-life-complete-" + RUN);
+        assertEquals("PENDING_REVIEW", completed.path("status").asText(), completed.toString());
+
+        JsonNode job = json("GET", "/api/v1/workshop/jobs/" + jobId, admTok, null);
+        JsonNode approved = json("POST", "/api/v1/workshop/jobs/" + jobId + "/approve", admTok,
+                Map.of("version", job.path("version").asInt()), "fx4-life-approve-" + RUN);
+        assertEquals("APPROVED", approved.path("status").asText(), approved.toString());
+
+        JsonNode consented = json("PUT", "/api/v1/workshop/jobs/" + jobId + "/consent", admTok,
+                Map.of("consentGranted", true, "reason", "Customer granted consent",
+                        "version", approved.path("version").asInt()));
+        assertTrue(consented.path("consentGranted").asBoolean(), consented.toString());
+
+        JsonNode published = json("POST", "/api/v1/workshop/jobs/" + jobId + "/publish", admTok,
+                Map.of(), "fx4-life-publish-" + RUN);
+        assertEquals("ACTIVE", published.path("status").asText(), published.toString());
+        assertFalse(published.path("token").asText().isBlank(), published.toString());
     }
 
     @AfterEach
@@ -888,6 +945,19 @@ class TechnicianGuardsCoverageTest {
                     } catch (RuntimeException ignored) {
                     }
                 }
+                for (String k : jdbc.queryForList(
+                        "SELECT d.storage_key FROM platform_report_documents d"
+                                + " JOIN platform_report_versions v ON v.id = d.report_version_id"
+                                + " WHERE v.job_id = ?",
+                        String.class, targetJob)) {
+                    if (k == null) {
+                        continue;
+                    }
+                    try {
+                        storage.delete(k);
+                    } catch (RuntimeException ignored) {
+                    }
+                }
                 jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
                 try {
                     for (String t : List.of("delivery_requests", "platform_assessments",
@@ -895,7 +965,8 @@ class TechnicianGuardsCoverageTest {
                             "platform_job_assignments", "platform_job_checklists",
                             "platform_job_media", "platform_job_results",
                             "platform_job_signatures", "platform_job_status_history",
-                            "platform_public_links", "platform_report_versions",
+                            "platform_job_submissions", "platform_public_links",
+                            "platform_report_documents", "platform_report_versions",
                             "platform_sync_conflicts")) {
                         jdbc.update("DELETE FROM " + t + " WHERE job_id = ?", targetJob);
                     }

@@ -226,7 +226,8 @@ Checklist _makeChecklist({
 }
 
 Widget _mount({
-  required Checklist? checklist,
+  Checklist? checklist,
+  Checklist Function()? reloadChecklist,
   VehiclePhoto? photo = _photoReady,
   bool online = true,
   List<SyncOperation> pendingOps = const [],
@@ -281,7 +282,7 @@ Widget _mount({
       technicianChecklistProvider('job-1').overrideWith((ref) async {
         onChecklistLoad?.call();
         if (checklistError != null) throw checklistError;
-        return checklist!;
+        return reloadChecklist?.call() ?? checklist!;
       }),
       vehiclePhotoProvider('job-1').overrideWith((ref) async => photo),
       vehiclePhotoContentProvider('job-1').overrideWith((ref) async => <int>[]),
@@ -340,6 +341,24 @@ class _StartApi implements TechnicianApi {
         startedAt: '2026-12-23T10:00:00Z',
       ),
     );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Unexpected call: ${invocation.memberName}');
+}
+
+/// Flips the served assignment status on accept, like the server would.
+class _AcceptApi implements TechnicianApi {
+  _AcceptApi(this.onAccept);
+
+  final VoidCallback onAccept;
+  int accepts = 0;
+
+  @override
+  Future<void> acceptAssignment(String jobId, int version) async {
+    accepts += 1;
+    onAccept();
   }
 
   @override
@@ -538,6 +557,34 @@ void main() {
     await tester.tap(find.byKey(const Key('assignment-decline-confirm')));
     await tester.pumpAndSettle();
     expect(find.text('Enter a reason to decline'), findsOneWidget);
+  });
+
+  testWidgets('accepting the invitation replaces it with the Start gate', (
+    tester,
+  ) async {
+    var assignmentStatus = 'INVITED';
+    final api = _AcceptApi(() => assignmentStatus = 'ACCEPTED');
+
+    await tester.pumpWidget(
+      _mount(
+        api: api,
+        reloadChecklist: () => _makeChecklist(
+          status: 'ASSIGNED',
+          assignmentStatus: assignmentStatus,
+          answeredCount: 0,
+          jobId: 'job-1',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AssignmentInvitation), findsOneWidget);
+    await tester.tap(find.byKey(const Key('assignment-accept')));
+    await tester.pumpAndSettle();
+
+    expect(api.accepts, 1);
+    expect(find.byType(AssignmentInvitation), findsNothing);
+    expect(find.byKey(const Key('job-start-panel')), findsOneWidget);
   });
 
   test('jobStartRequired gates ready, accepted jobs only', () {
