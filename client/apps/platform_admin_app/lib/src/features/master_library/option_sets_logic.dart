@@ -151,17 +151,6 @@ bool isSystemOptionSet(OptionSet set) =>
     set.capabilities.lockedReason == 'BACKEND_DEFINED' ||
     set.capabilities.lockedReason == 'CODES_LOCKED';
 
-/// First free copy code for a duplicate: `BASE_COPY`, then `BASE_COPY_2`...
-String mintCopyCode(String base, Iterable<String> existingCodes) {
-  final taken = existingCodes.map((c) => c.trim().toUpperCase()).toSet();
-  final stem = slugOptionCode('${base}_COPY');
-  if (!taken.contains(stem)) return stem;
-  for (var i = 2; ; i++) {
-    final candidate = '${stem}_$i';
-    if (!taken.contains(candidate)) return candidate;
-  }
-}
-
 /// Readable text per field issue, keyed by the issue's field name.
 Map<String, String> optionSetFieldIssueMessages(
   UiStrings strings,

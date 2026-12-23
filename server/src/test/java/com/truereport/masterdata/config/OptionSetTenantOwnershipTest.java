@@ -39,7 +39,7 @@ import static org.mockito.ArgumentMatchers.isNull;
  * a tenant sees global + its own organisation's sets (another org's id is a
  * neutral 404) and its OWNER/ADMIN writes only its own sets. The owning
  * organisation always comes from the session - duplicate-to-customize is the
- * same create call with a {@code _COPY} code, so the copy lands in the
+ * same create call with {@code copyOf}, so the copy lands in the
  * caller's organisation.</p>
  */
 class OptionSetTenantOwnershipTest {
@@ -82,11 +82,16 @@ class OptionSetTenantOwnershipTest {
 
     private static OptionSetRequest createRequest(String code) {
         return new OptionSetRequest(code, "Copied set", 0, null, null, null, "DRAFT",
-                "BUSINESS", null);
+                "BUSINESS", null, null);
+    }
+
+    private static OptionSetRequest copyRequest(String sourceId) {
+        return new OptionSetRequest(null, "Copied set", 0, null, null, null, "DRAFT",
+                "BUSINESS", null, sourceId);
     }
 
     private static OptionSetRequest renameRequest() {
-        return new OptionSetRequest(null, "Renamed", 1, null, null, null, null, null, null);
+        return new OptionSetRequest(null, "Renamed", 1, null, null, null, null, null, null, null);
     }
 
     @BeforeEach
@@ -149,6 +154,9 @@ class OptionSetTenantOwnershipTest {
                 () -> service.values(ORG_A_OWNER, "b-set")).status().value());
         assertEquals(404, assertThrows(ApiException.class,
                 () -> service.reorderValues(ORG_A_OWNER, "b-set", List.of("v1"))).status().value());
+        assertEquals(404, assertThrows(ApiException.class,
+                () -> service.create(ORG_A_OWNER, copyRequest("b-set"), http)).status().value(),
+                "duplicating another tenant's set is neutral too");
         Mockito.verify(repository, Mockito.never()).update(anyString(), any(), any(), any(), any(),
                 any());
         Mockito.verify(repository, Mockito.never()).retire(anyString());
@@ -179,15 +187,17 @@ class OptionSetTenantOwnershipTest {
 
     @Test
     void orgOwnerCreateAndDuplicateToCustomizeOwnTheSessionOrganisation() {
-        Mockito.when(repository.findByCode("FUEL_TYPE_COPY")).thenReturn(Optional.empty());
+        OptionSetDto source = set("source", null);
+        Mockito.when(repository.findById("source")).thenReturn(Optional.of(source));
+        Mockito.when(repository.findByCode("CODE_SOURCE_COPY")).thenReturn(Optional.empty());
         OptionSetDto copy = set("copy", ORG_A.toString());
-        Mockito.when(repository.insert(anyString(), anyString(), any(), anyInt(), anyString(),
-                anyString(), any(), eq(ORG_A))).thenReturn(copy);
+        Mockito.when(repository.insert(eq("CODE_SOURCE_COPY"), anyString(), any(), anyInt(),
+                anyString(), anyString(), any(), eq(ORG_A))).thenReturn(copy);
 
-        OptionSetDto result = service.create(ORG_A_OWNER, createRequest("FUEL_TYPE_COPY"), http);
+        OptionSetDto result = service.create(ORG_A_OWNER, copyRequest("source"), http);
 
         assertEquals("copy", result.id());
-        Mockito.verify(repository).insert(eq("FUEL_TYPE_COPY"), eq("Copied set"), any(), eq(0),
+        Mockito.verify(repository).insert(eq("CODE_SOURCE_COPY"), eq("Copied set"), any(), eq(0),
                 eq("DRAFT"), eq("BUSINESS"), isNull(), eq(ORG_A));
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
                 anyInt(), anyString(), anyString(), any(), eq(ORG_B));

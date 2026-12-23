@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -90,11 +93,11 @@ class PlatformOptionSetServiceBranchesTest {
     }
 
     private static OptionSetRequest setRequest(String name, String nameEn, String status, Integer sortOrder) {
-        return new OptionSetRequest(null, name, sortOrder, null, nameEn, null, status, null, null);
+        return new OptionSetRequest(null, name, sortOrder, null, nameEn, null, status, null, null, null);
     }
 
     private static OptionSetRequest kindRequest(String kind) {
-        return new OptionSetRequest(null, "X", 1, null, null, null, null, kind, null);
+        return new OptionSetRequest(null, "X", 1, null, null, null, null, kind, null, null);
     }
 
     // -------------------------------------------------------------- update
@@ -168,7 +171,7 @@ class PlatformOptionSetServiceBranchesTest {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "DRAFT")));
         var request = new OptionSetRequest(null, "Ignored", 1,
                 Map.of("name", Map.of("en", "Translated Name")), "Legacy", null, "DRAFT", null,
-                null);
+                null, null);
         service.update(actor, "set-1", request, http);
         Mockito.verify(repository).update(eq("set-1"), eq("Translated Name"), any(), eq(1),
                 eq("DRAFT"), isNull());
@@ -202,6 +205,85 @@ class PlatformOptionSetServiceBranchesTest {
                 eq("set-1"), eq(existing), eq(retired), isNull(), eq(http));
     }
 
+    // -------------------------------------------------------- generated codes
+
+    private static OptionSetRequest copyRequest(String sourceId) {
+        return new OptionSetRequest(null, "Copied", 0, null, null, null, "DRAFT", "BUSINESS",
+                null, sourceId);
+    }
+
+    @Test
+    void createWithoutCodeGeneratesDistinctCodes() {
+        Mockito.when(repository.insert(anyString(), anyString(), any(), anyInt(), anyString(),
+                        anyString(), any(), isNull()))
+                .thenAnswer(invocation -> setDto(false, "ACTIVE"));
+
+        service.create(actor, setRequest("Paint", null, null, 0), http);
+        service.create(actor, setRequest("Paint", null, null, 0), http);
+
+        ArgumentCaptor<String> codes = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(repository, Mockito.times(2)).insert(codes.capture(), anyString(), any(),
+                anyInt(), anyString(), anyString(), any(), isNull());
+        assertNotEquals(codes.getAllValues().get(0), codes.getAllValues().get(1),
+                "same business name never yields the same technical code");
+        for (String code : codes.getAllValues()) {
+            assertTrue(code.matches("SET-PAINT-[0-9A-F]{12}"), code);
+        }
+    }
+
+    @Test
+    void generatedCodeRetriesOnAConcurrentDuplicateKey() {
+        Mockito.when(repository.insert(anyString(), anyString(), any(), anyInt(), anyString(),
+                        anyString(), any(), isNull()))
+                .thenThrow(new DuplicateKeyException("uq_platform_option_set_code"))
+                .thenAnswer(invocation -> setDto(false, "ACTIVE"));
+
+        service.create(actor, setRequest("Paint", null, null, 0), http);
+
+        ArgumentCaptor<String> codes = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(repository, Mockito.times(2)).insert(codes.capture(), anyString(), any(),
+                anyInt(), anyString(), anyString(), any(), isNull());
+        assertNotEquals(codes.getAllValues().get(0), codes.getAllValues().get(1),
+                "the retry uses a fresh candidate");
+    }
+
+    @Test
+    void copyOfMintsTheNextFreeCopyCodeServerSide() {
+        OptionSetDto source = setDto(false, "ACTIVE");
+        OptionSetDto taken = setDto(false, "ACTIVE");
+        OptionSetDto created = setDto(false, "DRAFT");
+        Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(source));
+        Mockito.when(repository.findByCode("SEVERITY_COPY")).thenReturn(Optional.of(taken));
+        Mockito.when(repository.insert(eq("SEVERITY_COPY2"), anyString(), any(), anyInt(),
+                anyString(), anyString(), any(), isNull())).thenReturn(created);
+
+        var result = service.create(actor, copyRequest("set-1"), http);
+
+        assertEquals("set-1", result.id());
+        Mockito.verify(repository).insert(eq("SEVERITY_COPY2"), anyString(), any(), anyInt(),
+                anyString(), anyString(), any(), isNull());
+    }
+
+    @Test
+    void copyOfAnUnknownSetIsNotFound() {
+        Mockito.when(repository.findById("ghost")).thenReturn(Optional.empty());
+        ApiException error = assertThrows(ApiException.class,
+                () -> service.create(actor, copyRequest("ghost"), http));
+        assertEquals(404, error.status().value());
+        Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
+                anyInt(), anyString(), anyString(), any(), any());
+    }
+
+    @Test
+    void renameNeverRegeneratesTheCode() {
+        Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "ACTIVE")));
+        service.update(actor, "set-1", setRequest("Renamed", null, null, 1), http);
+        Mockito.verify(repository).update(eq("set-1"), eq("Renamed"), any(), eq(1), isNull(),
+                isNull());
+        Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
+                anyInt(), anyString(), anyString(), any(), any());
+    }
+
     // ------------------------------------------------------------ addValue
 
     private OptionValueRequest valueRequest(String code, String labelKey) {
@@ -217,11 +299,24 @@ class PlatformOptionSetServiceBranchesTest {
     }
 
     @Test
-    void addValueWithBlankCodeIsValidation() {
+    void addValueWithoutCodeGeneratesDistinctValueCodes() {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "ACTIVE")));
-        ApiException error = assertThrows(ApiException.class,
-                () -> service.addValue(actor, "set-1", valueRequest("  ", null), http));
-        assertEquals("CODE_REQUIRED", error.code());
+        Mockito.when(repository.insertValue(eq("set-1"), anyString(), eq("Minor"), anyString(),
+                        any(), eq(1), isNull(), eq("DRAFT")))
+                .thenAnswer(invocation -> valueDto("v-new", invocation.getArgument(1), "DRAFT", null));
+        Mockito.when(repository.findValue("v-new"))
+                .thenReturn(Optional.of(valueDto("v-new", "VAL-MINOR-X", "DRAFT", null)));
+
+        service.addValue(actor, "set-1", valueRequest(null, null), http);
+        service.addValue(actor, "set-1", valueRequest("  ", null), http);
+
+        ArgumentCaptor<String> codes = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(repository, Mockito.times(2)).insertValue(eq("set-1"), codes.capture(),
+                eq("Minor"), anyString(), any(), eq(1), isNull(), eq("DRAFT"));
+        assertNotEquals(codes.getAllValues().get(0), codes.getAllValues().get(1));
+        for (String code : codes.getAllValues()) {
+            assertTrue(code.startsWith("VAL-MINOR-"), code);
+        }
     }
 
     @Test

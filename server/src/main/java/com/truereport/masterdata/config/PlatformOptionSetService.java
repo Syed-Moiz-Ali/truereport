@@ -7,6 +7,7 @@ import com.truereport.masterdata.config.PlatformMasterDtos.OptionValueDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionValueRequest;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionValueUpdateRequest;
 import com.truereport.localization.DynamicContentTranslations;
+import com.truereport.masterdata.GeneratedMasterCodes;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
@@ -16,6 +17,7 @@ import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.OrgPermission;
 import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,9 @@ import java.util.UUID;
 
 @Service
 public class PlatformOptionSetService {
+
+    /** Bounded attempts when a concurrent writer takes a generated code first. */
+    private static final int CODE_ATTEMPTS = 5;
 
     private final OptionSetRepository repository;
     private final FieldAuditService audit;
@@ -98,23 +103,80 @@ public class PlatformOptionSetService {
             throw ApiException.validation("NAME_REQUIRED", "Name is required",
                     List.of(FieldIssue.of("name", "REQUIRED", "error.field.invalid")));
         }
-        // DEC-01: the backend owns the code; a caller-sent code stays accepted.
-        String code = request.code() != null && !request.code().isBlank()
-                ? requireCode(request.code())
-                : com.truereport.masterdata.GeneratedMasterCodes.generate("SET", name);
-        if (repository.findByCode(code).isPresent()) {
-            throw ApiException.conflict("OPTION_SET_EXISTS", "Option set code already exists");
-        }
         String targetStatus = normalizeStatus(request.status());
         String domainKey = normalizeFieldDomainKey(request.domainKey());
-        OptionSetDto created = repository.insert(code, name,
-                request.translations(),
-                request.sortOrder() == null ? 0 : request.sortOrder(),
-                targetStatus == null ? "ACTIVE" : targetStatus, kind, domainKey,
-                ownerOrganisationId);
+        int sortOrder = request.sortOrder() == null ? 0 : request.sortOrder();
+        String status = targetStatus == null ? "ACTIVE" : targetStatus;
+        String requestedCode = blankToNull(request.code());
+        // DEC-01: the backend owns the code; a caller-sent code stays accepted.
+        OptionSetDto created = requestedCode != null
+                ? insertRequestedCode(requestedCode, name, request.translations(), sortOrder,
+                        status, kind, domainKey, ownerOrganisationId)
+                : insertGeneratedCode(actor, request.copyOf(), name, request.translations(),
+                        sortOrder, status, kind, domainKey, ownerOrganisationId);
         authoring.publish("OPTION_SET", created.id(), Map.of("name", name));
         audit.record(actor, "OPTION_SET_CREATED", "OPTION_SET", created.id(), null, created, null, http);
         return withCapabilities(created, actor);
+    }
+
+    private OptionSetDto insertRequestedCode(String requestedCode, String name,
+                                             Map<String, Map<String, String>> translations,
+                                             int sortOrder, String status, String kind,
+                                             String domainKey, UUID ownerOrganisationId) {
+        String code = requireCode(requestedCode);
+        if (repository.findByCode(code).isPresent()) {
+            throw ApiException.conflict("OPTION_SET_EXISTS", "Option set code already exists");
+        }
+        return repository.insert(code, name, translations, sortOrder, status, kind, domainKey,
+                ownerOrganisationId);
+    }
+
+    /**
+     * DEC-01: server-generated code. A {@code copyOf} source keeps the readable
+     * {@code _COPY} family (the source must be visible to the caller, so a
+     * cross-tenant duplicate is the same neutral 404 as every other id).
+     *
+     * <p>{@code uq_platform_option_set_code} is global, so two duplicates of the
+     * same source can race between the existence check and the insert. The
+     * loser catches the duplicate-key statement error and retries the next
+     * candidate on the same transaction - MySQL does not abort a transaction on
+     * a duplicate-key error, and the failed INSERT wrote nothing (the
+     * translation overlays are saved only after it succeeds).</p>
+     */
+    private OptionSetDto insertGeneratedCode(CurrentUser actor, String copyOf, String name,
+                                             Map<String, Map<String, String>> translations,
+                                             int sortOrder, String status, String kind,
+                                             String domainKey, UUID ownerOrganisationId) {
+        OptionSetDto source = null;
+        String sourceId = blankToNull(copyOf);
+        if (sourceId != null) {
+            source = requireVisible(
+                    repository.findById(sourceId).orElseThrow(ApiException::notFound), actor);
+        }
+        for (int attempt = 0; attempt < CODE_ATTEMPTS; attempt++) {
+            String code = source == null
+                    ? GeneratedMasterCodes.generate("SET", name)
+                    : copyCode(source.code(), attempt);
+            if (repository.findByCode(code).isPresent()) {
+                continue;
+            }
+            try {
+                return repository.insert(code, name, translations, sortOrder, status, kind,
+                        domainKey, ownerOrganisationId);
+            } catch (DuplicateKeyException concurrentWriter) {
+                // Another transaction took the candidate: try the next one.
+            }
+        }
+        throw ApiException.conflict("OPTION_SET_EXISTS", "Option set code already exists");
+    }
+
+    /** {@code BASE_COPY}, then {@code BASE_COPY2}, ... within VARCHAR(60). */
+    private static String copyCode(String sourceCode, int attempt) {
+        String root = sourceCode == null || sourceCode.isBlank()
+                ? "SET" : sourceCode.trim().toUpperCase(Locale.ROOT);
+        String suffix = attempt == 0 ? "_COPY" : "_COPY" + (attempt + 1);
+        int keep = Math.min(root.length(), 60 - suffix.length());
+        return root.substring(0, keep) + suffix;
     }
 
     @Transactional
@@ -180,7 +242,7 @@ public class PlatformOptionSetService {
         // DEC-01: the backend owns the code; a caller-sent code stays accepted.
         String code = request.code() != null && !request.code().isBlank()
                 ? requireCode(request.code())
-                : com.truereport.masterdata.GeneratedMasterCodes.generate("VAL", label);
+                : GeneratedMasterCodes.generate("VAL", label);
         if (repository.findValueByCode(setId, code).isPresent()) {
             throw ApiException.conflict("OPTION_VALUE_EXISTS", "Option value code already exists");
         }

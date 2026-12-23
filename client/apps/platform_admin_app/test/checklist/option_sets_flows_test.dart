@@ -168,7 +168,8 @@ void main() {
 
     final sheet = find.byKey(const Key('option-set-duplicate-sheet'));
     expect(sheet, findsOneWidget);
-    expect(find.text('FLUID_CONDITION_COPY'), findsOneWidget);
+    expect(find.text('FLUID_CONDITION_COPY'), findsNothing);
+    expect(find.byKey(const Key('option-set-duplicate-code')), findsOneWidget);
     // Two active values copied, the retired one stated as skipped.
     expect(
       find.descendant(of: sheet, matching: find.text('2')),
@@ -182,6 +183,12 @@ void main() {
     await tester.tap(find.byKey(const Key('option-set-duplicate-confirm')));
     await tester.pumpAndSettle();
     expect(api.createSetCalls.single['status'], 'DRAFT');
+    expect(
+      api.createSetCalls.single.containsKey('code'),
+      isFalse,
+      reason: 'DEC-01: the backend mints the code',
+    );
+    expect(api.createSetCalls.single['copyOf'], 'set-1');
     expect(api.addValueCalls.map((call) => call.body['code']), <String>[
       'CLEAN',
       'DARK',

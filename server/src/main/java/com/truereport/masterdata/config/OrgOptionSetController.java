@@ -63,7 +63,8 @@ public class OrgOptionSetController {
 
     /**
      * Creates a set owned by the caller's organisation - including the
-     * duplicate-to-customize flow, which posts a {@code _COPY} code here.
+     * duplicate-to-customize flow, which sends {@code copyOf} and lets the
+     * backend mint the {@code _COPY} family code.
      * A global code collision still answers the same 409.
      */
     @PostMapping

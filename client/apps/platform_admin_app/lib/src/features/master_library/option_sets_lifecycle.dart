@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -24,24 +23,22 @@ class OptionSetDuplicateResult {
   final Object? firstError;
 }
 
-/// Preview then copy a set as an independent DRAFT (`_COPY` code, active
-/// values only, value-label translations carried over).
+/// Preview then copy a set as an independent DRAFT (backend-minted code,
+/// active values only, value-label translations carried over).
 ///
 /// The preview is the point: duplication silently skipping retired values or
 /// sharing anything with the source would be a surprise, so the sheet states
-/// the target identity, the copied/skipped counts and that the copy is a draft.
-/// The copy is renamed, so the source's name translations are deliberately not
-/// carried: an overlay must match its source text, and the translation desk
-/// treats the renamed copy as untranslated (visible as the n/3 coverage pill).
+/// the target name, the copied/skipped counts and that the copy is a draft.
+/// The code is not shown because the backend mints it (`copyOf` keeps the
+/// `_COPY` family) - DEC-01: administrators never type or derive technical
+/// codes. The copy is renamed, so the source's name translations are
+/// deliberately not carried: an overlay must match its source text, and the
+/// translation desk treats the renamed copy as untranslated (visible as the
+/// n/3 coverage pill).
 class OptionSetDuplicateSheet extends ConsumerStatefulWidget {
-  const OptionSetDuplicateSheet({
-    super.key,
-    required this.set,
-    required this.existingCodes,
-  });
+  const OptionSetDuplicateSheet({super.key, required this.set});
 
   final OptionSet set;
-  final Set<String> existingCodes;
 
   @override
   ConsumerState<OptionSetDuplicateSheet> createState() =>
@@ -51,7 +48,6 @@ class OptionSetDuplicateSheet extends ConsumerStatefulWidget {
 class _OptionSetDuplicateSheetState
     extends ConsumerState<OptionSetDuplicateSheet> {
   bool _submitting = false;
-  Map<String, String> _fieldErrors = const <String, String>{};
   List<String> _issues = const <String>[];
 
   OptionSet get _source => widget.set;
@@ -60,8 +56,6 @@ class _OptionSetDuplicateSheetState
 
   List<OptionValue> get _skipped => duplicateSkippedValues(_source);
 
-  String get _code => mintCopyCode(_source.code, widget.existingCodes);
-
   String _copyName(UiStrings strings) =>
       '${_source.nameEn} (${strings(CommonKeys.buttonCopy)})';
 
@@ -69,13 +63,14 @@ class _OptionSetDuplicateSheetState
     if (_submitting) return;
     setState(() {
       _submitting = true;
-      _fieldErrors = const <String, String>{};
       _issues = const <String>[];
     });
     try {
       final actions = ref.read(platformConfigActionsProvider);
+      // DEC-01: no client-derived code - the backend mints the `_COPY` family
+      // code transactionally from the source id.
       final created = await actions.createOptionSet({
-        'code': _code,
+        'copyOf': _source.id,
         'name': _copyName(strings),
         'setKind': 'BUSINESS',
         'status': 'DRAFT',
@@ -109,16 +104,10 @@ class _OptionSetDuplicateSheetState
     } on Object catch (error) {
       if (!mounted) return;
       final fieldErrors = optionSetFieldIssueMessages(strings, error);
-      if (fieldErrors.isEmpty &&
-          error is AppFailure &&
-          error.code == 'OPTION_SET_EXISTS') {
-        fieldErrors['code'] = optionSetProblemText(strings, error);
-      }
       setState(() {
-        _fieldErrors = fieldErrors;
-        _issues = fieldErrors.isEmpty
-            ? <String>[optionSetProblemText(strings, error)]
-            : const <String>[];
+        _issues = fieldErrors.isNotEmpty
+            ? fieldErrors.values.toList(growable: false)
+            : <String>[optionSetProblemText(strings, error)];
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -139,6 +128,7 @@ class _OptionSetDuplicateSheetState
           OptionSetFlowIdentity(title: _source.nameEn, code: _source.code),
           const SizedBox(height: 14),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 Directionality.of(context) == TextDirection.rtl
@@ -149,13 +139,25 @@ class _OptionSetDuplicateSheetState
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    _code,
-                    key: const Key('option-set-duplicate-code'),
-                    style: type.meta.copyWith(fontWeight: FontWeight.w600),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _copyName(strings),
+                      key: const Key('option-set-duplicate-name'),
+                      style: type.meta.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    // DEC-01: the backend mints the code, so the preview never
+                    // shows a client-derived one. The frozen ARB universe has no
+                    // dedicated "code will be generated" key; this option-set
+                    // text is the closest honest one present in every bundle.
+                    Text(
+                      strings(PlatformAdminKeys.optionSetsCodeImmutable),
+                      key: const Key('option-set-duplicate-code'),
+                      style: type.micro.copyWith(color: PtPalette.muted),
+                    ),
+                  ],
                 ),
               ),
               PtPill(
@@ -164,13 +166,6 @@ class _OptionSetDuplicateSheetState
               ),
             ],
           ),
-          if (_fieldErrors['code'] != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              _fieldErrors['code']!,
-              style: type.micro.copyWith(color: PtPalette.danger),
-            ),
-          ],
           const SizedBox(height: 12),
           Row(
             children: [

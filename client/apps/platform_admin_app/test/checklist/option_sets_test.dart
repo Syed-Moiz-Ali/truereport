@@ -235,7 +235,7 @@ class RecordingOptionSetsApi implements PlatformConfigApi {
     if (createError != null) throw createError!;
     return OptionSet(
       id: 'set-new',
-      code: body['code'] as String,
+      code: (body['code'] as String?) ?? 'GENERATED',
       name: body['name'] as String,
       status: 'ACTIVE',
       sortOrder: body['sortOrder'] as int? ?? 0,
@@ -767,13 +767,19 @@ void main() {
 
     // Preview first: nothing is written before the user confirms.
     expect(find.byKey(const Key('option-set-duplicate-sheet')), findsOneWidget);
-    expect(find.text('FLUID_CONDITION_COPY'), findsOneWidget);
+    expect(find.text('FLUID_CONDITION_COPY'), findsNothing);
+    expect(find.byKey(const Key('option-set-duplicate-code')), findsOneWidget);
     expect(api.createSetCalls, isEmpty);
 
     await tester.tap(find.byKey(const Key('option-set-duplicate-confirm')));
     await tester.pumpAndSettle();
     expect(api.createSetCalls.length, 1);
-    expect(api.createSetCalls.first['code'], 'FLUID_CONDITION_COPY');
+    expect(
+      api.createSetCalls.first.containsKey('code'),
+      isFalse,
+      reason: 'DEC-01: the backend mints the code',
+    );
+    expect(api.createSetCalls.first['copyOf'], 'set-1');
     expect(api.createSetCalls.first['setKind'], 'BUSINESS');
     expect(api.addValueCalls.length, 2);
     expect(api.addValueCalls[0].body['code'], 'CLEAN');

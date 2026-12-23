@@ -240,6 +240,13 @@ public final class PlatformMasterDtos {
         }
     }
 
+    /**
+     * @param code   legacy explicit code - accepted during the client
+     *               transition, never regenerated; absent means the backend
+     *               generates one (DEC-01)
+     * @param copyOf optional source id for a duplicate: the backend mints the
+     *               {@code _COPY} family code from it instead of a plain one
+     */
     public record OptionSetRequest(
             String code,
             String name,
@@ -249,7 +256,8 @@ public final class PlatformMasterDtos {
             String nameAr,
             String status,
             String setKind,
-            String domainKey
+            String domainKey,
+            String copyOf
     ) {
     }
 

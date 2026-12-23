@@ -303,6 +303,66 @@ class OptionMatrixQaTest {
                 json("GET", SETS + "/" + explicit, tok, null).get("code").asText());
     }
 
+    @Test
+    void copyOfMintsTheCopyFamilyServerSide() {
+        String tok = tokenOf("platform@truereport.test");
+        String sourceCode = ("O7COPY" + RUN).toUpperCase(java.util.Locale.ROOT);
+        String sourceId = createSet(tok, sourceCode, "Copy source " + RUN, null);
+
+        JsonNode first = json("POST", SETS, tok,
+                Map.of("name", "Copy one " + RUN, "setKind", "BUSINESS", "copyOf", sourceId));
+        optionSetIds.add(first.get("id").asText());
+        assertEquals(sourceCode + "_COPY", first.get("code").asText());
+
+        JsonNode second = json("POST", SETS, tok,
+                Map.of("name", "Copy two " + RUN, "setKind", "BUSINESS", "copyOf", sourceId));
+        optionSetIds.add(second.get("id").asText());
+        assertEquals(sourceCode + "_COPY2", second.get("code").asText(),
+                "the family walks past taken codes");
+    }
+
+    @Test
+    void parallelCopyOfCreatesNeverCollideOnTheGlobalCode() throws Exception {
+        String tok = tokenOf("platform@truereport.test");
+        String sourceCode = ("O7RACEC" + RUN).toUpperCase(java.util.Locale.ROOT);
+        String sourceId = createSet(tok, sourceCode, "Race copy source " + RUN, null);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            CyclicBarrier start = new CyclicBarrier(2);
+            Callable<JsonNode> attempt = () -> {
+                start.await(30, TimeUnit.SECONDS);
+                return json("POST", SETS, tok, Map.of(
+                        "name", "Race copy " + UUID.randomUUID(), "setKind", "BUSINESS",
+                        "copyOf", sourceId));
+            };
+            Future<JsonNode> first = pool.submit(attempt);
+            Future<JsonNode> second = pool.submit(attempt);
+            List<JsonNode> created = new ArrayList<>();
+            Throwable failure = null;
+            for (Future<JsonNode> future : List.of(first, second)) {
+                try {
+                    created.add(future.get(60, TimeUnit.SECONDS));
+                } catch (Exception e) {
+                    failure = e;
+                }
+            }
+            List<String> codes = new ArrayList<>();
+            for (JsonNode node : created) {
+                optionSetIds.add(node.get("id").asText());
+                codes.add(node.get("code").asText());
+            }
+            if (failure != null) {
+                throw new AssertionError("a parallel copy failed instead of retrying", failure);
+            }
+            assertEquals(2, codes.stream().distinct().count(), codes.toString());
+            for (String code : codes) {
+                assertTrue(code.startsWith(sourceCode + "_COPY"), code);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     // ---------------------------------------------------------------- cleanup
 
     @AfterEach

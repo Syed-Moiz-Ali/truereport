@@ -72,7 +72,7 @@ class PlatformOptionSetKindRulesTest {
 
     private static OptionSetRequest setRequest(String code, String name, String status,
                                                String setKind) {
-        return new OptionSetRequest(code, name, 0, null, null, null, status, setKind, null);
+        return new OptionSetRequest(code, name, 0, null, null, null, status, setKind, null, null);
     }
 
     private static OptionValueRequest valueRequest(String code) {
@@ -165,7 +165,7 @@ class PlatformOptionSetKindRulesTest {
         Mockito.when(repository.findByCode("PAINT"))
                 .thenReturn(Optional.of(set("CHECKLIST", false)));
         ApiException error = assertThrows(ApiException.class,
-                () -> service.create(OWNER, setRequest("paint", null, null, "CHECKLIST"), http));
+                () -> service.create(OWNER, setRequest("paint", "Paint", null, "CHECKLIST"), http));
         assertEquals("OPTION_SET_EXISTS", error.code());
         assertEquals(409, error.status().value());
     }

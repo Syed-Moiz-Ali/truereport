@@ -278,17 +278,11 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
 
   Future<void> _duplicateSet(OptionSet set) async {
     final strings = ref.read(uiStringsProvider);
-    final sets = ref.read(optionSetsProvider).asData?.value ?? const [];
     final result = await showPtModal<OptionSetDuplicateResult>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => OptionSetDuplicateSheet(
-        set: set,
-        existingCodes: {
-          for (final existing in sets) existing.code.toUpperCase(),
-        },
-      ),
+      builder: (_) => OptionSetDuplicateSheet(set: set),
     );
     if (result == null || !mounted) return;
     _revealSet(result.set.id);

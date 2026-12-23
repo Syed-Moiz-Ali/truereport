@@ -54,7 +54,7 @@ class FieldScopedOptionSetTest {
 
     private static OptionSetRequest request(String domainKey) {
         return new OptionSetRequest("field_set", "Field set", 0, null, null, null, "ACTIVE",
-                "BUSINESS", domainKey);
+                "BUSINESS", domainKey, null);
     }
 
     private static IssueFieldDto issueField(String id, String optionSetCode) {
